@@ -2,8 +2,9 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   trailingSlash: false,
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components hang on Cloudflare Workers (setTimeout); keep off until OpenNext #1318.
+  cacheComponents: false,
+  partialPrefetching: false,
   poweredByHeader: false,
   images: {
     formats: ["image/avif", "image/webp"],

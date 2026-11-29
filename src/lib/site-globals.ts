@@ -1,14 +1,9 @@
 import "server-only";
-import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { DEFAULT_SITE_GLOBALS, mergeSiteGlobals, type SiteGlobals } from "@/lib/site-globals-types";
 
 export async function getSiteGlobals(): Promise<SiteGlobals> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("site-globals");
-
   const supabase = createAdminClient();
   if (!supabase) return { ...DEFAULT_SITE_GLOBALS };
 

@@ -1,5 +1,4 @@
 import "server-only";
-import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { createPublicClient } from "@/lib/supabase-public";
@@ -54,10 +53,6 @@ export function canEmbedExternalForm(url: string | null): boolean {
 }
 
 export async function getQrPageSettings(): Promise<QrPageSettings> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("qr-page-settings");
-
   const supabase = createPublicClient();
   if (!supabase) return defaultSettings();
 

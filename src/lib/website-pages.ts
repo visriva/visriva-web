@@ -1,5 +1,4 @@
 import "server-only";
-import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 
@@ -24,10 +23,6 @@ export type WebsitePage = {
 };
 
 export async function getWebsitePage(slug: string): Promise<WebsitePage | null> {
-  "use cache";
-  cacheLife("minutes");
-  cacheTag("website-pages", `website-page-${slug}`);
-
   const supabase = createAdminClient();
   if (!supabase) return null;
 

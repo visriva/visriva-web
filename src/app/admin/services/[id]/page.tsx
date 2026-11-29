@@ -5,8 +5,6 @@ import { AdminServiceEditor } from "@/components/admin/AdminServiceEditor";
 import { createAdminClient } from "@/lib/supabase-admin";
 import type { ServiceRow } from "@/lib/service-row";
 
-export const instant = false;
-
 type Props = { params: Promise<{ id: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
