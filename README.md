@@ -58,7 +58,22 @@ If `gh` shows an invalid token, run `gh auth login -h github.com` and try again.
 gh repo create YOUR_ORG/visriva-web --public --source=. --remote=origin --push
 ```
 
-## Cloudflare (optional)
+## Cloudflare Workers (OpenNext)
+
+In **Workers Builds**, use:
+
+| Step | Command |
+|------|---------|
+| **Build** | `npx opennextjs-cloudflare build` |
+| **Deploy** | `npm run deploy` |
+
+Do **not** use `npm run build` alone for Workers — that only creates `.next`, not `.open-next/worker.js`.
+
+`wrangler.jsonc` `name` must match the Worker name in the Cloudflare dashboard (`visriva-web`). After the first successful deploy, you can add a `WORKER_SELF_REFERENCE` service binding for ISR (same name as the Worker).
+
+Set production secrets in the Cloudflare project (Supabase, `ADMIN_*`, `NEXT_PUBLIC_*`, etc.).
+
+## Cloudflare + Vercel (optional)
 
 Point the domain to Vercel (CNAME to `cname.vercel-dns.com` or A records per Vercel docs), enable the orange-cloud proxy, and add page rules or Cache Rules as needed; static assets on Vercel are already edge-cached.
 
@@ -67,7 +82,9 @@ Point the domain to Vercel (CNAME to `cname.vercel-dns.com` or A records per Ver
 | Command | Description |
 |---------|-------------|
 | `npm run dev` | Development server |
-| `npm run build` | Production build |
+| `npm run build` | Next.js production build (Vercel / local) |
+| `npm run cf:build` | OpenNext bundle for Cloudflare Workers |
+| `npm run deploy` | Build + deploy to Cloudflare Workers |
 | `npm run start` | Start production server locally |
 | `npm run lint` | ESLint |
 
