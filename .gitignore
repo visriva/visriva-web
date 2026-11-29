@@ -18,6 +18,8 @@
 /.open-next/
 /out/
 .dev.vars
+.env.production.vercel
+.env.cloudflare.migrate
 
 # production
 /build
