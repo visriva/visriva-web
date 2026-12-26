@@ -32,9 +32,18 @@ const cachedPublished = unstable_cache(loadPublishedFromDb, ["visriva-published-
   revalidate: 120,
 });
 
+function dedupeServicesById(services: Service[]): Service[] {
+  const seen = new Set<string>();
+  return services.filter((service) => {
+    if (seen.has(service.id)) return false;
+    seen.add(service.id);
+    return true;
+  });
+}
+
 export async function getPublishedServices(): Promise<Service[]> {
   const fromDb = await cachedPublished();
-  if (fromDb?.length) return fromDb;
+  if (fromDb?.length) return dedupeServicesById(fromDb);
   return fallbackServices.map((service) => ({ ...service, bookable: true, publishStatus: "published" as const }));
 }
 

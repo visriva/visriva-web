@@ -6,6 +6,7 @@ import { PricingEstimatorSection } from "@/components/PricingEstimatorSection";
 import { ServiceSiloLinks } from "@/components/ServiceSiloLinks";
 import { PolicyStrip } from "@/components/PolicyStrip";
 import { PhotoBoothServiceJsonLd } from "@/components/seo/PhotoBoothServiceJsonLd";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { pageMeta } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import { getPublishedCatalog } from "@/lib/services-catalog";
@@ -26,10 +27,11 @@ const DEFAULT_DESCRIPTION =
   "Looking for the best photo booth rental in Bengaluru? Visriva Live Station offers instant 2x6 photo strip printing, custom templates, and high-speed DSLR/iPad booths for weddings and corporate events.";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const page = await getWebsitePage("photo-booths");
-  const title = page?.seo_title || DEFAULT_TITLE;
-  const description = page?.seo_description || DEFAULT_DESCRIPTION;
-  const base = pageMeta(title, description, "/photo-booths");
+  const [page, catalog] = await Promise.all([getWebsitePage("photo-booths"), getPublishedCatalog()]);
+  const defaultPhotoBooth = catalog.list.find((s) => s.id === "unlimited-dslr");
+  const seoTitle = page?.seo_title || DEFAULT_TITLE;
+  const seoDesc = page?.seo_description || DEFAULT_DESCRIPTION;
+  const base = pageMeta(seoTitle, seoDesc, "/photo-booths");
 
   return {
     ...base,
@@ -37,9 +39,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       ...base.openGraph,
       title: page?.seo_title || "Visriva Live Station | Photo Booth Rental Bengaluru",
-      description:
-        page?.seo_description ||
-        "Instant photo booth activations with 11-second print cycles for weddings and corporate events in Bangalore.",
+      description: page?.seo_description || defaultPhotoBooth?.summary || "Instant photo booth activations with 11-second print cycles for weddings and corporate events in Bangalore.",
       url: `${siteUrl}/photo-booths`,
       siteName: "Visriva Live Station",
     },
@@ -57,6 +57,12 @@ export default async function PhotoBoothsPage() {
   return (
     <>
       <PhotoBoothServiceJsonLd />
+      <BreadcrumbJsonLd
+        items={[
+          { name: "Home", href: "/" },
+          { name: "Photo Booths", href: "/photo-booths" },
+        ]}
+      />
       <InventoryPage
         pageContent={pageContent}
         eyebrow="Photo booths · AI photo experiences"

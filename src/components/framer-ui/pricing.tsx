@@ -17,8 +17,10 @@ export type PricingPackage = {
 
 export function PricingPackageConfigurator({
   packages,
+  tone = "dark",
 }: {
   packages: PricingPackage[];
+  tone?: "light" | "dark";
 }) {
   const tiers = [
     { id: "all", label: "All packages" },
@@ -34,12 +36,20 @@ export function PricingPackageConfigurator({
 
   return (
     <div className="space-y-8">
-      <BouncyNavPill items={tiers} active={tier} onChange={setTier} ariaLabel="Pricing tiers" layoutId="pricing-tier-pill" dark />
+      <BouncyNavPill
+        items={tiers}
+        active={tier}
+        onChange={setTier}
+        ariaLabel="Pricing tiers"
+        layoutId="pricing-tier-pill"
+        variant={tone === "light" ? "editorial" : "default"}
+        dark={tone === "dark"}
+      />
       <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
         {filtered.map((p, i) => (
           <div key={p.id} className="space-y-3">
-            <LiquidGlassPricingCard {...p} popular={p.tier === "signature" && i === 0} />
-            <ul className="space-y-1 px-2 text-xs text-[#E6DEC8]">
+            <LiquidGlassPricingCard {...p} popular={p.tier === "signature" && i === 0} tone={tone} />
+            <ul className={`space-y-1 px-2 text-xs ${tone === "light" ? "text-[#617768]" : "text-[#E6DEC8]"}`}>
               {p.bullets.map((b) => (
                 <li key={b}>✳ {b}</li>
               ))}

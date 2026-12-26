@@ -36,6 +36,9 @@ export async function PATCH(request: Request) {
 
   revalidateTag("site-globals", "max");
   revalidatePath("/");
+  revalidatePath("/rate-card");
+  revalidatePath("/gallery");
+  revalidatePath("/about");
 
   return NextResponse.json({ globals });
 }

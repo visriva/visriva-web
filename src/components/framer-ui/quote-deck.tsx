@@ -49,22 +49,41 @@ export function QuoteDeck({ content }: { content?: HomeQuote }) {
 export function MultiStepProgress({
   steps,
   current,
+  theme = "dark",
 }: {
   steps: { label: string; helper?: string }[];
   current: number;
+  theme?: "dark" | "light";
 }) {
+  const light = theme === "light";
   return (
     <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-      {steps.map((step, i) => (
-        <li
-          key={step.label}
-          className={`rounded-2xl border px-4 py-3 transition ${i === current ? "border-[#C9A227] bg-[#0A3326]/80" : i < current ? "border-[#C9A227]/30 bg-white/[0.04]" : "border-white/10 bg-transparent opacity-75"}`}
-        >
-          <p className="text-[9px] font-bold uppercase tracking-[.16em] text-[#C9A227]">Step {i + 1}</p>
-          <p className="mt-1 text-sm font-semibold text-white">{step.label}</p>
-          {step.helper ? <p className="mt-1 text-[10px] text-[#E6DEC8]/80">{step.helper}</p> : null}
-        </li>
-      ))}
+      {steps.map((step, i) => {
+        const active = i === current;
+        const done = i < current;
+        const shell = light
+          ? active
+            ? "border-2 border-[#203F30] bg-[#F5F0DF] shadow-[4px_4px_0_0_#203F30]"
+            : done
+              ? "border-2 border-[#C9A227]/45 bg-[#E7EFE3]"
+              : "border border-[#CBDCC7] bg-white"
+          : active
+            ? "border-[#C9A227] bg-[#0A3326]/80"
+            : done
+              ? "border-[#C9A227]/30 bg-white/[0.04]"
+              : "border-white/10 bg-transparent opacity-75";
+        return (
+          <li key={step.label} className={`rounded-xl px-4 py-3 transition ${shell}`}>
+            <p className={`text-[9px] font-bold uppercase tracking-[.16em] ${light ? "text-[#9A843A]" : "text-[#C9A227]"}`}>
+              Step {i + 1}
+            </p>
+            <p className={`mt-1 text-sm font-semibold ${light ? "text-[#244936]" : "text-white"}`}>{step.label}</p>
+            {step.helper ? (
+              <p className={`mt-1 text-[10px] ${light ? "text-[#617768]" : "text-[#E6DEC8]/80"}`}>{step.helper}</p>
+            ) : null}
+          </li>
+        );
+      })}
     </ol>
   );
 }

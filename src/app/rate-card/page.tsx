@@ -1,13 +1,15 @@
 import { PageHero } from "@/components/PageHero";
 import { PolicyStrip } from "@/components/PolicyStrip";
 import { RateList } from "@/components/RateList";
-import { PaperBackground, TearTicket, WaveRevealButton } from "@/components/FramerSuite";
+import { WaveRevealButton } from "@/components/FramerSuite";
+import { LiquidButton } from "@/components/ui/LiquidButton";
 import PricingEstimator from "@/components/PricingEstimator";
-import { RateCardConfigurator } from "@/components/rate-card/RateCardConfigurator";
 import type { Metadata } from "next";
 import { pageMeta } from "@/lib/seo";
 import { getWebsitePage } from "@/lib/website-pages";
 import { getPublishedCatalog } from "@/lib/services-catalog";
+import { getSiteGlobals } from "@/lib/site-globals";
+import { resolveRateCardGroups } from "@/lib/rate-card-resolve";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getWebsitePage("rate-card");
@@ -15,9 +17,11 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RateCardPage() {
-  const catalog = await getPublishedCatalog();
+  const [catalog, globals] = await Promise.all([getPublishedCatalog(), getSiteGlobals()]);
+  const rateGroups = resolveRateCardGroups(globals.rate_card_layout, catalog.list);
   return (
-    <main>
+    <main className="bg-[#E8EDE4] text-[#203F30]">
+      <div className="bg-gradient-to-b from-[#DCE9D8] to-[#E8EDE4]">
       <PageHero
         kicker="The rate card"
         title="A clear starting point for every experience."
@@ -25,32 +29,34 @@ export default async function RateCardPage() {
         image="/images/workshop.jpg"
         alt="A live merchandise and event customisation station"
       />
-      <section className="mx-auto max-w-[1500px] px-4 py-10 sm:px-6 lg:px-10">
-        <RateCardConfigurator services={catalog.list} />
-        <PricingEstimator />
-      </section>
-      <section className="mx-auto max-w-[1500px] px-4 pb-16 sm:px-6 lg:px-10">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
-          <div><p className="section-kicker">Current inventory</p><h2 className="mt-3 font-display text-5xl text-[#294937]">Choose your experience.</h2></div>
-          <p className="max-w-md text-xs leading-6 text-[#718574]">Prices shown are starting figures before applicable GST and transit. Items marked coming soon are not currently bookable.</p>
+      </div>
+      <section className="px-4 py-12 sm:px-6 sm:py-14 lg:px-10">
+        <div className="mx-auto max-w-[1280px]">
+          <RateList services={catalog.list} variant="pro" groups={rateGroups.length ? rateGroups : undefined} />
         </div>
-        <RateList services={catalog.list}/>
       </section>
-      <PaperBackground>
-        <section className="px-4 pb-20 pt-12 sm:px-6 lg:px-10">
+      <section className="mx-auto max-w-[1280px] px-4 py-12 sm:px-6 lg:px-10">
+        <PricingEstimator embedded />
+      </section>
+      <section className="px-4 py-10 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-[1500px]">
           <PolicyStrip />
-          <div className="mx-auto mt-10 flex max-w-[1500px] flex-col flex-wrap items-start justify-between gap-5 rounded-2xl border border-[#806B2D]/35 p-6 sm:flex-row sm:items-center sm:p-8">
-            <div>
-              <p className="section-kicker">Ready to plan?</p>
-              <h2 className="mt-2 font-display text-3xl text-[#F4F0DF]">Build your event brief.</h2>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              <TearTicket href="/quote" label="Start your booking brief" />
-              <WaveRevealButton href="/quote" label="Plan your event" />
-            </div>
+        </div>
+      </section>
+      <section className="px-4 pb-20 pt-2 sm:px-6 lg:px-10">
+        <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-8 rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] px-7 py-12 shadow-[8px_8px_0_0_#203F30] sm:flex-row sm:items-end sm:px-10">
+          <div>
+            <p className="section-kicker">Ready to plan?</p>
+            <h2 className="display-heading mt-3 text-4xl text-[#244936] sm:text-5xl">Build your event brief.</h2>
           </div>
-        </section>
-      </PaperBackground>
+          <div className="flex flex-wrap gap-3">
+            <LiquidButton href="/quote" variant="solid" className="px-7 py-4 text-[10px] font-bold tracking-[.14em]">
+              Start booking brief
+            </LiquidButton>
+            <WaveRevealButton href="/quote" label="Plan your event" />
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

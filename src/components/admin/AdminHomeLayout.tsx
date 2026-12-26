@@ -27,7 +27,7 @@ export function AdminHomeLayout({
   return (
     <div className="mt-10 space-y-4 rounded-2xl border border-gold/20 bg-[#0D2117] p-5 sm:p-7">
       <p className="section-kicker">Homepage section order</p>
-      <p className="text-sm text-mist">Reorder, hide, delete, or restore homepage sections. Save footer & stats below to publish layout.</p>
+      <p className="text-sm text-mist">Use ↑ ↓ on each block to reorder homepage sections. Hide, delete, or restore from the drawer. Save footer & stats below to publish.</p>
       {ordered.map((slot, index) => {
         const id = slot.id as HomeSectionId;
         return (

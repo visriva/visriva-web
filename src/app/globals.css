@@ -70,7 +70,10 @@ body[data-menu="open"] .whatsapp-bubble { display:none; }
 .deck-arrow:disabled { opacity:.3; cursor:not-allowed; }
 .glass-panel { border:1px solid rgb(128 107 45 / 35%); background:linear-gradient(135deg,rgb(13 33 23 / 96%),rgb(6 20 15 / 96%)); color:#F4F0DF; box-shadow:0 24px 70px rgb(0 0 0 / 24%); backdrop-filter:blur(22px); }
 .soft-card { border:1px solid rgba(128,107,45,.45); background:#0D2117; box-shadow:0 12px 36px rgb(0 0 0 / 22%); }
-@media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto} *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important} .reveal-out,.reveal-in{opacity:1;transform:none} .experience-flip-inner,.experience-flip-wrap,.bouncy-tab.is-active{animation:none;transition:none} }
+@keyframes reels-marquee { 0% { transform:translateX(0) } 100% { transform:translateX(-50%) } }
+.reels-marquee-animate { animation:reels-marquee var(--reels-duration,36s) linear infinite; }
+.group:hover .reels-marquee-animate { animation-play-state:paused; }
+@media (prefers-reduced-motion:reduce) { html{scroll-behavior:auto} *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important} .reveal-out,.reveal-in{opacity:1;transform:none} .experience-flip-inner,.experience-flip-wrap,.bouncy-tab.is-active,.reels-marquee-animate{animation:none;transition:none} }
 
 /* LiquidButton / CTA label rail — one line visible at rest */
 .liquid-swipe-letter { overflow:hidden; height:1.5rem; line-height:1; clip-path:inset(0); }

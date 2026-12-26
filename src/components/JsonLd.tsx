@@ -1,11 +1,12 @@
 import { getPublishedServices } from "@/lib/services-catalog";
-import { siteUrl } from "@/lib/site";
+import { contactEmail, facebookUrl, instagramUrl, linkedinUrl, phoneTel, siteUrl, twitterUrl } from "@/lib/site";
+import { whatsAppNumber } from "@/lib/whatsapp";
 
 export async function JsonLd() {
   const services = await getPublishedServices();
-  const number = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/\D/g, "");
-  const instagram = process.env.NEXT_PUBLIC_INSTAGRAM_URL;
-  const linkedin = process.env.NEXT_PUBLIC_LINKEDIN_URL;
+  const number = whatsAppNumber();
+  const email = contactEmail;
+  const sameAs = [instagramUrl, twitterUrl, facebookUrl, linkedinUrl].filter(Boolean);
   const businessId = `${siteUrl}/#business`;
 
   const data = {
@@ -28,11 +29,19 @@ export async function JsonLd() {
         },
         areaServed: [
           { "@type": "City", name: "Bengaluru" },
-          { "@type": "Country", name: "India" }
+          { "@type": "AdministrativeArea", name: "Karnataka" },
+          { "@type": "Country", name: "India" },
+          { "@type": "City", name: "Mumbai" },
+          { "@type": "City", name: "Delhi" },
+          { "@type": "City", name: "Hyderabad" },
+          { "@type": "City", name: "Chennai" },
+          { "@type": "City", name: "Pune" },
+          { "@type": "City", name: "Goa" }
         ],
         priceRange: "₹₹₹",
-        ...(number ? { telephone: `+${number}` } : {}),
-        sameAs: [instagram, linkedin].filter(Boolean),
+        telephone: phoneTel || (number ? `+${number}` : undefined),
+        email,
+        sameAs,
         knowsAbout: [
           "Photo booth rental for events",
           "AI photo booth experiences",
@@ -49,8 +58,9 @@ export async function JsonLd() {
           name: "Visriva Event Experiences",
           itemListElement: services
             .filter((service) => service.bookable !== false)
-            .map((service) => ({
+            .map((service, index) => ({
               "@type": "Offer",
+              position: index + 1,
               name: service.name,
               description: service.summary,
               priceCurrency: "INR",
@@ -86,6 +96,16 @@ export async function JsonLd() {
         name: "Visriva client reviews",
         isPartOf: { "@id": `${siteUrl}/#website` },
         about: { "@id": businessId },
+        ...(process.env.NEXT_PUBLIC_GOOGLE_PLACE_ID
+          ? {
+              ...{
+                potentialAction: {
+                  "@type": "ReviewAction",
+                  target: `https://search.google.com/local/writereview?placeid=${process.env.NEXT_PUBLIC_GOOGLE_PLACE_ID}`,
+                },
+              },
+            }
+          : {}),
       },
       {
         "@type": "WebPage",

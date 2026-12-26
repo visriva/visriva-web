@@ -8,7 +8,7 @@ export function PricingEstimatorSection({ defaultStation }: PricingEstimatorSect
   return (
     <section
       aria-labelledby="package-estimator-heading"
-      className="border-t border-[#CBDCC7] bg-[#E7EFE3] px-5 py-16 sm:px-8 lg:px-12"
+      className="border-t-2 border-[#203F30]/10 bg-[#E8EDE4] px-5 py-20 sm:px-8 lg:px-12"
     >
       <div className="mx-auto max-w-[900px] text-center">
         <p className="section-kicker">Package builder</p>

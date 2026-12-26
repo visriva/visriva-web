@@ -3,6 +3,7 @@ import { siteUrl } from "@/lib/site";
 
 const SERVICE_PATHS = [
   "/services/photo-booth",
+  "/services/ai-photo-booth",
   "/services/magnet-station",
   "/services/tote-tshirt-station",
   "/services/mug-printing",
@@ -31,6 +32,7 @@ const priority: Record<string, number> = {
   "/rate-card": 0.9,
   "/photo-booths": 0.9,
   "/services/photo-booth": 0.9,
+  "/services/ai-photo-booth": 0.9,
   "/services/magnet-station": 0.9,
   "/services/tote-tshirt-station": 0.9,
   "/services/mug-printing": 0.9,

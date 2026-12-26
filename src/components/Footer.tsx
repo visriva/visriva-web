@@ -1,69 +1,66 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowUpRightIcon } from "@/components/ArrowUpRightIcon";
 import {
-  ActivityBadge,
-  LiquidGlassFooter,
-  TearTicket,
-  WhatsAppChatTeaser,
-} from "@/components/FramerSuite";
-import { gstin, navigation, phoneDisplay } from "@/lib/site";
-import { SERVICE_SILO_LINKS } from "@/lib/service-silo-links";
+  contactEmail,
+  facebookUrl,
+  gstin,
+  instagramUrl,
+  navigation,
+  phoneDisplay,
+  phoneTel,
+  socialHandles,
+  twitterUrl,
+} from "@/lib/site";
 import type { SiteGlobals } from "@/lib/site-globals-types";
-import { LiquidButton } from "@/components/ui/LiquidButton";
-import { WHATSAPP_GREETING, whatsAppLink } from "@/lib/whatsapp";
+import { whatsAppLink, WHATSAPP_GREETING } from "@/lib/whatsapp";
+
+const utilityLinks = [
+  { href: "/reserve", label: "Book / reserve" },
+  { href: "/qr", label: "Event photos & QR" },
+  { href: "/reviews", label: "Reviews" },
+  { href: "/contact", label: "Contact" },
+] as const;
 
 export function Footer({ globals }: { globals: SiteGlobals }) {
-  const whatsapp = whatsAppLink(WHATSAPP_GREETING);
-  const instagramUrl = globals.instagram_url;
-  const linkedinUrl = globals.linkedin_url;
-  const links = navigation.flatMap((item) =>
-    item.children
-      ? item.children.map((child) => ({ href: child.href, label: child.label }))
-      : [{ href: item.href, label: item.label }],
-  );
+  const email = globals.email?.trim() || contactEmail;
+  const phone = globals.phone_display?.trim() || phoneDisplay;
+  const telHref = phoneTel || `+91${phone.replace(/\D/g, "")}`;
+  const instagram = globals.instagram_url?.trim() || instagramUrl;
+  const linkedin = globals.linkedin_url?.trim();
+  const waHref = whatsAppLink(WHATSAPP_GREETING);
+
+  const primaryLinks = navigation.map((item) => ({ href: item.href, label: item.label }));
 
   return (
-    <footer className="relative w-full overflow-hidden border-t border-[#C9A227]/20 bg-[#041A13] pb-20 text-[#E9E1C4] md:pb-8">
-      <div className="pointer-events-none absolute -right-24 -top-36 h-96 w-96 rounded-full bg-[#0B5A3D]/25 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -left-20 h-80 w-80 rounded-full bg-[#B89425]/[0.07] blur-3xl" />
-      <div className="relative mx-auto max-w-7xl px-6 py-16 sm:px-12">
-        <LiquidGlassFooter className="mb-10">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <Image src="/brand/visriva-logo.png" alt="Visriva" width={140} height={56} className="h-12 w-auto object-contain" />
-            <ActivityBadge label={globals.footer_badge} />
-          </div>
-          <p className="mt-6 max-w-2xl text-sm leading-7 text-[#B8C2B4]">{globals.footer_blurb}</p>
-          <p className="mt-5 text-[.62rem] font-semibold uppercase tracking-[.2em] text-[#D2B85C]">{globals.footer_tagline}</p>
-        </LiquidGlassFooter>
-
-        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <footer className="border-t border-[#C9A227]/20 bg-[#041A13] text-[#D7D8C9]">
+      <div className="mx-auto max-w-6xl px-6 py-14 sm:px-8">
+        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3 lg:gap-12">
           <div>
-            <p className="text-[.62rem] font-bold uppercase tracking-[.24em] text-[#D2B85C]">Explore</p>
-            <ul className="mt-5 space-y-3 text-sm text-[#D7D8C9]">
-              {links.map((link) => (
+            <Link href="/" className="inline-block">
+              <Image src="/brand/visriva-logo.png" alt="Visriva" width={120} height={48} className="h-10 w-auto" />
+            </Link>
+            <p className="mt-4 max-w-sm text-sm leading-7 text-[#9DA995]">{globals.footer_blurb}</p>
+            <Link
+              href="/quote"
+              className="mt-6 inline-block text-sm font-semibold text-[#E5C158] underline underline-offset-4 transition hover:text-[#F4E29A]"
+            >
+              Plan your event
+            </Link>
+          </div>
+
+          <div>
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#C9A227]">Site</p>
+            <ul className="mt-4 columns-1 gap-x-6 space-y-2.5 text-sm sm:columns-2">
+              {primaryLinks.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="inline-flex items-center gap-1 transition hover:text-[#E3C65E]">
+                  <Link href={link.href} className="transition hover:text-[#F4F0DF]">
                     {link.label}
-                    <ArrowUpRightIcon className="h-3.5 w-3.5 opacity-70" />
                   </Link>
                 </li>
               ))}
-              <li>
-                <Link href="/reviews" className="inline-flex items-center gap-1 transition hover:text-[#E3C65E]">
-                  Client reviews
-                  <ArrowUpRightIcon className="h-3.5 w-3.5 opacity-70" />
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <p className="text-[.62rem] font-bold uppercase tracking-[.24em] text-[#D2B85C]">Live stations</p>
-            <ul className="mt-5 space-y-3 text-sm text-[#D7D8C9]">
-              {SERVICE_SILO_LINKS.map((link) => (
+              {utilityLinks.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className="transition hover:text-[#E3C65E]">
+                  <Link href={link.href} className="transition hover:text-[#F4F0DF]">
                     {link.label}
                   </Link>
                 </li>
@@ -72,83 +69,85 @@ export function Footer({ globals }: { globals: SiteGlobals }) {
           </div>
 
           <div>
-            <p className="text-[.62rem] font-bold uppercase tracking-[.24em] text-[#D2B85C]">Company</p>
-            <ul className="mt-5 space-y-3 text-sm text-[#D7D8C9]">
+            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#C9A227]">Studio</p>
+            <ul className="mt-4 space-y-3 text-sm">
               <li>
-                <Link href="/about" className="transition hover:text-[#E3C65E]">
-                  About Visriva
-                </Link>
+                <a href={`tel:${telHref.replace(/\s/g, "")}`} className="text-[#F4F0DF] transition hover:text-[#E5C158]">
+                  {phone}
+                </a>
               </li>
               <li>
-                <Link href="/reserve" className="font-semibold text-[#E3C65E] transition hover:text-[#F4E29A]">
-                  Reserve / Book now
-                </Link>
+                <a href={`mailto:${email}`} className="transition hover:text-[#E5C158]">
+                  {email}
+                </a>
               </li>
-              <li>
-                <Link href="/gallery" className="transition hover:text-[#E3C65E]">
-                  Event gallery
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className="transition hover:text-[#E3C65E]">
-                  Contact
-                </Link>
-              </li>
+              {globals.footer_location ? <li className="text-[#9DA995]">{globals.footer_location}</li> : null}
             </ul>
-            <p className="mt-6 text-xs leading-6 text-[#9DA995]">
-              Premium live photo, magnet, keychain, mug, and apparel printing for weddings and corporate events across Bengaluru.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-5">
-            <LiquidGlassFooter>
-              <p className="text-[.62rem] font-bold uppercase tracking-[.24em] text-[#D2B85C]">Bengaluru</p>
-              <p className="mt-3 text-sm text-[#B8C2B4]">Live stations for weddings &amp; corporate events</p>
-              {whatsapp ? (
-                <LiquidButton href={whatsapp} external variant="solid" className="mt-4 px-5 py-2.5 text-[10px] font-bold tracking-[.14em]">
-                  WhatsApp us
-                </LiquidButton>
-              ) : null}
-              <p className="mt-5 text-[.58rem] font-semibold uppercase tracking-[.22em] text-[#9DA995]">Contact &amp; billing</p>
-              <div className="mt-3 space-y-3 text-sm leading-6 text-[#D7D8C9]">
-                <p>{globals.footer_location}</p>
-                {whatsapp ? (
-                  <a href={whatsapp} target="_blank" rel="noreferrer" className="font-medium text-[#E3C65E] transition hover:text-[#F4E29A]">
-                    {phoneDisplay}
+            <div className="mt-8">
+              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#C9A227]">Social</p>
+              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+                <a
+                  href={instagram}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Instagram ${globals.instagram_handle || socialHandles.instagram}`}
+                  className="social-glass"
+                >
+                  <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth={1.75} aria-hidden>
+                    <rect x="3" y="3" width="18" height="18" rx="5" />
+                    <circle cx="12" cy="12" r="4" />
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+                  </svg>
+                </a>
+                <a
+                  href={twitterUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Twitter ${socialHandles.twitter}`}
+                  className="social-glass"
+                >
+                  <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden>
+                    <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm1.805 17.52h2.039L6.115 2.25H4.074z" />
+                  </svg>
+                </a>
+                <a
+                  href={facebookUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Facebook ${socialHandles.facebook}`}
+                  className="social-glass"
+                >
+                  <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden>
+                    <path d="M14 21v-7h-3.5V12H14v-2.5c0-2.5 1.5-3.9 3.8-3.9H19V5h-2.3C14.1 5 12 6.7 12 9.5V12H9v4h3v7z" />
+                  </svg>
+                </a>
+                {linkedin ? (
+                  <a href={linkedin} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="social-glass">
+                    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden>
+                      <path d="M6.94 5a2 2 0 1 1-4-.002 2 2 0 0 1 4 .002zM4 8.48h3.88V21H4V8.48zm6.32 0H14v1.68h.05c.54-1.02 1.85-2.1 3.8-2.1 4.07 0 4.82 2.68 4.82 6.16V21h-3.88v-5.7c0-1.36-.03-3.1-1.89-3.1-1.89 0-2.18 1.48-2.18 3v5.8H10.32V8.48z" />
+                    </svg>
+                  </a>
+                ) : null}
+                {waHref ? (
+                  <a href={waHref} target="_blank" rel="noreferrer" aria-label="WhatsApp" className="social-glass">
+                    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="currentColor" aria-hidden>
+                      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 0 1-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 0 1 2.893 6.994c-.003 5.45-4.435 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 0 0-3.48-8.413z" />
+                    </svg>
                   </a>
                 ) : null}
               </div>
-              <p className="mt-4 text-xs text-[#9DA995]">{globals.footer_gst_note}</p>
-              <p className="mt-1 text-xs">{gstin ? `GSTIN ${gstin}` : "GSTIN on tax invoice"}</p>
-            </LiquidGlassFooter>
-            {whatsapp ? <WhatsAppChatTeaser href={whatsapp} phone={phoneDisplay} /> : null}
-            <div className="flex items-center gap-3">
-              {instagramUrl ? (
-                <a href={instagramUrl} target="_blank" rel="noreferrer" aria-label="Instagram" className="social-glass !border-[#806B2D]/60 !bg-[#10251A] !text-[#E4D7A6] hover:!bg-[#173322]">
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.7">
-                    <rect x="3" y="3" width="18" height="18" rx="5" />
-                    <circle cx="12" cy="12" r="4" />
-                  </svg>
-                </a>
-              ) : null}
-              {linkedinUrl ? (
-                <a href={linkedinUrl} target="_blank" rel="noreferrer" aria-label="LinkedIn" className="social-glass !border-[#806B2D]/60 !bg-[#10251A] !text-[#E4D7A6] hover:!bg-[#173322]">
-                  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor">
-                    <path d="M5.2 8.6H2V22h3.2zM3.6 2A1.9 1.9 0 1 0 3.6 5.8 1.9 1.9 0 0 0 3.6 2ZM22 13.4c0-4-2.1-5.8-4.9-5.8a4.2 4.2 0 0 0-3.8 2.1V8.6h-3.2V22h3.2v-7.1c0-1.9.4-3.7 2.7-3.7s2.3 2.1 2.3 3.8V22h3.2z" />
-                  </svg>
-                </a>
-              ) : null}
-            </div>
-            <div className="mt-2">
-              <TearTicket href="/rate-card" label="Explore the rate card" />
+              <p className="mt-3 text-xs leading-5 text-[#9DA995]">
+                {globals.instagram_handle || socialHandles.instagram} · {socialHandles.twitter} · {socialHandles.facebook}
+              </p>
             </div>
           </div>
         </div>
-      </div>
-      <div className="relative flex w-full flex-col justify-between gap-2 border-t border-[#806B2D]/35 px-6 py-5 text-xs text-[#8F9B89] sm:flex-row sm:px-12">
-        <div className="mx-auto flex w-full max-w-7xl flex-col justify-between gap-2 sm:flex-row">
-          <span>{globals.footer_copyright}</span>
-          <span>{globals.footer_rights_line}</span>
+
+        <div className="mt-12 flex flex-col gap-2 border-t border-[#806B2D]/25 pt-6 text-xs text-[#8F9B89] sm:flex-row sm:items-center sm:justify-between">
+          <p>{globals.footer_copyright}</p>
+          <p className="sm:text-right">
+            {gstin ? `GSTIN ${gstin}` : globals.footer_gst_note}
+          </p>
         </div>
       </div>
     </footer>
