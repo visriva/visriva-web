@@ -6,8 +6,18 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { usePathname } from "next/navigation";
 import { mobileDrawerNav } from "@/lib/public-nav";
-import { BOUNCY_PILL_SPRING, ISLAND_SPRING, STATION_FILTER_SPRING, VISRIVA_SPRING, liquidGlassShell, liquidGlassShellScrolled } from "@/components/framer-ui/motion";
+import {
+  BOUNCY_PILL_SPRING,
+  ISLAND_SPRING,
+  MOBILE_DRAWER_GLASS,
+  NAVBAR_GLASS_IDLE,
+  STATION_FILTER_SPRING,
+  VISRIVA_SPRING,
+  liquidGlassShell,
+  liquidGlassShellScrolled,
+} from "@/components/framer-ui/motion";
 
 export function LiquidGlassNavbarShell({
   scrolled,
@@ -51,28 +61,44 @@ export function BouncyNavPill({
   ariaLabel?: string;
   layoutId?: string;
   dark?: boolean;
-  variant?: "default" | "frosted-gold";
+  variant?: "default" | "frosted-gold" | "editorial";
   pillTransition?: { type: "spring"; stiffness: number; damping: number; mass?: number };
 }) {
   const spring = pillTransition ?? (layoutId === "stationFilterPill" ? STATION_FILTER_SPRING : BOUNCY_PILL_SPRING);
-  const shell =
-    variant === "frosted-gold"
+  const editorial = variant === "editorial";
+  const shell = editorial
+    ? "rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] shadow-[6px_6px_0_0_#203F30]"
+    : variant === "frosted-gold"
       ? "border border-[#C9A227]/35 bg-[#F8F7EF]/45 shadow-[0_8px_32px_rgba(39,67,48,.08),inset_0_1px_0_rgba(255,255,255,0.65)] backdrop-blur-xl backdrop-saturate-150"
       : dark
         ? "border-[#C9A227]/35 bg-[#041A13]/80"
         : "border-white/80 bg-[#F8F7EF]/90";
-  const activeText = variant === "frosted-gold" ? "text-[#2A3D31]" : dark ? "text-[#051C15]" : "text-white";
-  const idleText = variant === "frosted-gold" ? "text-[#607768]" : dark ? "text-white/70" : "text-[#607768]";
-  const activePillClass =
-    variant === "frosted-gold"
+  const activeText = editorial
+    ? "text-[#203F30]"
+    : variant === "frosted-gold"
+      ? "text-[#2A3D31]"
+      : dark
+        ? "text-[#051C15]"
+        : "text-white";
+  const idleText = editorial
+    ? "text-[#607768] hover:text-[#203F30]"
+    : variant === "frosted-gold"
+      ? "text-[#607768]"
+      : dark
+        ? "text-white/70"
+        : "text-[#607768]";
+  const activePillClass = editorial
+    ? "border-2 border-[#203F30] bg-gradient-to-r from-[#C9A227] to-[#E5C158] shadow-[3px_3px_0_0_#203F30]"
+    : variant === "frosted-gold"
       ? "bg-gradient-to-r from-[#C9A227]/95 to-[#E5C158]/88 shadow-[0_6px_22px_rgba(201,162,39,.35),inset_0_1px_1px_rgba(255,255,255,0.55)] backdrop-blur-md"
       : dark
         ? "bg-gradient-to-r from-[#C9A227] to-[#E5C158]"
         : "bg-[#294937]";
+  const trackRadius = editorial ? "rounded-xl" : "rounded-full";
 
   return (
     <div
-      className={`relative flex max-w-full gap-1 overflow-x-auto rounded-full border p-1.5 scrollbar-none ${shell}`}
+      className={`relative flex max-w-full gap-1 overflow-x-auto border p-1.5 scrollbar-none ${trackRadius} ${shell}`}
       role="tablist"
       aria-label={ariaLabel}
     >
@@ -85,10 +111,10 @@ export function BouncyNavPill({
             role="tab"
             aria-selected={isActive}
             onClick={() => onChange(tab.id)}
-            className={`relative shrink-0 rounded-full px-4 py-2.5 text-[10px] font-bold uppercase tracking-[.12em] transition-colors sm:px-5 ${isActive ? activeText : `${idleText} hover:text-white`}`}
+            className={`relative shrink-0 ${trackRadius} px-4 py-2.5 text-[10px] font-bold uppercase tracking-[.12em] transition-colors sm:px-5 ${isActive ? activeText : `${idleText}${editorial ? "" : " hover:text-white"}`}`}
           >
             {isActive ? (
-              <motion.span layoutId={layoutId} transition={spring} className={`absolute inset-0 rounded-full ${activePillClass}`} />
+              <motion.span layoutId={layoutId} transition={spring} className={`absolute inset-0 ${trackRadius} ${activePillClass}`} />
             ) : null}
             <span className="relative z-10">{tab.label}</span>
           </button>
@@ -207,9 +233,16 @@ export function MobileDesignDrawer({
   onClose: () => void;
   footer?: React.ReactNode;
 }) {
+  const pathname = usePathname();
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => setMounted(true), []);
+
+  function isDrawerLinkActive(href: string) {
+    if (href === "/") return pathname === "/";
+    if (href.includes("#")) return pathname === "/" || pathname.startsWith(href.split("#")[0] || "/");
+    return pathname === href || pathname.startsWith(`${href}/`);
+  }
 
   if (!mounted) return null;
 
@@ -230,40 +263,64 @@ export function MobileDesignDrawer({
           <motion.button
             type="button"
             aria-label="Close menu backdrop"
-            className="absolute inset-0 cursor-default bg-[#041812]/88 backdrop-blur-md"
+            className="absolute inset-0 cursor-default bg-[#041A13]/25 backdrop-blur-md backdrop-saturate-150"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
           />
           <motion.div
-            className="absolute inset-y-0 right-0 flex w-full max-w-[100vw] flex-col bg-[#041812] p-6 text-white shadow-2xl sm:max-w-md"
-            initial={{ x: "100%" }}
-            animate={{ x: 0 }}
-            exit={{ x: "100%" }}
+            className={`absolute inset-y-3 left-3 flex h-[calc(100dvh-1.5rem)] w-[min(calc(100vw-1.5rem),20rem)] max-w-[100vw] flex-col overflow-hidden rounded-[1.35rem] p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] text-white ${MOBILE_DRAWER_GLASS}`}
+            initial={{ x: "-110%", opacity: 0.85 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: "-110%", opacity: 0.85 }}
             transition={ISLAND_SPRING}
           >
-            <div className="flex items-center justify-between border-b border-[#C9A227]/25 pb-5">
-              <Image src="/brand/visriva-logo.png" alt="Visriva" width={100} height={40} className="h-9 w-auto" />
-              <button type="button" onClick={onClose} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-full border border-[#C9A227]/40">
-                <X className="h-5 w-5 text-[#E5C158]" />
+            <div
+              className="pointer-events-none absolute inset-0 rounded-[1.35rem] bg-gradient-to-br from-white/[0.14] via-transparent to-[#C9A227]/[0.06]"
+              aria-hidden
+            />
+            <div className="relative flex shrink-0 items-center justify-between pb-3">
+              <span className="font-display text-lg text-white/95">Menu</span>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="grid h-9 w-9 place-items-center rounded-full border border-white/20 bg-white/[0.06] text-[#E5C158] backdrop-blur-md transition hover:bg-white/10"
+              >
+                <X className="h-5 w-5" />
               </button>
             </div>
-            <nav className="flex-1 overflow-y-auto py-8">
-              {mobileDrawerNav.map((link, i) => (
-                <Link
-                  key={link.href}
-                  href={link.href}
-                  onClick={onClose}
-                  className="flex items-center gap-4 border-b border-white/10 py-4 font-display text-2xl text-[#F4F0DF] hover:text-[#E5C158]"
-                >
-                  <span className="font-royal text-xs text-[#C9A227]">{String(i + 1).padStart(2, "0")}</span>
-                  {link.label}
-                  <ArrowUpRight className="ml-auto h-4 w-4 opacity-60" />
-                </Link>
-              ))}
+            <nav
+              className="relative min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-xl border border-white/10 bg-white/[0.04] px-2 py-2 backdrop-blur-sm [-webkit-overflow-scrolling:touch]"
+              aria-label="Mobile"
+            >
+              <ul className="space-y-0.5">
+                {mobileDrawerNav.map((link) => {
+                  const active = isDrawerLinkActive(link.href);
+                  return (
+                    <li key={link.href}>
+                      <Link
+                        href={link.href}
+                        onClick={onClose}
+                        className={`block rounded-lg px-3 py-3 text-[15px] font-medium transition ${
+                          active
+                            ? "bg-white/10 text-[#F5E6B8] ring-1 ring-[#C9A227]/25"
+                            : "text-[#E9E1C4]/92 hover:bg-white/[0.07] hover:text-white"
+                        }`}
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             </nav>
-            {footer}
+            {footer ? (
+              <div className="relative mt-3 shrink-0 rounded-xl border border-white/10 bg-white/[0.04] p-3 backdrop-blur-sm">
+                {footer}
+              </div>
+            ) : null}
           </motion.div>
         </motion.div>
       ) : null}

@@ -37,7 +37,10 @@ export const adminMobileTabs: { href: string; label: string }[] = [
   { href: "/admin/website", label: "Website CMS" },
   { href: "/admin/services", label: "Services" },
   { href: "/admin/pricing", label: "Pricing" },
+  { href: "/admin/inventory", label: "Inventory" },
+  { href: "/admin/bookings", label: "Bookings" },
+  { href: "/admin/customers", label: "Customers" },
   { href: "/admin/qr", label: "QR giveaway" },
   { href: "/admin/event-images", label: "Event images" },
-  { href: "/admin/google-reviews", label: "Google reviews" },
+  { href: "/admin/google-reviews", label: "Reviews" },
 ];

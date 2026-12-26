@@ -2,7 +2,7 @@
 
 import { AdminListItemToolbar } from "@/components/admin/AdminListItemToolbar";
 import { UniversalImageUploader } from "@/components/admin/UniversalImageUploader";
-import type { HomeContent, HomeExperienceTab, HomeListItem, HomeQuotePrompt } from "@/lib/home-content-types";
+import type { HomeContent, HomeExperienceTab, HomeListItem, HomeQuotePrompt, HomeReelItem } from "@/lib/home-content-types";
 import type { HomeSectionId } from "@/lib/site-globals-types";
 import { moveListItem } from "@/lib/page-section-layout";
 
@@ -40,6 +40,13 @@ export function AdminHomeSectionEditor({
       return <BrandStoryEditor value={content.brand_story} onChange={(brand_story) => onChange({ ...content, brand_story })} />;
     case "featured":
       return <FeaturedEditor value={content.featured} onChange={(featured) => onChange({ ...content, featured })} />;
+    case "testimonials":
+      return (
+        <>
+          <TestimonialsEditor value={content.testimonials} onChange={(testimonials) => onChange({ ...content, testimonials })} />
+          <p className="mt-4 text-xs text-mist">This block renders on <strong className="text-champagne">/gallery</strong>, not the homepage. Hide the homepage section in layout if it still appears.</p>
+        </>
+      );
     case "process":
       return <ProcessEditor value={content.process} onChange={(process) => onChange({ ...content, process })} />;
     case "closing":
@@ -169,6 +176,71 @@ function BrandStoryEditor({ value, onChange }: { value: HomeContent["brand_story
       <label className="text-sm text-mist">Title accent (italic)<input className={input} value={value.title_accent} onChange={(e) => onChange({ ...value, title_accent: e.target.value })} /></label>
       <label className="text-sm text-mist md:col-span-2">Body<textarea className={`${input} min-h-24`} value={value.body} onChange={(e) => onChange({ ...value, body: e.target.value })} /></label>
       <ListItemsEditor label="Promise rows" items={value.promises} onChange={(promises) => onChange({ ...value, promises })} />
+    </div>
+  );
+}
+
+function TestimonialsEditor({ value, onChange }: { value: HomeContent["testimonials"]; onChange: (v: HomeContent["testimonials"]) => void }) {
+  const reels = value.reels;
+
+  const updateReel = (index: number, patch: Partial<HomeReelItem>) => {
+    const next = [...reels];
+    next[index] = { ...next[index], ...patch };
+    onChange({ ...value, reels: next });
+  };
+
+  return (
+    <div className="grid gap-4 md:grid-cols-2">
+      <label className="text-sm text-mist">Kicker<input className={input} value={value.kicker} onChange={(e) => onChange({ ...value, kicker: e.target.value })} /></label>
+      <label className="text-sm text-mist">Title<input className={input} value={value.title} onChange={(e) => onChange({ ...value, title: e.target.value })} /></label>
+      <label className="text-sm text-mist">Title accent<input className={input} value={value.title_accent} onChange={(e) => onChange({ ...value, title_accent: e.target.value })} /></label>
+      <label className="text-sm text-mist">Marquee speed (seconds)<input type="number" className={input} min={12} max={120} value={value.autoplay_speed_sec} onChange={(e) => onChange({ ...value, autoplay_speed_sec: Number(e.target.value) || 40 })} /></label>
+      <label className="text-sm text-mist md:col-span-2">Sidebar<textarea className={`${input} min-h-20`} value={value.sidebar} onChange={(e) => onChange({ ...value, sidebar: e.target.value })} /></label>
+      <label className="text-sm text-mist md:col-span-2">Instagram profile URL (footer CTA)<input className={input} value={value.instagram_profile_url} onChange={(e) => onChange({ ...value, instagram_profile_url: e.target.value })} placeholder="https://www.instagram.com/visriva.co/" /></label>
+      <div className="md:col-span-2 rounded-xl border border-gold/20 bg-black/20 p-4 text-xs leading-6 text-mist">
+        <p className="font-royal text-[10px] uppercase tracking-wider text-gold">How to add a reel</p>
+        <p className="mt-2">Paste the reel link. Optional: paste Instagram embed HTML from Share → Embed (we strip unsafe markup). Link alone still works if embed is empty.</p>
+      </div>
+      <ul className="md:col-span-2 space-y-3">
+        {reels.map((reel, i) => (
+          <li key={reel.id} className="flex gap-2 rounded-xl border border-gold/15 p-3">
+            <AdminListItemToolbar
+              index={i}
+              total={reels.length}
+              onMoveUp={() => onChange({ ...value, reels: moveListItem(reels, i, "up") })}
+              onMoveDown={() => onChange({ ...value, reels: moveListItem(reels, i, "down") })}
+              onRemove={() => onChange({ ...value, reels: reels.filter((_, idx) => idx !== i) })}
+            />
+            <div className="grid flex-1 gap-2">
+              <input className="field" placeholder="Internal title (optional)" value={reel.title} onChange={(e) => updateReel(i, { title: e.target.value })} />
+              <input className="field" placeholder="Instagram reel URL" value={reel.instagram_url} onChange={(e) => updateReel(i, { instagram_url: e.target.value })} />
+              <input className="field" placeholder="Caption under card (optional)" value={reel.caption} onChange={(e) => updateReel(i, { caption: e.target.value })} />
+              <textarea className="field min-h-28 font-mono text-[11px]" placeholder="Embed HTML (optional)" value={reel.embed_html} onChange={(e) => updateReel(i, { embed_html: e.target.value })} />
+            </div>
+          </li>
+        ))}
+      </ul>
+      <button
+        type="button"
+        className="md:col-span-2 text-xs text-gold-2 underline"
+        onClick={() =>
+          onChange({
+            ...value,
+            reels: [
+              ...reels,
+              {
+                id: `reel-${Date.now()}`,
+                title: "",
+                instagram_url: "",
+                embed_html: "",
+                caption: "",
+              },
+            ],
+          })
+        }
+      >
+        + Add Instagram reel
+      </button>
     </div>
   );
 }

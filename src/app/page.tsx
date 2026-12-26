@@ -4,19 +4,19 @@ import Link from "next/link";
 import { ExperienceDeck } from "@/components/ExperienceDeck";
 import { Hero } from "@/components/Hero";
 import { Reveal } from "@/components/Reveal";
-import { StatsBar } from "@/components/StatsBar";
+import { PricingEstimatorSection } from "@/components/PricingEstimatorSection";
 import { getPublishedCatalog } from "@/lib/services-catalog";
 import { getSiteGlobals } from "@/lib/site-globals";
 import { visibleSectionIds } from "@/lib/page-section-layout";
 import { getWebsitePage } from "@/lib/website-pages";
 import { siteUrl } from "@/lib/site";
-import { DesignStudioNav, QuoteDeck, TestimonialsLoopCarousel, WaveRevealButton } from "@/components/FramerSuite";
+import { WaveRevealButton } from "@/components/FramerSuite";
 import { VisrivaGoogleReviewSection } from "@/components/reviews/VisrivaGoogleReviewSection";
 import { getGoogleReviewSettings } from "@/lib/google-review";
-import { HomeContextualServiceIntro } from "@/components/HomeContextualServiceIntro";
 import { HomeFeaturedSection } from "@/components/visual-builder/HomeFeaturedSection";
 import { HomeLayoutSeed } from "@/components/visual-builder/HomeLayoutSeed";
 import { VisualSection } from "@/components/visual-builder/VisualSection";
+import { HomePageJsonLd } from "@/components/seo/HomePageJsonLd";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getWebsitePage("home");
@@ -41,55 +41,31 @@ export default async function HomePage() {
     getSiteGlobals(),
     getGoogleReviewSettings(),
   ]);
-  const { experience, quote, brand_story, featured, process, closing } = globals.home_content;
+  const { experience, brand_story, featured, process, closing } = globals.home_content;
   const ids = featured.service_ids.length ? featured.service_ids : ["unlimited-dslr", "ai-station", "vr-station"];
   const featuredServices = catalog.list.filter((service) => ids.includes(service.id) && service.bookable !== false);
   const show = new Set(visibleSectionIds(globals.home_layout));
 
   return (
-    <div className="w-full bg-[#E6EFE3]">
+    <>
+      <HomePageJsonLd />
+      <div className="w-full bg-[#E6EFE3]">
       <HomeLayoutSeed layout={globals.home_layout} />
       {show.has("hero") ? (
         <VisualSection id="hero" label="Hero">
         <>
           <Hero pageContent={pageContent} />
-          <div className="relative z-20 mx-auto -mt-2 mb-4 hidden max-w-[1500px] px-4 sm:px-6 md:block lg:px-10">
-            <DesignStudioNav
-              activeHref="/"
-              items={[
-                { href: "/#experiences", label: "Experiences" },
-                { href: "/rate-card", label: "Rate card" },
-                { href: "/gallery", label: "Gallery" },
-                { href: "/qr", label: "Event photos" },
-                { href: "/reviews", label: "Reviews" },
-                { href: "/quote", label: "Plan event" },
-              ]}
-            />
-          </div>
         </>
         </VisualSection>
       ) : null}
-      <HomeContextualServiceIntro />
-      {show.has("stats") ? (
-        <VisualSection id="stats" label="Stats">
-        <div className="mx-auto max-w-[1500px] px-5 sm:px-8 lg:px-12">
-          <StatsBar stats={globals.stats} />
-        </div>
-        </VisualSection>
-      ) : null}
-
       {show.has("experience") ? (
         <VisualSection id="experience" label="Experiences">
           <ExperienceDeck services={catalog.list} content={experience} />
         </VisualSection>
       ) : null}
       {show.has("quote") ? (
-        <VisualSection id="quote" label="Quote deck">
-        <section className="bg-[#F8F7EF] px-5 pb-8 sm:px-8 lg:px-12">
-          <div className="mx-auto max-w-[1500px]">
-            <QuoteDeck content={quote} />
-          </div>
-        </section>
+        <VisualSection id="quote" label="Booking engine">
+          <PricingEstimatorSection />
         </VisualSection>
       ) : null}
 
@@ -98,10 +74,10 @@ export default async function HomePage() {
         <section className="bg-[#F5F0DF] px-5 py-24 sm:px-8 lg:px-12">
           <div className="mx-auto grid max-w-[1500px] items-center gap-12 lg:grid-cols-[.95fr_1.05fr]">
             <Reveal className="relative">
-              <div className="relative min-h-[420px] overflow-hidden rounded-[2rem] border border-white shadow-[0_24px_70px_rgba(39,67,48,.13)] sm:min-h-[540px]">
+              <div className="relative min-h-[420px] overflow-hidden rounded-2xl border-2 border-[#203F30] shadow-[8px_8px_0_0_#203F30] sm:min-h-[540px]">
                 <Image src={brand_story.image_url || "/images/party.jpg"} alt={brand_story.image_alt} fill sizes="(min-width:1024px) 48vw,100vw" className="object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#173d2b]/65 via-transparent to-transparent" />
-                <div className="absolute bottom-6 left-6 right-6 rounded-2xl border border-white/65 bg-[#f8f7ef]/90 p-5 shadow-xl backdrop-blur-xl sm:right-auto sm:max-w-sm">
+                <div className="absolute bottom-6 left-6 right-6 rounded-xl border-2 border-[#203F30] bg-[#f8f7ef] p-5 shadow-[4px_4px_0_0_#203F30] sm:right-auto sm:max-w-sm">
                   <p className="section-kicker">{brand_story.overlay_kicker}</p>
                   <p className="mt-2 font-display text-3xl leading-none text-[#294937]">{splitTitleLines(brand_story.overlay_title)}</p>
                 </div>
@@ -160,8 +136,10 @@ export default async function HomePage() {
             <div className="mt-12 grid gap-5 md:grid-cols-3">
               {process.steps.map((step, index) => (
                 <Reveal key={`${step.n}-${step.title}`} delay={index * 90}>
-                  <article className="h-full rounded-2xl border border-[#D7DCCB] bg-white/90 p-7 transition hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(39,67,48,.08)]">
-                    <span className="inline-grid h-10 w-10 place-items-center rounded-full bg-[#e7efe3] text-xs font-semibold text-[#947d34]">{step.n}</span>
+                  <article className="h-full rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] p-7 shadow-[6px_6px_0_0_#203F30] transition hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[8px_8px_0_0_#203F30]">
+                    <span className="inline-grid h-10 w-10 place-items-center rounded-sm border-2 border-[#203F30] bg-[#e7efe3] text-xs font-bold text-[#947d34]">
+                      {step.n}
+                    </span>
                     <h3 className="mt-5 font-display text-4xl text-[#294937]">{step.title}</h3>
                     <p className="mt-3 text-sm leading-7 text-[#617768]">{step.body}</p>
                   </article>
@@ -171,22 +149,6 @@ export default async function HomePage() {
           </div>
         </section>
         </VisualSection>
-      ) : null}
-
-      {googleReviewSettings.enabled && googleReviewSettings.cards.length ? (
-        <section className="bg-[#DCE9D8] px-5 py-16 sm:px-8 lg:px-12">
-          <div className="mx-auto max-w-[1100px]">
-            <TestimonialsLoopCarousel
-              items={googleReviewSettings.cards.map((c) => ({
-                id: c.id,
-                author: c.author,
-                quote: c.quote,
-                rating: c.rating,
-                label: `${c.event_label} · ${c.date_label}`,
-              }))}
-            />
-          </div>
-        </section>
       ) : null}
 
       {googleReviewSettings.enabled && googleReviewSettings.show_on_home ? (
@@ -200,7 +162,7 @@ export default async function HomePage() {
       {show.has("closing") ? (
         <VisualSection id="closing" label="Closing CTA">
         <section className="bg-[#DCE9D8] px-5 py-20 sm:px-8 lg:px-12">
-          <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-8 rounded-[2rem] border border-[#CBDCC7] bg-[#F8F7EF] px-7 py-14 shadow-[0_25px_70px_rgba(39,67,48,.08)] sm:px-12 lg:flex-row lg:items-end">
+          <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-8 rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] px-7 py-14 shadow-[10px_10px_0_0_#203F30] sm:px-12 lg:flex-row lg:items-end">
             <div>
               <p className="section-kicker">{closing.kicker}</p>
               <h2 className="display-heading mt-4 max-w-3xl text-6xl text-[#244936] sm:text-7xl">
@@ -215,6 +177,7 @@ export default async function HomePage() {
         </section>
         </VisualSection>
       ) : null}
-    </div>
+      </div>
+    </>
   );
 }

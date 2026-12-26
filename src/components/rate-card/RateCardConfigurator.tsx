@@ -19,5 +19,5 @@ export function RateCardConfigurator({ services }: { services: Service[] }) {
     }));
 
   if (!packages.length) return null;
-  return <PricingPackageConfigurator packages={packages} />;
+  return <PricingPackageConfigurator packages={packages} tone="light" />;
 }

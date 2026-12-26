@@ -70,7 +70,7 @@ export function adminActiveNavLabel(pathname: string) {
 /** Desktop-only fixed sidebar — never shown on mobile (drawer handles &lt; lg). */
 export function AdminSidebar() {
   return (
-    <aside className="hidden shrink-0 border-r border-gold/20 bg-[linear-gradient(180deg,#0B3D2E_0%,#06241B_100%)] lg:flex lg:w-64 lg:flex-col lg:px-3 lg:py-8">
+    <aside className="hidden shrink-0 border-r border-gold/25 bg-[linear-gradient(180deg,#0E4A38_0%,#0B3D2E_35%,#06241B_100%)] shadow-[4px_0_24px_-8px_rgba(0,0,0,0.5)] lg:flex lg:w-64 lg:flex-col lg:px-3 lg:py-8">
       <p className="px-2 font-royal text-[0.62rem] uppercase tracking-[0.28em] text-gold">Visriva</p>
       <p className="mt-1 px-2 font-display text-2xl italic text-cream">Studio admin</p>
       <AdminNavLinks />

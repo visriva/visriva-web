@@ -3,8 +3,9 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { forwardRef, useCallback, useEffect, useRef, useState } from "react";
 import { STATION_FILTER_SPRING } from "@/components/framer-ui/motion";
+import { editorialScrollRail, editorialShadowGutter } from "@/lib/editorial-ui";
 
-const CARD_STEP = 410;
+const CARD_GAP_PX = 20;
 
 export const stationListVariants = {
   hidden: {},
@@ -47,8 +48,10 @@ export const ExperienceStationRail = forwardRef<
 
   const syncIndex = useCallback(() => {
     const el = internalRef.current;
-    if (!el || !onActiveIndexChange) return;
-    const idx = Math.min(itemCount - 1, Math.max(0, Math.round(el.scrollLeft / CARD_STEP)));
+    if (!el || !onActiveIndexChange || itemCount < 1) return;
+    const first = el.firstElementChild as HTMLElement | null;
+    const step = first ? first.offsetWidth + CARD_GAP_PX : 410;
+    const idx = Math.min(itemCount - 1, Math.max(0, Math.round(el.scrollLeft / step)));
     onActiveIndexChange(idx);
   }, [itemCount, onActiveIndexChange]);
 
@@ -62,15 +65,15 @@ export const ExperienceStationRail = forwardRef<
   }, [syncIndex, itemCount]);
 
   return (
-    <div className="relative mt-8 [perspective:1400px]">
+    <div className="relative mt-8">
       {!reduce ? (
-        <p className="pointer-events-none absolute -top-6 right-0 z-10 text-[9px] font-semibold uppercase tracking-[.2em] text-[#947D34]/80">
+        <p className="pointer-events-none mb-3 text-right font-display text-sm italic text-[#947D34]">
           Swipe through the collection →
         </p>
       ) : null}
       <div
         ref={setRef}
-        className={`flex snap-x snap-mandatory gap-5 overflow-x-auto scroll-smooth pb-5 scrollbar-none overscroll-x-contain touch-pan-x ${className}`}
+        className={`flex flex-col items-stretch gap-5 py-2 max-sm:overflow-visible sm:flex-row sm:snap-x sm:snap-mandatory ${editorialScrollRail} -mx-1 px-1 ${className}`}
         aria-label="Experience carousel"
       >
         {children}
@@ -78,6 +81,23 @@ export const ExperienceStationRail = forwardRef<
     </div>
   );
 });
+
+/** Offset brutalist frame — shadow sits outside flip/scroll clipping. */
+export function EditorialStationShell({
+  children,
+  className = "",
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={`${editorialShadowGutter} ${className}`}>
+      <div className="overflow-visible rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] shadow-[8px_8px_0_0_#203F30]">
+        {children}
+      </div>
+    </div>
+  );
+}
 
 export function StationGoldPagination({
   count,
@@ -94,8 +114,11 @@ export function StationGoldPagination({
   const activeDot = Math.min(Math.max(0, activeIndex), Math.max(0, dots - 1));
 
   return (
-    <div className="flex items-center gap-3">
-      <span className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#829182]">{totalLabel}</span>
+    <div className="flex items-center gap-3" aria-label={totalLabel}>
+      <span className="font-display text-xl tracking-tight text-[#294937]">
+        <span className="display-heading text-2xl text-[#203F30]">{count}</span>{" "}
+        <span className="section-kicker !text-[10px] !text-[#829182]">experiences</span>
+      </span>
       <div className="flex items-center gap-2" role="tablist" aria-label="Station carousel position">
         {Array.from({ length: dots }, (_, i) => {
           const on = i === activeDot;
@@ -140,10 +163,19 @@ export function LiquidGlassStationFlipCard({
 }) {
   const reduce = useReducedMotion();
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const [finePointer, setFinePointer] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    const mq = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const apply = () => setFinePointer(mq.matches);
+    apply();
+    mq.addEventListener("change", apply);
+    return () => mq.removeEventListener("change", apply);
+  }, []);
+
   const onMove = (e: React.MouseEvent) => {
-    if (reduce || flipped) return;
+    if (!finePointer || reduce || flipped) return;
     const el = wrapRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
@@ -156,7 +188,7 @@ export function LiquidGlassStationFlipCard({
     <div
       ref={wrapRef}
       data-studio-skip
-      className={`w-full [perspective:1400px] ${className}`}
+      className={`w-full overflow-visible [perspective:1400px] ${className}`}
       onMouseMove={onMove}
       onMouseLeave={() => setTilt({ rx: 0, ry: 0 })}
     >

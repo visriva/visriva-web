@@ -4,8 +4,20 @@ export const siteUrl = (
 
 export const gstin = process.env.NEXT_PUBLIC_GSTIN || "";
 
-export const instagramUrl = process.env.NEXT_PUBLIC_INSTAGRAM_URL || "";
+export const contactEmail = process.env.NEXT_PUBLIC_CONTACT_EMAIL || "reserve@visriva.com";
+export const phoneTel = process.env.NEXT_PUBLIC_PHONE_TEL || "+918884484828";
+export const instagramUrl =
+  process.env.NEXT_PUBLIC_INSTAGRAM_URL || "https://www.instagram.com/visriva.co/";
+export const twitterUrl = process.env.NEXT_PUBLIC_TWITTER_URL || "https://twitter.com/visriva";
+export const facebookUrl = process.env.NEXT_PUBLIC_FACEBOOK_URL || "https://www.facebook.com/visriva";
 export const linkedinUrl = process.env.NEXT_PUBLIC_LINKEDIN_URL || "";
+
+/** Public @handles for footer and contact UI */
+export const socialHandles = {
+  instagram: "@visriva.co",
+  twitter: "@visriva",
+  facebook: "@visriva",
+} as const;
 
 /**
  * Confirm these three figures before the site is announced.

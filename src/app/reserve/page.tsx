@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import PricingEstimator from "@/components/PricingEstimator";
 import { PolicyStrip } from "@/components/PolicyStrip";
+import { ReserveConsultationScheduler } from "@/components/booking/ReserveConsultationScheduler";
 import { ReserveEventDetailsForm } from "@/components/ReserveEventDetailsForm";
 import { pageMeta } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
@@ -36,11 +37,15 @@ export default function ReservePage() {
         </p>
       </section>
 
+      <section className="mx-auto max-w-4xl px-5 pb-10 sm:px-8 lg:px-12">
+        <ReserveConsultationScheduler />
+      </section>
+
       <section className="mx-auto max-w-4xl px-5 pb-16 sm:px-8 lg:px-12">
         <PricingEstimator />
       </section>
 
-      <section className="border-t border-[#CBDCC7] bg-[#F5F0DF] px-5 py-16 sm:px-8 lg:px-12">
+      <section id="reserve-quick-message" className="scroll-mt-28 border-t border-[#CBDCC7] bg-[#F5F0DF] px-5 py-16 sm:px-8 lg:px-12">
         <div className="mx-auto max-w-4xl">
           <h2 className="text-center font-display text-3xl text-[#294937] sm:text-4xl">Or send us your event details</h2>
           <p className="mx-auto mt-3 max-w-lg text-center text-sm leading-7 text-[#617768]">

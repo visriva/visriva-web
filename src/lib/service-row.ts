@@ -23,6 +23,9 @@ export type ServiceRow = {
   duration_minutes: number | null;
   description: string | null;
   specs: ServiceSpecs | null;
+  seo_title: string;
+  seo_description: string;
+  seo_keywords: string[];
   updated_at?: string;
   published_at?: string | null;
 };
@@ -84,5 +87,8 @@ export function serviceToRow(input: Partial<ServiceRow> & { id: string; name: st
     duration_minutes: input.duration_minutes ?? null,
     description: input.description ?? null,
     specs: input.specs ?? {},
+    seo_title: input.seo_title ?? "",
+    seo_description: input.seo_description ?? "",
+    seo_keywords: input.seo_keywords ?? [],
   };
 }

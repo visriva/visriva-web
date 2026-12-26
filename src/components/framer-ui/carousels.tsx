@@ -6,34 +6,53 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useRef, useState } from "react";
 import { ArrowUpRightIcon } from "@/components/ArrowUpRightIcon";
 import { VISRIVA_SPRING } from "@/components/framer-ui/motion";
+import { editorialScrollRail, editorialShadowGutter } from "@/lib/editorial-ui";
 
 export function DnaCarousel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 scrollbar-none">{children}</div>
+    <div
+      className={`grid grid-cols-1 gap-5 max-sm:overflow-visible sm:flex sm:snap-x sm:snap-mandatory ${editorialScrollRail}`}
+    >
+      {children}
+    </div>
   );
 }
 
 export function SwipeableCMSSlider({
   items,
+  tone = "dark",
 }: {
   items: { id: string; title: string; copy: string; image: string; href?: string }[];
+  tone?: "dark" | "editorial";
 }) {
+  const editorial = tone === "editorial";
   return (
     <DnaCarousel>
       {items.map((item) => (
-        <article key={item.id} className="w-[min(85vw,360px)] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#C9A227]/25 bg-[#0A3326]/60 backdrop-blur-xl">
-          <div className="relative h-44">
+        <article key={item.id} className={`min-w-0 w-full sm:w-[min(85vw,360px)] sm:shrink-0 sm:snap-start ${editorialShadowGutter}`}>
+          <div
+            className={`overflow-hidden rounded-2xl ${
+              editorial
+                ? "border-2 border-[#203F30] bg-[#F8F7EF] shadow-[6px_6px_0_0_#203F30]"
+                : "border border-[#C9A227]/25 bg-[#0A3326]/60 backdrop-blur-xl"
+            }`}
+          >
+          <div className={`relative ${editorial ? "aspect-[16/10]" : "h-44"}`}>
             <Image src={item.image} alt="" fill className="object-cover" sizes="360px" />
           </div>
           <div className="p-5">
-            <h3 className="font-display text-2xl text-white">{item.title}</h3>
-            <p className="mt-2 text-sm leading-6 text-[#E6DEC8]">{item.copy}</p>
+            <h3 className={`font-display text-2xl ${editorial ? "text-[#244936]" : "text-white"}`}>{item.title}</h3>
+            <p className={`mt-2 break-words text-pretty text-sm leading-6 ${editorial ? "text-[#617768]" : "text-[#E6DEC8]"}`}>{item.copy}</p>
             {item.href ? (
-              <Link href={item.href} className="mt-4 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider text-[#E5C158]">
+              <Link
+                href={item.href}
+                className={`mt-4 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider ${editorial ? "text-[#947D34]" : "text-[#E5C158]"}`}
+              >
                 View
                 <ArrowUpRightIcon className="h-3.5 w-3.5" />
               </Link>
             ) : null}
+          </div>
           </div>
         </article>
       ))}

@@ -40,6 +40,9 @@ export function AdminServiceEditor({ mode, initial }: Props) {
     colors: (initial?.specs?.colors ?? []).join("\n"),
     image_path: initial?.image_path ?? "",
     publish_status: (initial?.publish_status ?? "draft") as PublishStatus,
+    seo_title: initial?.seo_title ?? "",
+    seo_description: initial?.seo_description ?? "",
+    seo_keywords: (initial?.seo_keywords ?? []).join(", "),
   });
 
   function setField<K extends keyof typeof form>(key: K, value: (typeof form)[K]) {
@@ -59,6 +62,9 @@ export function AdminServiceEditor({ mode, initial }: Props) {
       sort_order: Number(form.sort_order) || 0,
       duration_minutes: form.duration_minutes === "" ? null : Number(form.duration_minutes),
       includes: form.includes.split("\n").map((line) => line.trim()).filter(Boolean),
+      seo_keywords: form.seo_keywords
+        ? form.seo_keywords.split(",").map((k) => k.trim()).filter(Boolean)
+        : [],
       specs: {
         sizes: form.sizes.split("\n").map((line) => line.trim()).filter(Boolean),
         colors: form.colors.split("\n").map((line) => line.trim()).filter(Boolean),
@@ -215,6 +221,18 @@ export function AdminServiceEditor({ mode, initial }: Props) {
         <label className="flex items-center gap-2 text-sm text-mist md:col-span-2">
           <input type="checkbox" checked={form.coming_soon} onChange={(e) => setField("coming_soon", e.target.checked)} />
           Coming soon (published but not bookable)
+        </label>
+        <label className="block text-sm text-mist md:col-span-2">
+          SEO Title (optional, max 60 chars)
+          <input className="field mt-2" value={form.seo_title} onChange={(e) => setField("seo_title", e.target.value)} />
+        </label>
+        <label className="block text-sm text-mist md:col-span-2">
+          SEO Description (optional, max 160 chars)
+          <textarea className="field mt-2" value={form.seo_description} onChange={(e) => setField("seo_description", e.target.value)} />
+        </label>
+        <label className="block text-sm text-mist md:col-span-2">
+          SEO Keywords (comma separated)
+          <input className="field mt-2" value={form.seo_keywords} onChange={(e) => setField("seo_keywords", e.target.value)} />
         </label>
         <div className="md:col-span-2">
           <UniversalImageUploader

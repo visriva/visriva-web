@@ -38,12 +38,12 @@ export function AdminMainColumn({ live, children }: { live: boolean; children: R
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider ${
+              className={`inline-flex max-w-[9rem] items-center gap-1.5 rounded-full border px-2.5 py-1 text-[8px] font-bold uppercase tracking-wider ${
                 live ? "border-emerald-400/40 bg-emerald-900/30 text-emerald-200" : "border-gold/40 bg-gold/10 text-gold-2"
               }`}
             >
-              <span className={`h-1.5 w-1.5 rounded-full ${live ? "bg-emerald-400" : "bg-gold"}`} aria-hidden />
-              Live
+              <span className={`h-1.5 w-1.5 shrink-0 rounded-full ${live ? "bg-emerald-400" : "bg-gold"}`} aria-hidden />
+              <span className="truncate">{live ? "Supabase live" : "DB offline"}</span>
             </span>
             <button
               type="button"

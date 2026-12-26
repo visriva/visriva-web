@@ -2,6 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import { AdminFloatingSaveBar } from "@/components/admin/AdminFloatingSaveBar";
+import { AdminAboutLayout } from "@/components/admin/AdminAboutLayout";
 import { AdminHomeLayout } from "@/components/admin/AdminHomeLayout";
 import { clearAdminDraft, stashAdminDraft } from "@/lib/admin-draft-storage";
 import type { SiteGlobals, SiteStat } from "@/lib/site-globals-types";
@@ -50,12 +51,13 @@ export function AdminSiteGlobals({ initial }: { initial: SiteGlobals }) {
       baseline.current = JSON.stringify(saved);
       clearAdminDraft("site_globals");
     }
-    setNotice("Footer, stats & homepage layout saved — live site updated.");
+    setNotice("Website globals saved — home, footer, about, and rate card updated on the live site.");
   }
 
   return (
     <>
     <AdminHomeLayout globals={globals} onChange={setGlobals} />
+    <AdminAboutLayout globals={globals} onChange={setGlobals} />
     <form
       onSubmit={(e) => {
         e.preventDefault();

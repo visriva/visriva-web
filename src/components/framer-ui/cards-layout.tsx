@@ -58,6 +58,7 @@ export function LiquidGlassPricingCard({
   footprint,
   href,
   popular,
+  tone = "dark",
 }: {
   name: string;
   price: string;
@@ -65,19 +66,40 @@ export function LiquidGlassPricingCard({
   footprint?: string;
   href: string;
   popular?: boolean;
+  tone?: "light" | "dark";
 }) {
+  const light = tone === "light";
   return (
-    <article className={`glass-footer-panel group overflow-hidden rounded-[1.4rem] p-1 ${popular ? "ring-2 ring-[#E5C158]/50" : ""}`}>
-      {popular ? <p className="px-4 pt-3 text-[9px] font-bold uppercase tracking-widest text-[#E5C158]">Most booked</p> : null}
-      <div className="relative h-40 overflow-hidden rounded-[1.2rem]">
+    <article
+      className={`group overflow-hidden rounded-2xl p-1 transition hover:-translate-y-0.5 ${
+        light
+          ? `border-2 border-[#203F30] bg-[#F8F7EF] shadow-[6px_6px_0_0_#203F30] ${popular ? "ring-2 ring-[#C9A227]/40" : ""}`
+          : `glass-footer-panel rounded-[1.4rem] ${popular ? "ring-2 ring-[#E5C158]/50" : ""}`
+      }`}
+    >
+      {popular ? (
+        <p className={`px-4 pt-3 text-[9px] font-bold uppercase tracking-widest ${light ? "text-[#9A843A]" : "text-[#E5C158]"}`}>
+          Most booked
+        </p>
+      ) : null}
+      <div className={`relative h-40 overflow-hidden ${light ? "rounded-xl border-b-2 border-[#203F30]" : "rounded-[1.2rem]"}`}>
         <Image src={image} alt="" fill className="object-cover transition duration-500 group-hover:scale-105" sizes="320px" />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#041A13]/90 to-transparent" />
-        {footprint ? <span className="absolute bottom-3 left-3 text-[9px] font-semibold uppercase tracking-wider text-[#E5C158]">{footprint}</span> : null}
+        <div className={`absolute inset-0 bg-gradient-to-t ${light ? "from-[#193D2B]/75" : "from-[#041A13]/90"} to-transparent`} />
+        {footprint ? (
+          <span
+            className={`absolute bottom-3 left-3 text-[9px] font-semibold uppercase tracking-wider ${light ? "text-white" : "text-[#E5C158]"}`}
+          >
+            {footprint}
+          </span>
+        ) : null}
       </div>
       <div className="p-4">
-        <h3 className="font-display text-2xl text-white">{name}</h3>
-        <p className="mt-2 font-display text-3xl text-[#E5C158]">{price}</p>
-        <Link href={href} className="mt-4 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[.12em] text-[#E6DEC8]">
+        <h3 className={`font-display text-2xl ${light ? "text-[#244936]" : "text-white"}`}>{name}</h3>
+        <p className={`mt-2 font-display text-3xl ${light ? "text-[#947D34]" : "text-[#E5C158]"}`}>{price}</p>
+        <Link
+          href={href}
+          className={`mt-4 inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-[.12em] ${light ? "text-[#49654F] hover:text-[#203F30]" : "text-[#E6DEC8]"}`}
+        >
           Add to brief
           <ArrowUpRightIcon className="h-3.5 w-3.5" />
         </Link>

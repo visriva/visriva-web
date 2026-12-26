@@ -102,7 +102,8 @@ export function LightBulbButton({ children = "Need a hand?" }: { children?: Reac
   );
 }
 
-export function BackTrigger() {
+export function BackTrigger({ tone = "dark" }: { tone?: "dark" | "light" }) {
+  const light = tone === "light";
   return (
     <motion.button
       type="button"
@@ -113,7 +114,11 @@ export function BackTrigger() {
       whileHover={{ x: -4 }}
       whileTap={{ scale: 0.97 }}
       transition={VISRIVA_SPRING}
-      className="inline-flex items-center gap-2 rounded-full border border-[#C9A227]/35 bg-white/[0.04] px-4 py-2.5 text-[10px] font-bold uppercase tracking-[.14em] text-[#E6DEC8] transition hover:border-[#E5C158]"
+      className={
+        light
+          ? "inline-flex items-center gap-2 rounded-full border-2 border-[#203F30]/25 bg-[#F8F7EF] px-4 py-2.5 text-[10px] font-bold uppercase tracking-[.14em] text-[#294937] transition hover:border-[#203F30]"
+          : "inline-flex items-center gap-2 rounded-full border border-[#C9A227]/35 bg-white/[0.04] px-4 py-2.5 text-[10px] font-bold uppercase tracking-[.14em] text-[#E6DEC8] transition hover:border-[#E5C158]"
+      }
     >
       ← Back
     </motion.button>

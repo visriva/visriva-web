@@ -7,6 +7,7 @@ import { Star } from "lucide-react";
 import { useMemo, useState } from "react";
 import { openGoogleReview } from "@/lib/open-google-review";
 import type { GoogleReviewSettings } from "@/lib/google-review-types";
+import { editorialShadowGutter } from "@/lib/editorial-ui";
 
 type Variant = "page" | "home" | "qr";
 
@@ -21,17 +22,16 @@ export function VisrivaGoogleReviewSection({ settings, variant = "page" }: Props
 
   const shell = useMemo(() => {
     if (variant === "qr") return "rounded-[1.75rem] border-2 border-[#C9A227] bg-[#07291E] p-6 sm:p-7";
-    if (variant === "home") return "rounded-[2rem] border border-[#CBDCC7] bg-[#F8F7EF] p-7 shadow-[0_20px_60px_rgba(39,67,48,.08)] sm:p-10";
-    return "rounded-[2rem] border-2 border-[#C9A227] bg-[#07291E] p-8 shadow-[0_24px_70px_rgba(0,0,0,.35)] sm:p-12";
+    return "rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] p-7 shadow-[8px_8px_0_0_#203F30] sm:p-10";
   }, [variant]);
 
   if (!settings.enabled) return null;
 
   const onQr = variant === "qr";
-  const onHome = variant === "home";
-  const textMain = onHome ? "text-[#244936]" : "text-white";
-  const textMuted = onHome ? "text-[#617768]" : "text-white/85";
-  const kickerClass = onHome ? "text-[#947D34]" : "text-[#E8D48A]";
+  const editorial = variant === "home" || variant === "page";
+  const textMain = editorial ? "text-[#244936]" : "text-white";
+  const textMuted = editorial ? "text-[#617768]" : "text-white/85";
+  const kickerClass = editorial ? "text-[#947D34]" : "text-[#E8D48A]";
 
   return (
     <section className={variant === "page" ? "w-full" : ""} aria-labelledby="visriva-google-review-title">
@@ -42,23 +42,23 @@ export function VisrivaGoogleReviewSection({ settings, variant = "page" }: Props
             <h2 id="visriva-google-review-title" className={`mt-3 font-display text-4xl leading-tight sm:text-5xl ${textMain}`}>
               {settings.headline}
               <br />
-              <em className={onHome ? "gold-gradient not-italic" : "text-[#E8D48A] not-italic"}>{settings.headline_accent}</em>
+              <em className={editorial ? "gold-gradient not-italic" : "text-[#E8D48A] not-italic"}>{settings.headline_accent}</em>
             </h2>
             <p className={`mt-4 text-base leading-relaxed ${textMuted}`}>{settings.subtitle}</p>
 
-            <div className={`mt-6 inline-flex items-center gap-3 rounded-2xl border-2 px-4 py-3 ${onHome ? "border-[#D7DCCB] bg-white" : "border-[#C9A227]/40 bg-[#041912]"}`}>
+            <div className={`mt-6 inline-flex items-center gap-3 rounded-2xl border-2 px-4 py-3 ${editorial ? "border-[#203F30]/15 bg-white shadow-[4px_4px_0_0_#203F30]/20" : "border-[#C9A227]/40 bg-[#041912]"}`}>
               <GoogleGlyph />
               <div>
                 <p className={`flex items-center gap-1 font-display text-3xl ${textMain}`}>
                   {settings.rating_value}
-                  <StarRow rating={5} small className={onHome ? "text-[#C9A227]" : "text-[#E8D48A]"} />
+                  <StarRow rating={5} small className={editorial ? "text-[#C9A227]" : "text-[#E8D48A]"} />
                 </p>
                 <p className={`text-xs ${textMuted}`}>{settings.rating_label}</p>
               </div>
             </div>
 
             <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-              {onQr || variant === "page" ? (
+              {onQr ? (
                 <button
                   type="button"
                   onClick={() => openGoogleReview(settings.review_url)}
@@ -79,18 +79,18 @@ export function VisrivaGoogleReviewSection({ settings, variant = "page" }: Props
               {variant === "page" ? (
                 <a
                   href="#review-wall"
-                  className={`inline-flex min-h-12 items-center justify-center rounded-full border-2 px-7 py-3 text-[11px] font-bold uppercase tracking-[0.14em] ${onHome ? "border-[#B8CBB4] text-[#355642]" : "border-white/30 text-white"}`}
+                  className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#203F30] bg-[#E7EFE3] px-7 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#203F30] transition hover:bg-[#DCE9D8]"
                 >
                   {settings.cta_secondary}
                 </a>
-              ) : (
+              ) : !onQr ? (
                 <Link
                   href="/reviews"
-                  className={`inline-flex min-h-12 items-center justify-center rounded-full border-2 px-7 py-3 text-[11px] font-bold uppercase tracking-[0.14em] ${onHome ? "border-[#B8CBB4] text-[#355642]" : "border-white/25 text-white"}`}
+                  className="inline-flex min-h-12 items-center justify-center rounded-full border-2 border-[#B8CBB4] px-7 py-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[#355642] transition hover:bg-[#E8EFE4]"
                 >
                   {settings.cta_secondary}
                 </Link>
-              )}
+              ) : null}
             </div>
 
             <p className={`mt-4 text-[11px] leading-relaxed ${textMuted}`}>
@@ -101,9 +101,9 @@ export function VisrivaGoogleReviewSection({ settings, variant = "page" }: Props
           <ReviewStudioPanel settings={settings} activeChip={activeChip} onChip={setActiveChip} variant={variant} onLaunch={() => openGoogleReview(settings.review_url)} />
         </div>
 
-        <div id="review-wall" className="mt-10 border-t border-white/10 pt-10">
-          <h3 className={`font-display text-2xl ${textMain}`}>{settings.wall_title}</h3>
-          <ul className="mt-6 flex gap-4 overflow-x-auto pb-2 scrollbar-none snap-x snap-mandatory">
+        <div id="review-wall" className={`mt-10 border-t-2 pt-10 ${editorial ? "border-[#203F30]/12" : "border-white/10"}`}>
+          <h3 className={`font-display text-2xl sm:text-3xl ${textMain}`}>{settings.wall_title}</h3>
+          <ul className="mt-6 grid list-none grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {settings.cards.map((card, i) => (
               <motion.li
                 key={card.id}
@@ -111,14 +111,22 @@ export function VisrivaGoogleReviewSection({ settings, variant = "page" }: Props
                 whileInView={reduce ? undefined : { opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-40px" }}
                 transition={{ delay: i * 0.05, duration: 0.45 }}
-                className={`w-[min(88vw,340px)] shrink-0 snap-start rounded-2xl border-2 p-5 ${onHome ? "border-[#D7DCCB] bg-white" : "border-[#C9A227]/30 bg-[#041912]"}`}
+                className={`min-w-0 ${editorialShadowGutter}`}
               >
-                <StarRow rating={card.rating} className={onHome ? "text-[#C9A227]" : "text-[#E8D48A]"} />
-                <p className={`mt-3 text-sm leading-relaxed ${textMuted}`}>&ldquo;{card.quote}&rdquo;</p>
-                <p className={`mt-4 font-semibold ${textMain}`}>{card.author}</p>
-                <p className={`text-[10px] uppercase tracking-wider ${kickerClass}`}>
-                  {card.event_label} · {card.date_label}
-                </p>
+                <div
+                  className={`h-full rounded-2xl border-2 p-5 ${
+                    editorial ? "border-[#203F30] bg-white shadow-[6px_6px_0_0_#203F30]" : "border-[#C9A227]/30 bg-[#041912]"
+                  }`}
+                >
+                  <StarRow rating={card.rating} className={editorial ? "text-[#C9A227]" : "text-[#E8D48A]"} />
+                  <p className={`mt-3 break-words text-pretty text-sm leading-relaxed ${textMuted}`}>
+                    &ldquo;{card.quote}&rdquo;
+                  </p>
+                  <p className={`mt-4 font-semibold ${textMain}`}>{card.author}</p>
+                  <p className={`text-[10px] uppercase tracking-wider ${kickerClass}`}>
+                    {card.event_label} · {card.date_label}
+                  </p>
+                </div>
               </motion.li>
             ))}
           </ul>
@@ -141,15 +149,17 @@ function ReviewStudioPanel({
   variant: Variant;
   onLaunch: () => void;
 }) {
-  const onHome = variant === "home";
-  const panel = onHome ? "border-[#D7DCCB] bg-[#E6EFE3]/80" : "border-[#C9A227]/35 bg-[#041912]/90";
+  const editorial = variant === "home" || variant === "page";
+  const panel = editorial
+    ? "border-[#203F30] bg-white shadow-[6px_6px_0_0_#203F30]"
+    : "border-[#C9A227]/35 bg-[#041912]/90";
 
   return (
-    <div className={`w-full max-w-md rounded-3xl border-2 p-6 ${panel}`}>
-      <p className={`font-royal text-[0.55rem] uppercase tracking-[0.22em] ${onHome ? "text-[#947D34]" : "text-[#E8D48A]"}`}>
+    <div className={`w-full max-w-md rounded-2xl border-2 p-6 ${panel}`}>
+      <p className={`font-royal text-[0.55rem] uppercase tracking-[0.22em] ${editorial ? "text-[#947D34]" : "text-[#E8D48A]"}`}>
         Review studio
       </p>
-      <p className={`mt-2 font-display text-2xl ${onHome ? "text-[#294937]" : "text-white"}`}>Tap a theme, then review on Google</p>
+      <p className={`mt-2 font-display text-2xl ${editorial ? "text-[#294937]" : "text-white"}`}>Tap a theme, then review on Google</p>
       <div className="mt-4 flex flex-wrap gap-2">
         {settings.prompt_chips.map((chip) => (
           <button
@@ -158,11 +168,11 @@ function ReviewStudioPanel({
             onClick={() => onChip(chip)}
             className={`rounded-full border-2 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.1em] transition ${
               activeChip === chip
-                ? onHome
-                  ? "border-[#A88F3E] bg-[#E5EDDF] text-[#294937]"
+                ? editorial
+                  ? "border-[#203F30] bg-[#F8F7EF] text-[#294937] shadow-[2px_2px_0_0_#203F30]"
                   : "border-[#C9A227] bg-[#C9A227]/15 text-[#F5E6B8]"
-                : onHome
-                  ? "border-[#D8E2D3] text-[#607768]"
+                : editorial
+                  ? "border-[#B8CBB4] bg-white/80 text-[#607768]"
                   : "border-white/20 text-white/75"
             }`}
           >
@@ -170,14 +180,25 @@ function ReviewStudioPanel({
           </button>
         ))}
       </div>
-      <p className={`mt-4 text-sm leading-relaxed ${onHome ? "text-[#617768]" : "text-white/80"}`}>
+      <p className={`mt-4 text-sm leading-relaxed ${editorial ? "text-[#617768]" : "text-white/80"}`}>
         {activeChip
           ? `Mention “${activeChip}” in your review if it stood out — our team reads every one.`
           : "Choose what stood out most at your event."}
       </p>
-      <button type="button" onClick={onLaunch} className="qr-gold-btn mt-6 w-full min-h-11 rounded-full text-[10px] font-bold uppercase tracking-[0.14em]">
-        Continue on Google
-      </button>
+      {editorial ? (
+        <LiquidButton
+          type="button"
+          onClick={onLaunch}
+          variant="solid"
+          className="mt-6 w-full min-h-11 py-3 text-[10px] font-bold tracking-[0.14em]"
+        >
+          Continue on Google
+        </LiquidButton>
+      ) : (
+        <button type="button" onClick={onLaunch} className="qr-gold-btn mt-6 w-full min-h-11 rounded-full text-[10px] font-bold uppercase tracking-[0.14em]">
+          Continue on Google
+        </button>
+      )}
     </div>
   );
 }

@@ -1,17 +1,17 @@
 "use client";
 
-import Image from "next/image";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { HomeExperience } from "@/lib/home-content-types";
 import { DEFAULT_HOME_CONTENT } from "@/lib/home-content-types";
 import type { Service, ServiceCategory } from "@/lib/services";
 import { categoryMeta } from "@/lib/services";
+import { editorialShadowGutter } from "@/lib/editorial-ui";
 import { EditableText } from "@/components/visual-builder/EditableText";
 import {
   BouncyNavPill,
+  ExperienceStationCard,
   ExperienceStationRail,
-  LiquidGlassStationFlipCard,
   StationGoldPagination,
   SwipeLettersButton,
 } from "@/components/framer-ui";
@@ -22,12 +22,11 @@ export function ExperienceDeck({ services, content }: { services: Service[]; con
   const c = content ?? DEFAULT_HOME_CONTENT.experience;
   const tabs = c.tabs as { id: TabId; label: string; note: string }[];
   const [active, setActive] = useState<TabId>(tabs[0]?.id ?? "all");
-  const [flipped, setFlipped] = useState<string | null>(null);
+  const [expanded, setExpanded] = useState<string | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
   const [compareOpen, setCompareOpen] = useState(false);
   const [activeDot, setActiveDot] = useState(0);
   const railRef = useRef<HTMLDivElement | null>(null);
-  const reduce = useReducedMotion();
   const filtered = useMemo(() => (active === "all" ? services : services.filter((service) => service.category === active)), [active, services]);
   const compared = services.filter((service) => compareIds.includes(service.id));
 
@@ -42,7 +41,7 @@ export function ExperienceDeck({ services, content }: { services: Service[]; con
 
   function changeTab(id: TabId) {
     setActive(id);
-    setFlipped(null);
+    setExpanded(null);
     setActiveDot(0);
     const el = railRef.current;
     el?.scrollTo({ left: 0, behavior: "smooth" });
@@ -51,7 +50,9 @@ export function ExperienceDeck({ services, content }: { services: Service[]; con
   function scrollToIndex(index: number) {
     const el = railRef.current;
     if (!el) return;
-    el.scrollTo({ left: index * 410, behavior: "smooth" });
+    const first = el.firstElementChild as HTMLElement | null;
+    const step = first ? first.offsetWidth + 20 : 410;
+    el.scrollTo({ left: index * step, behavior: "smooth" });
     setActiveDot(index);
   }
 
@@ -62,14 +63,19 @@ export function ExperienceDeck({ services, content }: { services: Service[]; con
   }
 
   return (
-    <section id="experiences" className="relative overflow-hidden bg-[#DCE9D8] px-5 py-24 text-[#203F30] sm:px-8 lg:px-12">
+    <section id="experiences" className="relative overflow-x-clip bg-[#DCE9D8] px-5 py-24 text-[#203F30] sm:px-8 lg:px-12">
       <div className="pointer-events-none absolute -right-44 top-0 h-[34rem] w-[34rem] rounded-full bg-[#B7D0B2]/55 blur-[120px]" />
       <div className="pointer-events-none absolute -left-36 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#F8F7EF]/80 blur-[110px]" />
       <div className="relative mx-auto max-w-[1500px]">
-        <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
+        <div className="flex flex-col justify-between gap-7 border-b-2 border-[#203F30]/12 pb-10 lg:flex-row lg:items-end">
           <div>
-            <EditableText fieldKey="experience_kicker" defaultValue={c.kicker} as="p" className="section-kicker" />
-            <h2 className="mt-4 max-w-3xl font-display text-6xl leading-[0.9] sm:text-7xl">
+            <EditableText
+              fieldKey="experience_kicker"
+              defaultValue={c.kicker}
+              as="p"
+              className="font-sans text-[10px] font-bold uppercase tracking-[.28em] text-[#9A843A]"
+            />
+            <h2 className="display-heading mt-4 max-w-3xl text-[clamp(2.75rem,7vw,4.75rem)] leading-[.9] text-[#203F30]">
               <EditableText fieldKey="experience_title" defaultValue={c.title} as="span" />
               <br />
               <em className="gold-gradient">
@@ -77,7 +83,7 @@ export function ExperienceDeck({ services, content }: { services: Service[]; con
               </em>
             </h2>
           </div>
-          <EditableText fieldKey="experience_sidebar" defaultValue={c.sidebar} as="p" className="max-w-md text-sm leading-7 text-[#667B6B]" />
+          <EditableText fieldKey="experience_sidebar" defaultValue={c.sidebar} as="p" className="max-w-md font-display text-lg leading-8 text-[#4A5F52] sm:text-xl" />
         </div>
 
         <div className="mt-10 flex flex-col gap-5 xl:flex-row xl:items-center xl:justify-between">
@@ -87,7 +93,7 @@ export function ExperienceDeck({ services, content }: { services: Service[]; con
             onChange={(id) => changeTab(id as TabId)}
             ariaLabel="Filter experiences"
             layoutId="stationFilterPill"
-            variant="frosted-gold"
+            variant="editorial"
           />
           <StationGoldPagination
             count={filtered.length}
@@ -98,93 +104,52 @@ export function ExperienceDeck({ services, content }: { services: Service[]; con
         </div>
 
         <ExperienceStationRail ref={railRef} itemCount={filtered.length} onActiveIndexChange={setActiveDot} className="mt-0">
-            {filtered.map((service) => {
-              const isFlipped = flipped === service.id;
+            {filtered.map((service, index) => {
               const isCompared = compareIds.includes(service.id);
+              const isOpen = expanded === service.id;
               return (
                 <article
                   key={service.id}
-                  className="w-[min(84vw,390px)] shrink-0 snap-start"
+                  className={`${editorialShadowGutter} flex w-full min-w-0 max-sm:snap-none sm:w-[min(42vw,360px)] sm:shrink-0 sm:snap-start`}
                 >
-                  <LiquidGlassStationFlipCard
-                    flipped={isFlipped}
-                    onFlip={() => setFlipped(isFlipped ? null : service.id)}
-                    front={
-                      <div className="relative h-full min-h-[430px] overflow-hidden rounded-[1.4rem] border border-white/70 bg-[#C9DCC5]/90 shadow-[0_16px_42px_rgba(39,67,48,.11)] backdrop-blur-sm">
-                        <Image src={service.image} alt={service.name} fill sizes="390px" className="object-cover transition duration-700 hover:scale-[1.04]" />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#193D2B]/90 via-[#193D2B]/10 to-transparent" />
-                        <div className="absolute left-5 top-5 rounded-full border border-white/70 bg-[#F8F7EF]/90 px-3 py-2 text-[9px] font-bold uppercase tracking-[0.14em] text-[#355642] backdrop-blur-md">
-                          {categoryMeta[service.category].label}
-                        </div>
-                        {service.comingSoon || service.bookable === false ? (
-                          <span className="absolute right-5 top-5 rounded-full bg-[#294937]/90 px-3 py-2 text-[9px] font-bold uppercase tracking-[0.14em] text-white backdrop-blur-md">
-                            Coming soon
-                          </span>
-                        ) : null}
-                        <div className="absolute inset-x-0 bottom-0 p-6">
-                          <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E9DDAE]">{service.footprint}</p>
-                          <h3 className="mt-2 font-display text-[2.4rem] leading-[0.96] text-white">{service.name}</h3>
-                          <div className="mt-5 flex items-center justify-between gap-3 border-t border-white/30 pt-4">
-                            <span className="text-sm font-semibold text-white">{service.priceLabel}</span>
-                          </div>
-                          <p className="mt-3 text-[9px] font-semibold uppercase tracking-[0.16em] text-white/80">Tap card to turn</p>
-                        </div>
-                      </div>
-                    }
-                    back={
-                      <div className="experience-back min-h-[430px] rounded-[1.4rem] border border-[#C8D9C2] bg-[radial-gradient(circle_at_top_right,#F8F7EF,#D6E6D2_72%)] p-7 shadow-[0_16px_42px_rgba(39,67,48,.08)]">
-                        <span className="text-[10px] font-bold uppercase tracking-[0.19em] text-[#947D34]">Inside the experience</span>
-                        <h3 className="mt-5 font-display text-4xl leading-none text-[#294937]">{service.name}</h3>
-                        <p className="mt-5 text-sm leading-7 text-[#617768]">{service.summary}</p>
-                        <div className="mt-6 border-t border-[#C5D8C0] pt-5">
-                          <p className="text-[9px] font-bold uppercase tracking-[0.18em] text-[#947D34]">What is included</p>
-                          <ul className="mt-3 space-y-2 text-xs leading-5 text-[#405B48]">
-                            {service.includes.slice(0, 5).map((item) => (
-                              <li key={item}>✳ {item}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div className="mt-auto pt-6">
-                          <p className="font-display text-3xl text-[#947D34]">{service.priceLabel}</p>
-                          {service.durationMinutes ? (
-                            <p className="mt-2 text-xs text-[#718574]">{service.durationMinutes} min typical runtime</p>
-                          ) : null}
-                          <p className="mt-2 text-[9px] font-semibold uppercase tracking-[0.15em] text-[#718574]">Tap to return ↻</p>
-                        </div>
-                      </div>
+                  <ExperienceStationCard
+                    className="w-full flex-1"
+                    service={service}
+                    index={index}
+                    expanded={isOpen}
+                    onToggleExpand={() => setExpanded(isOpen ? null : service.id)}
+                    compareSlot={
+                      <button
+                        type="button"
+                        onClick={() => toggleCompare(service.id)}
+                        disabled={!isCompared && compareIds.length >= 3}
+                        aria-pressed={isCompared}
+                        className={`shrink-0 font-display text-sm transition ${isCompared ? "border-b-[3px] border-[#203F30] text-[#203F30]" : "border-b-[3px] border-[#B8CBB4] text-[#607768] hover:border-[#A88F3E] hover:text-[#5C4A1F]"} disabled:opacity-40`}
+                      >
+                        {isCompared ? "✓ Compare" : "Compare +"}
+                      </button>
                     }
                   />
-                  <div className="mt-3 flex items-center justify-between gap-3 px-1">
-                    <SwipeLettersButton
-                      href={categoryMeta[service.category].href}
-                      label="Explore category"
-                      className="!text-[10px] !font-bold !uppercase !tracking-[0.15em] !text-[#947D34]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => toggleCompare(service.id)}
-                      disabled={!isCompared && compareIds.length >= 3}
-                      aria-pressed={isCompared}
-                      className={`rounded-full border px-3 py-2 text-[9px] font-bold uppercase tracking-[0.12em] transition ${isCompared ? "border-[#294937] bg-[#294937] text-white" : "border-[#B8CBB4] bg-[#F8F7EF]/75 text-[#607768] hover:border-[#A88F3E]"} disabled:opacity-40`}
-                    >
-                      {isCompared ? "✓ Added" : "Compare +"}
-                    </button>
-                  </div>
                 </article>
               );
             })}
           {filtered.length === 0 ? (
-            <p className="w-full rounded-2xl border border-dashed border-[#B8CBB4] bg-[#F8F7EF]/70 p-10 text-center text-sm text-[#667B6B]">{c.empty_state}</p>
+            <p className="w-full rounded-2xl border-2 border-dashed border-[#203F30]/40 bg-[#F8F7EF] p-10 text-center text-sm text-[#667B6B] shadow-[6px_6px_0_0_#203F30]/15">
+              {c.empty_state}
+            </p>
           ) : null}
         </ExperienceStationRail>
 
-        <div className="mt-7 flex flex-col items-center justify-between gap-5 rounded-2xl border border-white/80 bg-[#F8F7EF]/85 p-6 shadow-[0_12px_35px_rgba(39,67,48,.06)] backdrop-blur-md sm:flex-row sm:p-8">
+        <div className="mt-7 flex flex-col justify-between gap-5 rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] p-6 shadow-[8px_8px_0_0_#203F30] sm:flex-row sm:items-center sm:p-8">
           <div>
             <p className="section-kicker">{c.footer_kicker}</p>
-            <p className="mt-2 font-display text-3xl text-[#294937]">{c.footer_title}</p>
+            <h3 className="display-heading mt-2 text-[clamp(2rem,4.5vw,3.35rem)] leading-[.92] text-[#203F30]">{c.footer_title}</h3>
           </div>
           <div className="flex flex-wrap gap-3">
-            <a href={c.rate_card_href} className="rounded-full border border-[#B8CBB4] px-6 py-3.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#355642] transition hover:bg-[#E8EFE4]">
+            <a
+              href={c.rate_card_href}
+              className="font-display rounded-full border-2 border-[#203F30] px-6 py-3.5 text-lg text-[#203F30] transition hover:bg-[#E8EFE4]"
+            >
               {c.rate_card_label}
             </a>
             <SwipeLettersButton href={c.quote_cta_href} label={c.quote_cta_label} className="liquid-button !rounded-full !px-7 !py-3.5 !text-[10px]" />
@@ -193,7 +158,7 @@ export function ExperienceDeck({ services, content }: { services: Service[]; con
       </div>
 
       {compareIds.length > 0 ? (
-        <div className="sticky bottom-4 z-40 mx-auto mt-5 flex max-w-[700px] items-center justify-between gap-4 rounded-2xl border border-[#C9D7C4] bg-[#F8F7EF]/95 p-3 pl-5 shadow-[0_18px_55px_rgba(32,63,48,.16)] backdrop-blur-xl">
+        <div className="sticky bottom-4 z-40 mx-auto mt-5 flex max-w-[700px] items-center justify-between gap-4 rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] p-3 pl-5 shadow-[6px_6px_0_0_#203F30]">
           <div>
             <p className="text-xs font-semibold text-[#294937]">{compareIds.length} of 3 experiences selected</p>
             <p className="mt-1 text-[10px] text-[#718574]">Compare pricing, footprint and inclusions</p>
@@ -225,7 +190,7 @@ export function ExperienceDeck({ services, content }: { services: Service[]; con
           onClick={() => setCompareOpen(false)}
         >
           <section
-            className="max-h-[88svh] w-full max-w-5xl overflow-auto rounded-[1.7rem] border border-white bg-[#F8F7EF] p-5 shadow-2xl sm:p-8"
+            className="max-h-[88svh] w-full max-w-5xl overflow-auto rounded-[1.7rem] border-2 border-[#203F30] bg-[#F8F7EF] p-5 shadow-[12px_12px_0_0_#203F30] sm:p-8"
             onClick={(event) => event.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4">

@@ -58,7 +58,7 @@ export const LiquidButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, Li
     );
 
     if ("href" in props && props.href) {
-      const { href, external } = props;
+      const { href, external, className: _c, children: _ch, variant: _v, ...linkDomProps } = props;
       if (external || href.startsWith("http") || href.startsWith("mailto:") || href.startsWith("tel:")) {
         return (
           <a
@@ -67,7 +67,7 @@ export const LiquidButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, Li
             target="_blank"
             rel="noopener noreferrer"
             className={cn(base, className)}
-            {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}
+            {...linkDomProps}
           >
             {content}
           </a>
@@ -75,7 +75,7 @@ export const LiquidButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, Li
       }
 
       return (
-        <Link ref={ref as React.Ref<HTMLAnchorElement>} href={href} className={cn(base, className)} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>
+        <Link ref={ref as React.Ref<HTMLAnchorElement>} href={href} className={cn(base, className)} {...linkDomProps}>
           {content}
         </Link>
       );

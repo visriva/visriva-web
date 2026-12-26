@@ -72,11 +72,30 @@ export type HomeQuote = {
   rotate_ms: number;
 };
 
+export type HomeReelItem = {
+  id: string;
+  title: string;
+  instagram_url: string;
+  embed_html: string;
+  caption: string;
+};
+
+export type HomeTestimonials = {
+  kicker: string;
+  title: string;
+  title_accent: string;
+  sidebar: string;
+  instagram_profile_url: string;
+  autoplay_speed_sec: number;
+  reels: HomeReelItem[];
+};
+
 export type HomeContent = {
   experience: HomeExperience;
   quote: HomeQuote;
   brand_story: HomeBrandStory;
   featured: HomeFeatured;
+  testimonials: HomeTestimonials;
   process: HomeProcess;
   closing: HomeClosing;
 };
@@ -143,6 +162,15 @@ export const DEFAULT_HOME_CONTENT: HomeContent = {
     cta_href: "/quote",
     service_ids: ["unlimited-dslr", "ai-station", "vr-station"],
   },
+  testimonials: {
+    kicker: "On the ground",
+    title: "Moments guests",
+    title_accent: "still talk about.",
+    sidebar: "Instagram reels from real Visriva events — they loop so visitors can feel the energy before they book.",
+    instagram_profile_url: "https://www.instagram.com/visriva.co/",
+    autoplay_speed_sec: 40,
+    reels: [],
+  },
   process: {
     kicker: "Simple from day one",
     title: "From first idea",
@@ -195,6 +223,21 @@ function mergeQuotePrompts(raw: unknown, fallback: HomeQuotePrompt[], max = 6): 
   });
 }
 
+function mergeReels(raw: unknown, max = 24): HomeReelItem[] {
+  if (!Array.isArray(raw)) return [];
+  return raw.slice(0, max).map((item, i) => {
+    const row = item && typeof item === "object" ? (item as Record<string, unknown>) : {};
+    const id = trim(row.id, 80) || `reel-${i + 1}`;
+    return {
+      id,
+      title: trim(row.title, 200),
+      instagram_url: trim(row.instagram_url, 2000),
+      embed_html: typeof row.embed_html === "string" ? row.embed_html.slice(0, 12_000) : "",
+      caption: trim(row.caption, 500),
+    };
+  });
+}
+
 function mergeItems(raw: unknown, fallback: HomeListItem[], max = 8): HomeListItem[] {
   if (!Array.isArray(raw) || !raw.length) return fallback;
   return raw.slice(0, max).map((item, i) => {
@@ -216,11 +259,14 @@ export function mergeHomeContent(partial: unknown): HomeContent {
   const quote = p.quote ?? {};
   const brand = p.brand_story ?? {};
   const featured = p.featured ?? {};
+  const testimonials = p.testimonials ?? {};
   const process = p.process ?? {};
   const closing = p.closing ?? {};
 
   const rotateMs = Number((quote as HomeQuote).rotate_ms);
   const safeRotate = Number.isFinite(rotateMs) ? Math.min(60_000, Math.max(3000, Math.round(rotateMs))) : d.quote.rotate_ms;
+  const speedSec = Number((testimonials as HomeTestimonials).autoplay_speed_sec);
+  const safeSpeed = Number.isFinite(speedSec) ? Math.min(120, Math.max(12, Math.round(speedSec))) : d.testimonials.autoplay_speed_sec;
 
   return {
     experience: {
@@ -265,6 +311,16 @@ export function mergeHomeContent(partial: unknown): HomeContent {
       service_ids: Array.isArray((featured as HomeFeatured).service_ids)
         ? (featured as HomeFeatured).service_ids.map((id) => trim(id, 80)).filter(Boolean).slice(0, 12)
         : d.featured.service_ids,
+    },
+    testimonials: {
+      kicker: trim((testimonials as HomeTestimonials).kicker, 120) || d.testimonials.kicker,
+      title: trim((testimonials as HomeTestimonials).title, 200) || d.testimonials.title,
+      title_accent: trim((testimonials as HomeTestimonials).title_accent, 200) || d.testimonials.title_accent,
+      sidebar: trim((testimonials as HomeTestimonials).sidebar, 800) || d.testimonials.sidebar,
+      instagram_profile_url:
+        trim((testimonials as HomeTestimonials).instagram_profile_url, 2000) || d.testimonials.instagram_profile_url,
+      autoplay_speed_sec: safeSpeed,
+      reels: mergeReels((testimonials as HomeTestimonials).reels),
     },
     process: {
       kicker: trim((process as HomeProcess).kicker, 120) || d.process.kicker,

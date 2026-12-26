@@ -3,9 +3,10 @@ import { isAdmin } from "@/lib/admin-auth";
 
 export async function AdminGate({
   children,
-  requireSupabase,
+  requireSupabase: _requireSupabase,
 }: {
   children: React.ReactNode;
+  /** Legacy prop — connectivity banner lives in AdminShell; UI always renders. */
   requireSupabase?: boolean;
 }) {
   if (!process.env.ADMIN_PASSWORD) {
@@ -19,23 +20,8 @@ export async function AdminGate({
 
   const allowed = await isAdmin();
   if (!allowed) {
-    return (
-      <main>
-        <AdminLogin />
-      </main>
-    );
+    return <AdminLogin />;
   }
 
-  if (requireSupabase && !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    return (
-      <main className="mx-auto max-w-xl px-4 pb-24 pt-36 text-sm text-mist">
-        <h1 className="font-display text-5xl italic text-cream">Supabase is not connected.</h1>
-        <p className="mt-4">
-          Add <code className="text-gold-2">SUPABASE_SERVICE_ROLE_KEY</code> before using data modules.
-        </p>
-      </main>
-    );
-  }
-
-  return children;
+  return <>{children}</>;
 }

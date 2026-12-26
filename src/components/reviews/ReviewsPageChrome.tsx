@@ -6,8 +6,8 @@ import { BackTrigger } from "@/components/framer-ui";
 export function ReviewsPageChrome({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <div className="mx-auto max-w-[1100px] px-4 pt-4">
-        <BackTrigger />
+      <div className="mx-auto max-w-[1100px] px-4 pt-2 sm:px-6 lg:px-10">
+        <BackTrigger tone="light" />
       </div>
       {children}
     </>
