@@ -4,6 +4,7 @@ import { AdminGate } from "@/components/admin/AdminGate";
 import { AdminSiteGlobals } from "@/components/admin/AdminSiteGlobals";
 import { AdminWebsitePages } from "@/components/admin/AdminWebsitePages";
 import { getSiteGlobalsAdmin } from "@/lib/site-globals";
+import { AdminModuleLoading } from "@/components/admin/AdminModuleLoading";
 import { getWebsitePagesAdmin } from "@/lib/website-pages";
 
 export const metadata: Metadata = { title: "Website CMS", robots: { index: false, follow: false } };
@@ -26,7 +27,7 @@ async function WebsitePagesContent() {
 
 export default function AdminWebsitePage() {
   return (
-    <Suspense fallback={<main className="min-h-screen px-4 pt-8 text-sm text-mist">Loading website editor…</main>}>
+    <Suspense fallback={<AdminModuleLoading title="Loading website CMS" />}>
       <AdminGate requireSupabase>
         <WebsitePagesContent />
       </AdminGate>

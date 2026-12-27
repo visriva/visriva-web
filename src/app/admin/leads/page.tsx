@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AdminGate } from "@/components/admin/AdminGate";
+import { AdminModuleLoading } from "@/components/admin/AdminModuleLoading";
 import { AdminLeadsClient } from "@/components/admin/AdminLeadsClient";
 import { createAdminClient } from "@/lib/supabase-admin";
 
@@ -26,7 +27,7 @@ async function LeadsContent() {
 
 export default function AdminLeadsPage() {
   return (
-    <Suspense fallback={<div className="min-h-[70svh]" />}>
+    <Suspense fallback={<AdminModuleLoading title="Loading leads" />}>
       <AdminGate requireSupabase>
         <LeadsContent />
       </AdminGate>

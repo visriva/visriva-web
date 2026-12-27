@@ -34,6 +34,9 @@ export function AdminLeadsClient({ initial }: { initial: AdminLead[] }) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
   const [pendingId, setPendingId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [bulkStatus, setBulkStatus] = useState("contacted");
+  const [bulkPending, setBulkPending] = useState(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -64,6 +67,40 @@ export function AdminLeadsClient({ initial }: { initial: AdminLead[] }) {
     const response = await fetch(`/api/admin/leads/${encodeURIComponent(id)}`, { method: "DELETE" });
     setPendingId(null);
     if (response.ok) setLeads((rows) => rows.filter((row) => row.id !== id));
+  }
+
+  function toggleAll(checked: boolean) {
+    setSelected(checked ? new Set(filtered.map((l) => l.id)) : new Set());
+  }
+
+  function toggleOne(id: string, checked: boolean) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (checked) next.add(id);
+      else next.delete(id);
+      return next;
+    });
+  }
+
+  async function runBulk(action: "status" | "delete") {
+    const ids = Array.from(selected);
+    if (!ids.length) return;
+    if (action === "delete" && !confirm(`Delete ${ids.length} lead(s) permanently?`)) return;
+    setBulkPending(true);
+    const response = await fetch("/api/admin/leads/bulk", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids, action, status: bulkStatus }),
+    });
+    setBulkPending(false);
+    if (!response.ok) return;
+    if (action === "delete") {
+      setLeads((rows) => rows.filter((r) => !selected.has(r.id)));
+      setSelected(new Set());
+      return;
+    }
+    setLeads((rows) => rows.map((r) => (selected.has(r.id) ? { ...r, status: bulkStatus } : r)));
+    setSelected(new Set());
   }
 
   function waLink(phone: string | null) {
@@ -98,10 +135,50 @@ export function AdminLeadsClient({ initial }: { initial: AdminLead[] }) {
         </select>
       </div>
 
-      <div className="overflow-x-auto rounded-2xl border border-gold/25">
+      {selected.size ? (
+        <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-[#203F30] bg-[#DCE8DF] px-4 py-3">
+          <span className="text-xs font-semibold text-[#203F30]">{selected.size} selected</span>
+          <select className="field min-h-10 max-w-[140px] text-xs" value={bulkStatus} onChange={(e) => setBulkStatus(e.target.value)}>
+            {STATUS_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
+          <button
+            type="button"
+            disabled={bulkPending}
+            onClick={() => void runBulk("status")}
+            className="min-h-10 rounded-full border-2 border-[#203F30] bg-[#F8F7EF] px-4 text-[10px] font-bold uppercase tracking-wider text-[#203F30]"
+          >
+            Set status
+          </button>
+          <button
+            type="button"
+            disabled={bulkPending}
+            onClick={() => void runBulk("delete")}
+            className="min-h-10 rounded-full border-2 border-[#b42318] bg-[#F8F7EF] px-4 text-[10px] font-bold uppercase tracking-wider text-[#b42318]"
+          >
+            Delete
+          </button>
+          <button type="button" onClick={() => setSelected(new Set())} className="text-[10px] uppercase tracking-wider text-[#4d6358] underline">
+            Clear
+          </button>
+        </div>
+      ) : null}
+
+      <div className="overflow-x-auto rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] shadow-[4px_4px_0_0_#203F30]">
         <table className="min-w-[960px] w-full text-left text-sm">
-          <thead className="bg-emerald/40 font-royal text-[0.6rem] uppercase tracking-[0.18em] text-gold">
+          <thead className="bg-[#DCE8DF] font-royal text-[0.6rem] uppercase tracking-[0.18em] text-[#6d5710]">
             <tr>
+              <th className="px-3 py-3 font-normal">
+                <input
+                  type="checkbox"
+                  aria-label="Select all on page"
+                  checked={filtered.length > 0 && filtered.every((l) => selected.has(l.id))}
+                  onChange={(e) => toggleAll(e.target.checked)}
+                />
+              </th>
               {["When", "Status", "Contact", "Event", "From", ""].map((h) => (
                 <th key={h} className="px-4 py-3 font-normal">
                   {h}
@@ -113,8 +190,16 @@ export function AdminLeadsClient({ initial }: { initial: AdminLead[] }) {
             {filtered.map((lead) => {
               const wa = waLink(lead.phone);
               return (
-                <tr key={lead.id} className="border-t border-gold/10 align-top">
-                  <td className="px-4 py-4 text-mist">{when.format(new Date(lead.created_at))}</td>
+                <tr key={lead.id} className="border-t border-[#203F30]/15 align-top">
+                  <td className="px-3 py-4">
+                    <input
+                      type="checkbox"
+                      aria-label={`Select ${lead.contact_name ?? "lead"}`}
+                      checked={selected.has(lead.id)}
+                      onChange={(e) => toggleOne(lead.id, e.target.checked)}
+                    />
+                  </td>
+                  <td className="px-4 py-4 text-[#4d6358]">{when.format(new Date(lead.created_at))}</td>
                   <td className="px-4 py-4">
                     <select className="field text-xs uppercase tracking-wider" disabled={pendingId === lead.id} value={lead.status} onChange={(e) => updateStatus(lead.id, e.target.value)}>
                       {STATUS_OPTIONS.map((opt) => (

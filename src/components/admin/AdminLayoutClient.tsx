@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { acquireBodyScrollLock } from "@/lib/body-scroll-lock";
 import { adminMobileTabs } from "@/lib/admin-nav";
 import { adminSageMobileHeader } from "@/lib/admin-editorial-ui";
+import { AdminGlobalSearch } from "@/components/admin/AdminGlobalSearch";
 import { adminActiveNavLabel, AdminNavDrawer } from "@/components/admin/AdminNav";
 
 /** Mobile sticky bar + horizontal tabs + slide-over nav; desktop uses sidebar only. */
@@ -53,6 +54,9 @@ export function AdminMainColumn({ live, children }: { live: boolean; children: R
               <Menu className="h-5 w-5" />
             </button>
           </div>
+        </div>
+        <div className="border-t-2 border-[#203F30]/15 px-4 py-2 lg:hidden">
+          <AdminGlobalSearch compact />
         </div>
         <nav
           className="flex gap-2 overflow-x-auto whitespace-nowrap border-t-2 border-[#203F30]/15 px-4 py-2.5 scrollbar-none"
