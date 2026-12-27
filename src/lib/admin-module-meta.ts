@@ -3,6 +3,7 @@ export const adminModuleBlurbs: Record<string, string> = {
   "/admin": "KPIs, pipeline, and studio launchpad",
   "/admin/leads": "Enquiry inbox with WhatsApp reply",
   "/admin/website": "Hero, globals, home layout, team & about",
+  "/admin/about": "Instagram, reels, videos, testimonials & embeds for /about",
   "/admin/services": "Service stations, media, categories",
   "/admin/pricing": "Rate card groups and package pricing",
   "/admin/inventory": "Gear, stations, and stock counts",

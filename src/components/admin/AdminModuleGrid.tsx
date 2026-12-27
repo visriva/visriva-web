@@ -16,6 +16,7 @@ import {
   Wrench,
   Images,
   Star,
+  Share2,
   ArrowUpRight,
 } from "lucide-react";
 import { adminNav, type AdminNavItem } from "@/lib/admin-nav";
@@ -34,6 +35,7 @@ const icons = {
   qr: QrCode,
   eventImages: Images,
   googleReviews: Star,
+  aboutPage: Share2,
 } as const;
 
 function ModuleCard({ item, pathname }: { item: AdminNavItem; pathname: string }) {

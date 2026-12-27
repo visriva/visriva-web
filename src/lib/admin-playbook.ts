@@ -10,6 +10,21 @@ export type AdminPlaybookTask = {
 
 export const ADMIN_PLAYBOOK: AdminPlaybookTask[] = [
   {
+    id: "about-studio",
+    title: "Instagram, videos & testimonials on About",
+    summary: "About page studio → social, reels, uploads, embeds.",
+    steps: [
+      "Sidebar: About page studio",
+      "Instagram & social — handle, links, profile embed",
+      "Reels — paste URLs or embed HTML",
+      "Videos — upload MP4 or YouTube/Vimeo iframe",
+      "Written testimonials & custom embed blocks",
+      "Save about studio",
+    ],
+    href: "/admin/about",
+    keywords: ["instagram", "video", "testimonial", "embed", "about", "reel"],
+  },
+  {
     id: "founder",
     title: "Change founder name, photo, or bio",
     summary: "Website CMS → About → Team section → tick Founder.",

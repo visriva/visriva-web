@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { UniversalImageUploader } from "@/components/admin/UniversalImageUploader";
 import { AdminRestoreSectionsDrawer } from "@/components/admin/AdminRestoreSectionsDrawer";
 import { AdminSectionShell } from "@/components/admin/AdminSectionShell";
@@ -283,6 +284,15 @@ export function AdminAboutLayout({
             <button type="button" className="text-xs text-gold underline" onClick={addWorkEntry}>
               + Add today&apos;s update
             </button>
+          </div>
+        );
+      case "media_studio":
+        return (
+          <div className="space-y-3 text-sm text-mist">
+            <p>Instagram, reels, uploaded videos, written testimonials, and embed blocks are managed in the dedicated module.</p>
+            <Link href="/admin/about" className="inline-flex min-h-11 items-center rounded-full border-2 border-[#C9A227] bg-[#F4F0DF] px-4 text-[10px] font-bold uppercase tracking-wider text-[#6d5710]">
+              Open About page studio
+            </Link>
           </div>
         );
       case "cta":

@@ -19,15 +19,18 @@ export type AboutWorkLogEntry = {
   image_alt: string;
 };
 
+import { DEFAULT_ABOUT_STUDIO, mergeAboutStudio, type AboutPageStudio } from "@/lib/about-studio-types";
+
 export type AboutPillar = { title: string; body: string };
 
-export const ABOUT_SECTION_IDS = ["hero", "pillars", "team", "work_log", "cta"] as const;
+export const ABOUT_SECTION_IDS = ["hero", "pillars", "team", "media_studio", "work_log", "cta"] as const;
 export type AboutSectionId = (typeof ABOUT_SECTION_IDS)[number];
 
 export const ABOUT_SECTION_LABELS: Record<AboutSectionId, string> = {
   hero: "Hero",
   pillars: "How we work (pillars)",
   team: "Team showcase",
+  media_studio: "Instagram, video & embeds",
   work_log: "Work in progress",
   cta: "Closing CTA",
 };
@@ -48,6 +51,7 @@ export type AboutPageContent = {
   work_title: string;
   work_intro: string;
   work_log: AboutWorkLogEntry[];
+  studio: AboutPageStudio;
 };
 
 export const DEFAULT_ABOUT_CONTENT: AboutPageContent = {
@@ -92,6 +96,7 @@ export const DEFAULT_ABOUT_CONTENT: AboutPageContent = {
   work_title: "Work in progress",
   work_intro: "A daily snapshot from the floor — builds, rehearsals, load-ins, and moments we are proud to ship.",
   work_log: [],
+  studio: structuredClone(DEFAULT_ABOUT_STUDIO),
 };
 
 function normalizeTeamMember(raw: unknown, index: number): AboutTeamMember | null {
@@ -156,6 +161,7 @@ export function mergeAboutContent(partial: unknown): AboutPageContent {
     pillars,
     team: team.length ? team : base.team,
     work_log,
+    studio: mergeAboutStudio((p as Partial<AboutPageContent>).studio),
   };
 }
 

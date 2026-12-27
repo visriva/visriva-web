@@ -16,6 +16,7 @@ import {
   Wrench,
   Images,
   Star,
+  Share2,
   X,
 } from "lucide-react";
 import { adminNav } from "@/lib/admin-nav";
@@ -33,6 +34,7 @@ const icons = {
   qr: QrCode,
   eventImages: Images,
   googleReviews: Star,
+  aboutPage: Share2,
 } as const;
 
 function AdminNavLinks({ onNavigate, compact }: { onNavigate?: () => void; compact?: boolean }) {

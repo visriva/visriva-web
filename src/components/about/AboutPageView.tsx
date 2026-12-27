@@ -1,3 +1,4 @@
+import { AboutMediaStudioSection } from "@/components/about/AboutMediaStudioSection";
 import { AboutTeamShowcase } from "@/components/about/AboutTeamShowcase";
 import { AboutWorkLog } from "@/components/about/AboutWorkLog";
 import { PageHero } from "@/components/PageHero";
@@ -68,6 +69,7 @@ export function AboutPageView({
         team={teamGrid}
       />
     ),
+    media_studio: <AboutMediaStudioSection studio={about.studio} />,
     work_log: (
       <AboutWorkLog
         kicker={about.work_kicker}
