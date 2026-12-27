@@ -5,6 +5,7 @@ import { HOME_SECTION_LABELS, type HomeSectionId } from "@/lib/site-globals-type
 import { AdminHomeSectionEditor } from "@/components/admin/AdminHomeSectionEditor";
 import { AdminRestoreSectionsDrawer } from "@/components/admin/AdminRestoreSectionsDrawer";
 import { AdminSectionShell } from "@/components/admin/AdminSectionShell";
+import { AdminGuideCallout } from "@/components/admin/AdminGuideCallout";
 import { deleteSection, moveSection, restoreSection, sortSections, toggleSectionVisibility } from "@/lib/page-section-layout";
 
 export function AdminHomeLayout({
@@ -25,7 +26,13 @@ export function AdminHomeLayout({
   }
 
   return (
-    <div className="mt-10 space-y-4 rounded-2xl border border-gold/20 bg-[#F8F7EF] p-5 sm:p-7">
+    <div id="admin-home-sections" className="mt-10 scroll-mt-28 space-y-4 rounded-2xl border-2 border-[#C9A227]/50 bg-[#F8F7EF] p-5 sm:p-7">
+      <AdminGuideCallout title="Move homepage sections">
+        <p>
+          Each grey bar is one block on the public homepage (hero, experiences, reviews…). Use <strong>↑ ↓</strong> on the
+          right of the bar — not inside the text fields. When finished, scroll down and press <strong>Save site globals</strong>.
+        </p>
+      </AdminGuideCallout>
       <p className="section-kicker">Homepage section order</p>
       <p className="text-sm text-mist">Use ↑ ↓ on each block to reorder homepage sections. Hide, delete, or restore from the drawer. Save footer & stats below to publish.</p>
       {ordered.map((slot, index) => {

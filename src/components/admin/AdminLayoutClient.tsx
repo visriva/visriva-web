@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Menu } from "lucide-react";
+import { BookOpen, Menu } from "lucide-react";
 import { BOUNCY_PILL_SPRING } from "@/components/framer-ui/motion";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -36,6 +36,13 @@ export function AdminMainColumn({ live, children }: { live: boolean; children: R
             <p className="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-[#203F30]">{activeLabel}</p>
           </div>
           <div className="flex shrink-0 items-center gap-2">
+            <Link
+              href="/admin#admin-playbook"
+              className="grid h-11 w-11 min-h-11 min-w-11 place-items-center rounded-full border-2 border-[#C9A227] bg-[#F4F0DF] text-[#6d5710] shadow-[2px_2px_0_0_#203F30]"
+              aria-label="Open how-to guide"
+            >
+              <BookOpen className="h-4 w-4" aria-hidden />
+            </Link>
             <span
               className={`inline-flex max-w-[9rem] items-center gap-1.5 rounded-full border px-2.5 py-1 text-[8px] font-bold uppercase tracking-wider ${
                 live ? "border-[#76A77D] bg-[#DCE8DF] text-[#0B5A3D]" : "border-[#C9A227] bg-[#F4F0DF] text-[#6d5710]"

@@ -3,6 +3,7 @@ import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { AdminIntegrationsPanel } from "@/components/admin/AdminIntegrationsPanel";
 import { AdminModuleGrid } from "@/components/admin/AdminModuleGrid";
 import { AdminOpsMetrics } from "@/components/admin/AdminOpsMetrics";
+import { AdminPlaybookHub } from "@/components/admin/AdminPlaybookHub";
 import { getAdminDashboardStats, getRecentLeads } from "@/lib/admin-dashboard-stats";
 import {
   adminSageHero,
@@ -44,9 +45,19 @@ export async function AdminDashboard() {
         <p className={adminSageKicker}>Executive overview</p>
         <h1 className={`mt-2 text-5xl sm:text-6xl ${adminSageTitle}`}>Dashboard</h1>
         <p className="mt-3 max-w-xl text-sm text-[#4d6358]">
-          Leads, CMS, services, performance, and integrations — sage studio shell aligned with the public homepage.
+          New here? Use <strong className="font-semibold text-[#203F30]">Start here</strong> below — step-by-step cards for
+          founder, sections, footer, leads, and more.
         </p>
+        <Link
+          href="/admin#admin-playbook"
+          className="mt-5 inline-flex min-h-11 items-center gap-1 rounded-full border-2 border-[#C9A227] bg-[#F4F0DF] px-5 text-[10px] font-bold uppercase tracking-wider text-[#6d5710] shadow-[3px_3px_0_0_#203F30] hover:bg-[#F8F7EF]"
+        >
+          Open editor guide
+          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+        </Link>
       </div>
+
+      <AdminPlaybookHub />
 
       <AdminOpsMetrics />
 

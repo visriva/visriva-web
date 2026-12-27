@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
 import { useMemo, useState } from "react";
+import { ADMIN_PLAYBOOK } from "@/lib/admin-playbook";
 import { adminNav } from "@/lib/admin-nav";
 import { adminModuleBlurbs, adminStudioExtras } from "@/lib/admin-module-meta";
 
@@ -31,7 +32,19 @@ export function AdminGlobalSearch({ compact }: { compact?: boolean }) {
       ...extraLinks.map((e) => ({ href: e.href, label: e.label, hint: e.hint, external: false })),
     ].filter((item) => item.label.toLowerCase().includes(q) || item.hint.toLowerCase().includes(q));
 
-    return [...nav, ...extras].slice(0, 8);
+    const playbook = ADMIN_PLAYBOOK.filter(
+      (t) =>
+        t.title.toLowerCase().includes(q) ||
+        t.summary.toLowerCase().includes(q) ||
+        t.keywords.some((k) => k.includes(q)),
+    ).map((t) => ({
+      href: `${t.href}${t.hash ?? ""}`,
+      label: `Guide: ${t.title}`,
+      hint: t.summary,
+      external: false,
+    }));
+
+    return [...playbook, ...nav, ...extras].slice(0, 10);
   }, [query]);
 
   return (
@@ -40,7 +53,7 @@ export function AdminGlobalSearch({ compact }: { compact?: boolean }) {
         <Search className="h-4 w-4 shrink-0 text-[#6d5710]" aria-hidden />
         <input
           className="w-full bg-transparent text-[#203F30] outline-none placeholder:text-[#7a8f84]"
-          placeholder="Search modules…"
+          placeholder="Search guides & modules…"
           value={query}
           onChange={(e) => {
             setQuery(e.target.value);

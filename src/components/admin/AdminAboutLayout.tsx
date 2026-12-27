@@ -18,6 +18,7 @@ import {
   sortSections,
   toggleSectionVisibility,
 } from "@/lib/page-section-layout";
+import { AdminGuideCallout } from "@/components/admin/AdminGuideCallout";
 import type { SiteGlobals } from "@/lib/site-globals-types";
 
 const field = "field mt-2";
@@ -184,6 +185,12 @@ export function AdminAboutLayout({
       case "team":
         return (
           <div className="space-y-3">
+            <AdminGuideCallout title="Founder spotlight on /about">
+              <p>
+                Tick <strong>Founder spotlight</strong> on exactly one person for the large founder card. Use ↑ ↓ on each team
+                member row to change order. Upload portrait, then save site globals at the bottom of this page.
+              </p>
+            </AdminGuideCallout>
             <label className="text-sm text-mist">
               Section kicker
               <input className={field} value={about.team_kicker} onChange={(e) => patchAbout({ team_kicker: e.target.value })} />
@@ -286,7 +293,7 @@ export function AdminAboutLayout({
   }
 
   return (
-    <div className="mt-10 space-y-4 rounded-2xl border border-gold/20 bg-[#F8F7EF] p-5 sm:p-7">
+    <div id="admin-about-sections" className="mt-10 scroll-mt-28 space-y-4 rounded-2xl border border-gold/20 bg-[#F8F7EF] p-5 sm:p-7">
       <div>
         <p className="section-kicker">About page · Section order</p>
         <p className="mt-2 text-sm text-mist">
@@ -296,7 +303,7 @@ export function AdminAboutLayout({
       </div>
       {ordered.map((slot, index) => {
         const id = slot.id as AboutSectionId;
-        return (
+        const shell = (
           <AdminSectionShell
             key={id}
             title={ABOUT_SECTION_LABELS[id] ?? id}
@@ -311,6 +318,14 @@ export function AdminAboutLayout({
             <div className="p-4 sm:p-5">{sectionEditor(id)}</div>
           </AdminSectionShell>
         );
+        if (id === "team") {
+          return (
+            <div key={id} id="admin-about-team" className="scroll-mt-28">
+              {shell}
+            </div>
+          );
+        }
+        return shell;
       })}
       <AdminRestoreSectionsDrawer archived={archived} onRestore={(id) => setLayout(restoreSection(globals.about_layout, id))} />
     </div>
