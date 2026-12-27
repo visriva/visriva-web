@@ -2,8 +2,16 @@ import Link from "next/link";
 import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { AdminIntegrationsPanel } from "@/components/admin/AdminIntegrationsPanel";
 import { AdminModuleGrid } from "@/components/admin/AdminModuleGrid";
+import { AdminOpsMetrics } from "@/components/admin/AdminOpsMetrics";
 import { getAdminDashboardStats, getRecentLeads } from "@/lib/admin-dashboard-stats";
-import { adminSageHero, adminSageKpi, adminSageKpiHighlight, adminSagePanel } from "@/lib/admin-editorial-ui";
+import {
+  adminSageHero,
+  adminSageKicker,
+  adminSageKpi,
+  adminSageKpiHighlight,
+  adminSagePanel,
+  adminSageTitle,
+} from "@/lib/admin-editorial-ui";
 
 function waLink(phone: string | null) {
   const digits = (phone ?? "").replace(/\D/g, "");
@@ -33,12 +41,14 @@ export async function AdminDashboard() {
   return (
     <div className="space-y-12">
       <div className={adminSageHero}>
-        <p className="font-royal text-[0.68rem] uppercase tracking-[0.28em] text-gold">Executive overview</p>
-        <h1 className="mt-2 font-display text-5xl italic text-cream sm:text-6xl">Dashboard</h1>
-        <p className="mt-3 max-w-xl text-sm text-mist">
-          Visriva Studio command center — leads, CMS, pricing, inventory, bookings, QR, and reviews in one place.
+        <p className={adminSageKicker}>Executive overview</p>
+        <h1 className={`mt-2 text-5xl sm:text-6xl ${adminSageTitle}`}>Dashboard</h1>
+        <p className="mt-3 max-w-xl text-sm text-[#4d6358]">
+          Leads, CMS, services, performance, and integrations — sage studio shell aligned with the public homepage.
         </p>
       </div>
+
+      <AdminOpsMetrics />
 
       {stats.readError ? (
         <p className="rounded-xl border-2 border-[#C9A227] bg-[#F4F0DF] px-4 py-3 text-sm text-[#6d5710]">
@@ -53,7 +63,7 @@ export async function AdminDashboard() {
             className={kpi.gold ? adminSageKpiHighlight : adminSageKpi}
           >
             <p className="font-royal text-[0.6rem] uppercase tracking-[0.2em] text-gold">{kpi.label}</p>
-            <p className={`mt-2 font-display text-4xl ${kpi.gold ? "text-gold-2" : "text-cream"}`}>{kpi.value}</p>
+            <p className={`mt-2 font-display text-4xl ${kpi.gold ? "text-[#6d5710]" : "text-[#203F30]"}`}>{kpi.value}</p>
             <span className="mt-3 inline-block rounded-full border-2 border-[#203F30] bg-[#DCE8DF] px-2 py-0.5 text-[9px] uppercase tracking-wider text-[#203F30]">
               {kpi.badge}
             </span>
@@ -68,11 +78,11 @@ export async function AdminDashboard() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#203F30]/20 px-4 py-4 sm:px-6">
             <div>
               <p className="font-royal text-[0.6rem] uppercase tracking-[0.2em] text-gold">Pipeline</p>
-              <h2 className="font-display text-2xl italic text-cream">Recent enquiries</h2>
+              <h2 className={`text-2xl ${adminSageTitle}`}>Recent enquiries</h2>
             </div>
             <Link
               href="/admin/leads"
-              className="inline-flex items-center gap-1 text-xs text-champagne underline underline-offset-2"
+              className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-[#0B5A3D] underline underline-offset-2"
             >
               View all leads
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
@@ -95,15 +105,15 @@ export async function AdminDashboard() {
                     const wa = waLink(lead.phone);
                     return (
                       <tr key={lead.id} className="border-t border-[#203F30]/15 align-top">
-                        <td className="px-4 py-4 text-cream">
+                        <td className="px-4 py-4 text-[#203F30]">
                           <div>{lead.contact_name || "—"}</div>
-                          <div className="text-mist">{lead.company}</div>
+                          <div className="text-[#4d6358]">{lead.company}</div>
                         </td>
-                        <td className="px-4 py-4 text-mist">
+                        <td className="px-4 py-4 text-[#4d6358]">
                           {lead.event_date ? when.format(new Date(lead.event_date)) : "—"}
                           {lead.city ? <span className="block text-xs">{lead.city}</span> : null}
                         </td>
-                        <td className="px-4 py-4 text-champagne">{stationsLabel(lead.services)}</td>
+                        <td className="px-4 py-4 text-[#294937]">{stationsLabel(lead.services)}</td>
                         <td className="px-4 py-4">
                           <span className="rounded-full border-2 border-[#203F30] bg-[#F4F0DF] px-2.5 py-1 text-[10px] uppercase tracking-wider text-[#203F30]">
                             {lead.status}
@@ -121,7 +131,7 @@ export async function AdminDashboard() {
                               WhatsApp
                             </a>
                           ) : (
-                            <span className="text-xs text-mist">—</span>
+                            <span className="text-xs text-[#4d6358]">—</span>
                           )}
                         </td>
                       </tr>
@@ -129,7 +139,7 @@ export async function AdminDashboard() {
                   })
                 ) : (
                   <tr>
-                    <td colSpan={5} className="px-4 py-10 text-center text-mist">
+                    <td colSpan={5} className="px-4 py-10 text-center text-[#4d6358]">
                       No enquiries yet.
                     </td>
                   </tr>

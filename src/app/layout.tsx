@@ -13,6 +13,8 @@ import { VisrivaHomeChromeRelease } from "@/components/VisrivaHomeChromeRelease"
 import { VisrivaHomeIntro } from "@/components/VisrivaHomeIntro";
 import { VisrivaIntroBootScript } from "@/components/VisrivaIntroBootScript";
 import { VisrivaIntroStaticShell } from "@/components/VisrivaIntroStaticShell";
+import { AnalyticsBoot } from "@/components/AnalyticsBoot";
+import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import { WhatsAppBubble } from "@/components/WhatsAppBubble";
 import { siteUrl } from "@/lib/site";
 
@@ -41,9 +43,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en-IN" className={`${outfit.variable} ${cormorant.variable} ${cinzel.variable} h-full w-full overflow-x-clip antialiased`}>
       <head>
         <VisrivaIntroBootScript />
+        <AnalyticsScripts />
       </head>
       <body className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#041A13] text-white antialiased">
         <VisrivaIntroStaticShell />
+        <AnalyticsBoot />
         <ScrollTouchRecovery />
         <VisrivaHomeChromeRelease />
         <Suspense fallback={null}>
