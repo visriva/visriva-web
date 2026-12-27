@@ -7,8 +7,8 @@ import { createPortal } from "react-dom";
 import { acquireBodyScrollLock } from "@/lib/body-scroll-lock";
 import { beginVisrivaHomeIntro, releaseVisrivaHomeChrome } from "@/lib/visriva-home-chrome";
 
-const INTRO_MS = 3200;
-const EXIT_MS = 550;
+const INTRO_MS = 1400;
+const EXIT_MS = 400;
 
 function VisrivaHomeIntroInner() {
   const pathname = usePathname();
@@ -51,7 +51,7 @@ function VisrivaHomeIntroInner() {
 
   useEffect(() => {
     if (pathname !== "/") return;
-    const failsafe = window.setTimeout(() => releaseVisrivaHomeChrome(), INTRO_MS + 4000);
+    const failsafe = window.setTimeout(() => releaseVisrivaHomeChrome(), INTRO_MS + 2500);
     return () => window.clearTimeout(failsafe);
   }, [pathname]);
 

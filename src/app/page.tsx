@@ -18,6 +18,8 @@ import { HomeLayoutSeed } from "@/components/visual-builder/HomeLayoutSeed";
 import { VisualSection } from "@/components/visual-builder/VisualSection";
 import { HomePageJsonLd } from "@/components/seo/HomePageJsonLd";
 
+export const revalidate = 120;
+
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getWebsitePage("home");
   const title = page?.seo_title || "Visriva | Experiential stations for events in Bengaluru";
