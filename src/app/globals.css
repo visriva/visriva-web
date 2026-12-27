@@ -87,6 +87,11 @@ body[data-menu="open"] .whatsapp-bubble { display:none; }
 .soft-card { border:1px solid rgba(128,107,45,.45); background:#0D2117; box-shadow:0 12px 36px rgb(0 0 0 / 22%); }
 html.visriva-home body { background-color:#DCE8DF; }
 html.visriva-intro-pending body { background:linear-gradient(180deg,#DCE8DF 0%,#E4EFE7 100%); }
+#visriva-intro-static { display:none; }
+html.visriva-intro-pending #visriva-intro-static { display:flex; }
+html.visriva-chrome-deferred #content,
+html.visriva-chrome-deferred #site-chrome-footer,
+html.visriva-chrome-deferred header,
 html.visriva-intro-pending #content,
 html.visriva-intro-pending #site-chrome-footer,
 html.visriva-intro-pending header { visibility:hidden; }

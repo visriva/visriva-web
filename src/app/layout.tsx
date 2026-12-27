@@ -9,7 +9,10 @@ import { FooterServer } from "@/components/FooterServer";
 import { SiteFooterWrapper } from "@/components/SiteFooterWrapper";
 import { EditMainPad } from "@/components/EditMainPad";
 import { ScrollTouchRecovery } from "@/components/ScrollTouchRecovery";
+import { VisrivaHomeChromeRelease } from "@/components/VisrivaHomeChromeRelease";
+import { VisrivaHomeIntro } from "@/components/VisrivaHomeIntro";
 import { VisrivaIntroBootScript } from "@/components/VisrivaIntroBootScript";
+import { VisrivaIntroStaticShell } from "@/components/VisrivaIntroStaticShell";
 import { WhatsAppBubble } from "@/components/WhatsAppBubble";
 import { siteUrl } from "@/lib/site";
 
@@ -36,9 +39,16 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={`${outfit.variable} ${cormorant.variable} ${cinzel.variable} h-full w-full overflow-x-clip antialiased`}>
-      <body className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#041A13] text-white antialiased">
+      <head>
         <VisrivaIntroBootScript />
+      </head>
+      <body className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#041A13] text-white antialiased">
+        <VisrivaIntroStaticShell />
         <ScrollTouchRecovery />
+        <VisrivaHomeChromeRelease />
+        <Suspense fallback={null}>
+          <VisrivaHomeIntro />
+        </Suspense>
         <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-gold focus:px-5 focus:py-3 focus:text-white">Skip to content</a>
         <JsonLd />
         <VisualBuilderGate>

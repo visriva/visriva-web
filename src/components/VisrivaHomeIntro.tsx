@@ -5,9 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { acquireBodyScrollLock } from "@/lib/body-scroll-lock";
-import { clearVisrivaIntroPending } from "@/components/VisrivaIntroBootScript";
-
-const SESSION_KEY = "visriva-intro-v2";
+import { VISRIVA_INTRO_SESSION_KEY, releaseVisrivaHomeChrome } from "@/lib/visriva-home-chrome";
 
 function shouldPlayIntro(pathname: string, searchParams: URLSearchParams) {
   if (pathname !== "/") return false;
@@ -15,7 +13,7 @@ function shouldPlayIntro(pathname: string, searchParams: URLSearchParams) {
   if (typeof window === "undefined") return false;
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
   try {
-    if (sessionStorage.getItem(SESSION_KEY) === "1") return false;
+    if (sessionStorage.getItem(VISRIVA_INTRO_SESSION_KEY) === "1") return false;
   } catch {
     return false;
   }
@@ -25,26 +23,29 @@ function shouldPlayIntro(pathname: string, searchParams: URLSearchParams) {
 function VisrivaHomeIntroInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
   const [exiting, setExiting] = useState(false);
 
-  useEffect(() => setMounted(true), []);
-
   const dismiss = useCallback(() => {
     setExiting(true);
-    clearVisrivaIntroPending();
     try {
-      sessionStorage.setItem(SESSION_KEY, "1");
+      sessionStorage.setItem(VISRIVA_INTRO_SESSION_KEY, "1");
     } catch {
       /* private mode */
     }
-    window.setTimeout(() => setVisible(false), 480);
+    window.setTimeout(() => {
+      releaseVisrivaHomeChrome();
+      setVisible(false);
+    }, 480);
   }, []);
 
   useLayoutEffect(() => {
+    if (pathname !== "/") {
+      setVisible(false);
+      return;
+    }
     if (!shouldPlayIntro(pathname, searchParams)) {
-      clearVisrivaIntroPending();
+      releaseVisrivaHomeChrome();
       setVisible(false);
       return;
     }
@@ -62,7 +63,7 @@ function VisrivaHomeIntroInner() {
     return acquireBodyScrollLock();
   }, [visible, exiting]);
 
-  if (!mounted || !visible) return null;
+  if (!visible) return null;
 
   return createPortal(
     <div
@@ -93,7 +94,7 @@ function VisrivaHomeIntroInner() {
           className="h-[4.5rem] w-[4.5rem] object-contain sm:h-20 sm:w-20"
         />
         <div>
-          <p className="font-royal text-[0.62rem] uppercase tracking-[0.32em] text-[#6d5710]">Visriva event studio</p>
+          <p className="font-royal text-[0.62rem] uppercase tracking-[0.32em] text-[#6d5710]">Visriva</p>
           <p className="mt-2 font-display text-2xl italic text-[#203F30] sm:text-3xl">moment memorable.</p>
         </div>
       </div>

@@ -17,7 +17,6 @@ import { HomeFeaturedSection } from "@/components/visual-builder/HomeFeaturedSec
 import { HomeLayoutSeed } from "@/components/visual-builder/HomeLayoutSeed";
 import { VisualSection } from "@/components/visual-builder/VisualSection";
 import { HomePageJsonLd } from "@/components/seo/HomePageJsonLd";
-import { VisrivaHomeIntro } from "@/components/VisrivaHomeIntro";
 
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getWebsitePage("home");
@@ -49,7 +48,6 @@ export default async function HomePage() {
 
   return (
     <>
-      <VisrivaHomeIntro />
       <HomePageJsonLd />
       <div className="w-full bg-[#E6EFE3]">
       <HomeLayoutSeed layout={globals.home_layout} />
