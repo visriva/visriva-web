@@ -1,5 +1,11 @@
+import type { HomeIntroView } from "@/lib/home-intro-config";
+import { DEFAULT_HOME_INTRO } from "@/lib/home-intro-types";
+
 /** Instant intro paint before React hydrates (shown via html.visriva-intro-pending CSS). */
-export function VisrivaIntroStaticShell() {
+export function VisrivaIntroStaticShell({ config }: { config?: HomeIntroView }) {
+  const intro = config ?? DEFAULT_HOME_INTRO;
+  if (!intro.enabled) return null;
+
   return (
     <div
       id="visriva-intro-static"
@@ -17,8 +23,8 @@ export function VisrivaIntroStaticShell() {
           fetchPriority="high"
         />
         <div>
-          <p className="font-royal text-[0.7rem] uppercase tracking-[0.36em] text-[#6d5710] sm:text-xs">Visriva</p>
-          <p className="mt-3 font-display text-3xl italic text-[#203F30] sm:text-4xl">moment memorable.</p>
+          <p className="font-royal text-[0.7rem] uppercase tracking-[0.36em] text-[#6d5710] sm:text-xs">{intro.kicker}</p>
+          <p className="mt-3 font-display text-3xl italic text-[#203F30] sm:text-4xl">{intro.line}</p>
         </div>
       </div>
     </div>

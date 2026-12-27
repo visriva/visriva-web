@@ -15,14 +15,16 @@ export type AdminNavItem = {
     | "eventImages"
     | "googleReviews"
     | "aboutPage"
-    | "scraper";
+    | "scraper"
+    | "homeIntro";
 };
 
 export const adminNav: AdminNavItem[] = [
   { href: "/admin", label: "Dashboard", ready: true, icon: "dashboard" },
   { href: "/admin/leads", label: "Enquiries & leads", ready: true, icon: "leads" },
   { href: "/admin/website", label: "Website CMS", ready: true, icon: "website" },
-  { href: "/admin/about", label: "About page studio", ready: true, icon: "aboutPage" },
+  { href: "/admin/home-intro", label: "Home reload intro", ready: true, icon: "homeIntro" },
+  { href: "/admin/about", label: "About page", ready: true, icon: "aboutPage" },
   { href: "/admin/services", label: "Services & categories", ready: true, icon: "services" },
   { href: "/admin/pricing", label: "Pricing & packages", ready: true, icon: "pricing" },
   { href: "/admin/inventory", label: "Inventory & stations", ready: true, icon: "inventory" },
@@ -39,7 +41,8 @@ export const adminMobileTabs: { href: string; label: string }[] = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/leads", label: "Enquiries" },
   { href: "/admin/website", label: "Website CMS" },
-  { href: "/admin/about", label: "About studio" },
+  { href: "/admin/home-intro", label: "Home intro" },
+  { href: "/admin/about", label: "About page" },
   { href: "/admin/services", label: "Services" },
   { href: "/admin/pricing", label: "Pricing" },
   { href: "/admin/inventory", label: "Inventory" },

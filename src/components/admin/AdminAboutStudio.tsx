@@ -31,8 +31,21 @@ function newId(prefix: string) {
   return `${prefix}-${typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : Date.now()}`;
 }
 
-export function AdminAboutStudio({ initial }: { initial: SiteGlobals }) {
-  const [globals, setGlobals] = useState(initial);
+export function AdminAboutStudio({
+  initial,
+  embedded,
+  globals: controlledGlobals,
+  onGlobalsChange,
+}: {
+  initial: SiteGlobals;
+  embedded?: boolean;
+  globals?: SiteGlobals;
+  onGlobalsChange?: (next: SiteGlobals) => void;
+}) {
+  const [internalGlobals, setInternalGlobals] = useState(initial);
+  const globals = controlledGlobals ?? internalGlobals;
+  const setGlobals = onGlobalsChange ?? setInternalGlobals;
+
   const [tab, setTab] = useState<TabId>("social");
   const baseline = useRef(JSON.stringify(initial));
   const dirty = useMemo(() => JSON.stringify(globals) !== baseline.current, [globals]);
@@ -43,10 +56,11 @@ export function AdminAboutStudio({ initial }: { initial: SiteGlobals }) {
   const studio = globals.about_content.studio;
 
   function patchStudio(next: AboutPageStudio) {
-    setGlobals((g) => ({ ...g, about_content: { ...g.about_content, studio: next } }));
+    setGlobals({ ...globals, about_content: { ...globals.about_content, studio: next } });
   }
 
   async function save() {
+    if (embedded) return;
     setPending(true);
     setError("");
     setNotice("");
@@ -72,7 +86,8 @@ export function AdminAboutStudio({ initial }: { initial: SiteGlobals }) {
   }
 
   return (
-  <div className="space-y-8">
+  <div className={embedded ? "space-y-6" : "space-y-8"}>
+    {!embedded ? (
     <div className={adminSageHero}>
       <p className={adminSageKicker}>About page only</p>
       <h1 className={`mt-2 text-4xl sm:text-5xl ${adminSageTitle}`}>About page studio</h1>
@@ -90,13 +105,15 @@ export function AdminAboutStudio({ initial }: { initial: SiteGlobals }) {
           Preview /about
           <ExternalLink className="h-3.5 w-3.5" aria-hidden />
         </Link>
-        <Link href="/admin/website#admin-about-team" className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-[#0B5A3D] underline">
-          Edit founder & team in Website CMS
+        <Link href="/admin/about" className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-[#0B5A3D] underline">
+          Team & copy tab on About page
           <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
       </div>
     </div>
+    ) : null}
 
+  {!embedded ? (
     <AdminGuideCallout title="Everything for social & media lives here">
       <p>
         Use the left column to switch topics. Paste Instagram embed code, YouTube/Vimeo iframes, upload MP4s, or add plain
@@ -104,6 +121,7 @@ export function AdminAboutStudio({ initial }: { initial: SiteGlobals }) {
         About section order → eye icon on &ldquo;Instagram, video & embeds&rdquo;.
       </p>
     </AdminGuideCallout>
+  ) : null}
 
     <div className="grid gap-8 xl:grid-cols-[minmax(220px,260px)_minmax(0,1fr)]">
       <nav className={`${adminSagePanelFlat} h-fit p-3 shadow-[4px_4px_0_0_#203F30]`} aria-label="About studio sections">
@@ -144,7 +162,9 @@ export function AdminAboutStudio({ initial }: { initial: SiteGlobals }) {
       </div>
     </div>
 
-    <AdminFloatingSaveBar dirty={dirty} pending={pending} notice={notice} error={error} previewHref="/about" onSave={() => void save()} />
+    {!embedded ? (
+      <AdminFloatingSaveBar dirty={dirty} pending={pending} notice={notice} error={error} previewHref="/about" onSave={() => void save()} />
+    ) : null}
   </div>
   );
 }

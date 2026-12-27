@@ -1,5 +1,5 @@
 /** Runs before paint on home — sage splash on every load (except builder URLs). */
-export function VisrivaIntroBootScript() {
+export function VisrivaIntroBootScript({ enabled = true }: { enabled?: boolean }) {
   const snippet = `(function(){try{
     var p=location.pathname;
     if(p!=='/'&&p!=='')return;
@@ -8,6 +8,8 @@ export function VisrivaIntroBootScript() {
       document.documentElement.classList.add('visriva-chrome-deferred');
       return;
     }
+    var introOn=${enabled ? "true" : "false"};
+    if(!introOn)return;
     document.documentElement.classList.add('visriva-intro-pending');
   }catch(e){}})();`;
 

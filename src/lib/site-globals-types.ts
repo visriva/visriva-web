@@ -5,6 +5,7 @@ import {
   type AboutPageContent,
 } from "@/lib/about-content-types";
 import { DEFAULT_HOME_CONTENT, mergeHomeContent, type HomeContent } from "@/lib/home-content-types";
+import { DEFAULT_HOME_INTRO, mergeHomeIntro, type HomeIntroConfig } from "@/lib/home-intro-types";
 import { DEFAULT_RATE_CARD_LAYOUT, mergeRateCardLayout, type RateCardLayout } from "@/lib/rate-card-layout-types";
 import { ensureLayout, type PageLayoutState } from "@/lib/page-section-layout";
 
@@ -36,6 +37,7 @@ export const HOME_SECTION_LABELS: Record<HomeSectionId, string> = {
 export type SiteStat = { label: string; value: number; suffix: string };
 
 export type SiteGlobals = {
+  home_intro: HomeIntroConfig;
   footer_blurb: string;
   footer_tagline: string;
   footer_badge: string;
@@ -60,6 +62,7 @@ export type SiteGlobals = {
 };
 
 export const DEFAULT_SITE_GLOBALS: SiteGlobals = {
+  home_intro: structuredClone(DEFAULT_HOME_INTRO),
   footer_blurb:
     "Experiential stations that bring people together—and give them something memorable to take home. One creative team, from set-up to the final keepsake.",
   footer_tagline: "Make the moment stay.",
@@ -107,6 +110,7 @@ export function mergeSiteGlobals(partial: unknown): SiteGlobals {
   return {
     ...DEFAULT_SITE_GLOBALS,
     ...p,
+    home_intro: mergeHomeIntro(p.home_intro),
     stats: Array.isArray(p.stats) && p.stats.length ? p.stats : DEFAULT_SITE_GLOBALS.stats,
     home_layout: ensureLayout(HOME_SECTION_IDS, p.home_layout),
     home_content: mergeHomeContent(p.home_content),

@@ -18,6 +18,7 @@ import {
   Star,
   Share2,
   MapPinned,
+  Sparkles,
   ArrowUpRight,
 } from "lucide-react";
 import { adminNav, type AdminNavItem } from "@/lib/admin-nav";
@@ -38,6 +39,7 @@ const icons = {
   googleReviews: Star,
   aboutPage: Share2,
   scraper: MapPinned,
+  homeIntro: Sparkles,
 } as const;
 
 function ModuleCard({ item, pathname }: { item: AdminNavItem; pathname: string }) {

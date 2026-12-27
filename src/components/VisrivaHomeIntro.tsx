@@ -5,12 +5,13 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { acquireBodyScrollLock } from "@/lib/body-scroll-lock";
+import type { HomeIntroView } from "@/lib/home-intro-config";
+import { DEFAULT_HOME_INTRO } from "@/lib/home-intro-types";
 import { beginVisrivaHomeIntro, releaseVisrivaHomeChrome } from "@/lib/visriva-home-chrome";
 
-const INTRO_MS = 1400;
 const EXIT_MS = 400;
 
-function VisrivaHomeIntroInner() {
+function VisrivaHomeIntroInner({ config }: { config: HomeIntroView }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const skipBuilder = Boolean(searchParams.get("edit") || searchParams.get("studio"));
@@ -26,7 +27,7 @@ function VisrivaHomeIntroInner() {
   }, []);
 
   useLayoutEffect(() => {
-    if (pathname !== "/" || skipBuilder) {
+    if (!config.enabled || pathname !== "/" || skipBuilder) {
       releaseVisrivaHomeChrome();
       setVisible(false);
       return;
@@ -34,15 +35,15 @@ function VisrivaHomeIntroInner() {
     beginVisrivaHomeIntro();
     setExiting(false);
     setVisible(true);
-  }, [pathname, skipBuilder]);
+  }, [pathname, skipBuilder, config.enabled]);
 
   useEffect(() => {
     if (!visible || exiting) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = reduce ? 1200 : INTRO_MS;
+    const hold = reduce ? 1200 : config.duration_ms;
     const auto = window.setTimeout(dismiss, hold);
     return () => window.clearTimeout(auto);
-  }, [visible, exiting, dismiss]);
+  }, [visible, exiting, dismiss, config.duration_ms]);
 
   useEffect(() => {
     if (!visible || exiting) return;
@@ -51,9 +52,9 @@ function VisrivaHomeIntroInner() {
 
   useEffect(() => {
     if (pathname !== "/") return;
-    const failsafe = window.setTimeout(() => releaseVisrivaHomeChrome(), INTRO_MS + 2500);
+    const failsafe = window.setTimeout(() => releaseVisrivaHomeChrome(), config.duration_ms + 2500);
     return () => window.clearTimeout(failsafe);
-  }, [pathname]);
+  }, [pathname, config.duration_ms]);
 
   if (!visible) return null;
 
@@ -73,7 +74,7 @@ function VisrivaHomeIntroInner() {
         }}
         className="absolute right-4 top-4 z-10 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#4d6358] underline-offset-2 hover:underline"
       >
-        Skip
+        {config.skip_label || "Skip"}
       </button>
 
       <div className="visriva-intro-logo flex flex-col items-center gap-5 text-center">
@@ -86,8 +87,8 @@ function VisrivaHomeIntroInner() {
           className="h-20 w-20 object-contain sm:h-24 sm:w-24"
         />
         <div>
-          <p className="font-royal text-[0.7rem] uppercase tracking-[0.36em] text-[#6d5710] sm:text-xs">Visriva</p>
-          <p className="mt-3 font-display text-3xl italic text-[#203F30] sm:text-4xl">moment memorable.</p>
+          <p className="font-royal text-[0.7rem] uppercase tracking-[0.36em] text-[#6d5710] sm:text-xs">{config.kicker}</p>
+          <p className="mt-3 font-display text-3xl italic text-[#203F30] sm:text-4xl">{config.line}</p>
         </div>
       </div>
     </div>,
@@ -96,10 +97,11 @@ function VisrivaHomeIntroInner() {
 }
 
 /** Full-screen home presentation on every visit and reload. */
-export function VisrivaHomeIntro() {
+export function VisrivaHomeIntro({ config }: { config?: HomeIntroView }) {
+  const intro = config ?? DEFAULT_HOME_INTRO;
   return (
     <Suspense fallback={null}>
-      <VisrivaHomeIntroInner />
+      <VisrivaHomeIntroInner config={intro} />
     </Suspense>
   );
 }

@@ -291,7 +291,7 @@ export function AdminAboutLayout({
           <div className="space-y-3 text-sm text-mist">
             <p>Instagram, reels, uploaded videos, written testimonials, and embed blocks are managed in the dedicated module.</p>
             <Link href="/admin/about" className="inline-flex min-h-11 items-center rounded-full border-2 border-[#C9A227] bg-[#F4F0DF] px-4 text-[10px] font-bold uppercase tracking-wider text-[#6d5710]">
-              Open About page studio
+              Open About page (media tab)
             </Link>
           </div>
         );

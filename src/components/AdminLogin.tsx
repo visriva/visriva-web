@@ -24,11 +24,21 @@ export function AdminLogin() {
     });
     if (!response.ok) {
       const payload = (await response.json()) as { error?: string };
-      setError(payload.error || "Could not sign in.");
+      if (response.status === 503) {
+        setError(
+          payload.error ||
+            "Admin is not configured on this server. Set ADMIN_PASSWORD and ADMIN_SESSION_SECRET (Cloudflare secrets or .env.local), then reload.",
+        );
+      } else if (response.status === 401) {
+        setError(payload.error || "That password does not match. On production use the Worker ADMIN_PASSWORD secret.");
+      } else {
+        setError(payload.error || "Could not sign in.");
+      }
       setPending(false);
       return;
     }
     router.refresh();
+    router.push("/admin");
   }
 
   return (

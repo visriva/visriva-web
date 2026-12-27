@@ -18,6 +18,7 @@ import {
   Star,
   Share2,
   MapPinned,
+  Sparkles,
   X,
 } from "lucide-react";
 import { adminNav } from "@/lib/admin-nav";
@@ -37,6 +38,7 @@ const icons = {
   googleReviews: Star,
   aboutPage: Share2,
   scraper: MapPinned,
+  homeIntro: Sparkles,
 } as const;
 
 function AdminNavLinks({ onNavigate, compact }: { onNavigate?: () => void; compact?: boolean }) {

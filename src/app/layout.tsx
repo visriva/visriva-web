@@ -17,6 +17,7 @@ import { AnalyticsBoot } from "@/components/AnalyticsBoot";
 import { AnalyticsScripts } from "@/components/AnalyticsScripts";
 import { WhatsAppBubble } from "@/components/WhatsAppBubble";
 import { siteUrl } from "@/lib/site";
+import { getSiteGlobals } from "@/lib/site-globals";
 
 const outfit = Outfit({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-outfit", display: "swap" });
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600", "700"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap" });
@@ -38,20 +39,22 @@ export const metadata: Metadata = {
   icons: { icon: "/brand/visriva-logo.png", apple: "/brand/visriva-logo.png" },
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const { home_intro: homeIntro } = await getSiteGlobals();
+
   return (
     <html lang="en-IN" className={`${outfit.variable} ${cormorant.variable} ${cinzel.variable} h-full w-full overflow-x-clip antialiased`}>
       <head>
-        <VisrivaIntroBootScript />
+        <VisrivaIntroBootScript enabled={homeIntro.enabled} />
         <AnalyticsScripts />
       </head>
       <body className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#041A13] text-white antialiased">
-        <VisrivaIntroStaticShell />
+        <VisrivaIntroStaticShell config={homeIntro} />
         <AnalyticsBoot />
         <ScrollTouchRecovery />
         <VisrivaHomeChromeRelease />
         <Suspense fallback={null}>
-          <VisrivaHomeIntro />
+          <VisrivaHomeIntro config={homeIntro} />
         </Suspense>
         <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-gold focus:px-5 focus:py-3 focus:text-white">Skip to content</a>
         <JsonLd />

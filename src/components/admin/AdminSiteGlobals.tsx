@@ -2,7 +2,6 @@
 
 import { useMemo, useRef, useState } from "react";
 import { AdminFloatingSaveBar } from "@/components/admin/AdminFloatingSaveBar";
-import { AdminAboutLayout } from "@/components/admin/AdminAboutLayout";
 import { AdminHomeLayout } from "@/components/admin/AdminHomeLayout";
 import { clearAdminDraft, stashAdminDraft } from "@/lib/admin-draft-storage";
 import type { SiteGlobals, SiteStat } from "@/lib/site-globals-types";
@@ -57,7 +56,17 @@ export function AdminSiteGlobals({ initial }: { initial: SiteGlobals }) {
   return (
     <>
     <AdminHomeLayout globals={globals} onChange={setGlobals} />
-    <AdminAboutLayout globals={globals} onChange={setGlobals} />
+    <p className="mt-8 rounded-2xl border-2 border-[#C9A227]/40 bg-[#F4F0DF] px-4 py-3 text-sm text-[#4d6358]">
+      About page (team, founder, Instagram, video) moved to{" "}
+      <a href="/admin/about" className="font-semibold text-[#0B5A3D] underline">
+        Admin → About page
+      </a>
+      . Home reload splash is in{" "}
+      <a href="/admin/home-intro" className="font-semibold text-[#0B5A3D] underline">
+        Home reload intro
+      </a>
+      .
+    </p>
     <form
       id="admin-site-footer"
       onSubmit={(e) => {

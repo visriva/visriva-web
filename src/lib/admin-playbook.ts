@@ -10,6 +10,19 @@ export type AdminPlaybookTask = {
 
 export const ADMIN_PLAYBOOK: AdminPlaybookTask[] = [
   {
+    id: "home-intro",
+    title: "Edit homepage reload splash",
+    summary: "Home reload intro — kicker, line, duration, on/off.",
+    steps: [
+      "Open Home reload intro in the sidebar",
+      "Edit kicker and main line",
+      "Adjust milliseconds or disable intro",
+      "Save and hard-refresh /",
+    ],
+    href: "/admin/home-intro",
+    keywords: ["intro", "splash", "reload", "home", "moment memorable"],
+  },
+  {
     id: "about-studio",
     title: "Instagram, videos & testimonials on About",
     summary: "About page studio → social, reels, uploads, embeds.",
@@ -36,7 +49,7 @@ export const ADMIN_PLAYBOOK: AdminPlaybookTask[] = [
       "Fill name, designation, bio, upload portrait",
       "Scroll down → Save site globals",
     ],
-    href: "/admin/website",
+    href: "/admin/about",
     hash: "#admin-about-team",
     keywords: ["founder", "jeevan", "about", "team", "photo", "bio"],
   },
@@ -66,7 +79,7 @@ export const ADMIN_PLAYBOOK: AdminPlaybookTask[] = [
       "Eye icon hides a section without deleting copy",
       "Save site globals",
     ],
-    href: "/admin/website",
+    href: "/admin/about",
     hash: "#admin-about-sections",
     keywords: ["about", "section", "order", "move"],
   },
@@ -177,9 +190,9 @@ export const ADMIN_PLAYBOOK: AdminPlaybookTask[] = [
 ];
 
 export const ADMIN_CMS_JUMPS = [
-  { hash: "#admin-pages-editor", label: "Page text & SEO", hint: "Home, About page hero fields" },
-  { hash: "#admin-home-sections", label: "Homepage section order", hint: "↑ ↓ move hero, experiences, etc." },
-  { hash: "#admin-about-sections", label: "About section order", hint: "↑ ↓ move team, pillars, log" },
-  { hash: "#admin-about-team", label: "Founder & team", hint: "Founder checkbox + portraits" },
-  { hash: "#admin-site-footer", label: "Footer & social", hint: "Phone, links, stats" },
+  { href: "#admin-pages-editor", label: "Page text & SEO", hint: "Home, About page hero fields" },
+  { href: "#admin-home-sections", label: "Homepage section order", hint: "↑ ↓ move hero, experiences, etc." },
+  { href: "/admin/home-intro", label: "Home reload intro", hint: "Splash on every / reload" },
+  { href: "/admin/about", label: "About page", hint: "Team, founder, Instagram, video" },
+  { href: "#admin-site-footer", label: "Footer & social", hint: "Phone, links, stats" },
 ] as const;

@@ -20,9 +20,9 @@ export function AdminCmsQuickNav() {
       </p>
       <ul className="mt-4 flex flex-wrap gap-2">
         {ADMIN_CMS_JUMPS.map((item) => (
-          <li key={item.hash}>
+          <li key={item.href}>
             <Link
-              href={item.hash}
+              href={item.href}
               className="inline-flex min-h-11 flex-col justify-center rounded-xl border-2 border-[#203F30] bg-[#F8F7EF] px-3 py-2 text-left shadow-[2px_2px_0_0_#203F30] hover:bg-[#DCE8DF]"
             >
               <span className="text-[11px] font-bold uppercase tracking-wide text-[#203F30]">{item.label}</span>
