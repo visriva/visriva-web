@@ -286,7 +286,7 @@ export function AdminAboutLayout({
   }
 
   return (
-    <div className="mt-10 space-y-4 rounded-2xl border border-gold/20 bg-[#0D2117] p-5 sm:p-7">
+    <div className="mt-10 space-y-4 rounded-2xl border border-gold/20 bg-[#F8F7EF] p-5 sm:p-7">
       <div>
         <p className="section-kicker">About page · Section order</p>
         <p className="mt-2 text-sm text-mist">

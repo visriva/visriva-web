@@ -77,7 +77,7 @@ export function AdminQrCms({ initial }: { initial: QrPageContent }) {
 
   return (
     <div className="space-y-8 pb-24">
-      <section className="rounded-2xl border border-gold/20 bg-[#0D2117] p-5 sm:p-7">
+      <section className="rounded-2xl border border-gold/20 bg-[#F8F7EF] p-5 sm:p-7">
         <p className="section-kicker">Page SEO</p>
         <label className="block text-sm text-mist">
           Page title

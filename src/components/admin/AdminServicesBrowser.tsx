@@ -7,7 +7,7 @@ import type { PublishStatus } from "@/lib/services-types";
 
 const statuses: PublishStatus[] = ["draft", "preview", "published", "archived"];
 
-export function AdminServicesBrowser({ rows }: { rows: ServiceRow[] }) {
+export function AdminServicesBrowser({ rows, embedded }: { rows: ServiceRow[]; embedded?: boolean }) {
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<PublishStatus | "all">("all");
   const [category, setCategory] = useState("all");
@@ -35,13 +35,17 @@ export function AdminServicesBrowser({ rows }: { rows: ServiceRow[] }) {
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="font-royal text-[0.68rem] uppercase tracking-[0.28em] text-gold">Catalogue</p>
-          <h1 className="mt-2 font-display text-5xl italic text-cream">Services</h1>
-        </div>
+        {!embedded ? (
+          <div>
+            <p className="font-royal text-[0.68rem] uppercase tracking-[0.28em] text-[#6d5710]">Catalogue</p>
+            <h1 className="mt-2 font-display text-5xl italic text-[#203F30]">Services</h1>
+          </div>
+        ) : (
+          <p className="text-sm text-[#4d6358]">{rows.length} services in the catalogue.</p>
+        )}
         <Link
           href="/admin/services/new"
-          className="border border-gold/50 bg-gold/10 px-4 py-2 text-[0.68rem] uppercase tracking-[0.18em] text-cream"
+          className="rounded-full border-2 border-[#203F30] bg-[#F8F7EF] px-4 py-2 text-[0.68rem] uppercase tracking-[0.18em] text-[#203F30] shadow-[3px_3px_0_0_#203F30] hover:translate-y-px"
         >
           New service
         </Link>
@@ -72,9 +76,9 @@ export function AdminServicesBrowser({ rows }: { rows: ServiceRow[] }) {
         </select>
       </div>
 
-      <div className="mt-8 overflow-x-auto border border-gold/25">
+      <div className="mt-8 overflow-x-auto rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] shadow-[4px_4px_0_0_#203F30]">
         <table className="min-w-[960px] w-full text-left text-sm">
-          <thead className="bg-emerald/40 font-royal text-[0.6rem] uppercase tracking-[0.18em] text-gold">
+          <thead className="bg-[#DCE8DF] font-royal text-[0.6rem] uppercase tracking-[0.18em] text-[#6d5710]">
             <tr>
               {["Service", "Category", "Status", "Price", "Sort", ""].map((heading) => (
                 <th key={heading} className="px-4 py-3 font-normal">
@@ -85,7 +89,7 @@ export function AdminServicesBrowser({ rows }: { rows: ServiceRow[] }) {
           </thead>
           <tbody>
             {filtered.map((row) => (
-              <tr key={row.id} className="border-t border-gold/15 align-top">
+              <tr key={row.id} className="border-t border-[#203F30]/15 align-top">
                 <td className="px-4 py-4 text-cream">
                   <div>{row.name}</div>
                   <div className="text-mist">{row.id}</div>

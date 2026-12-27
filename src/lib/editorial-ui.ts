@@ -8,5 +8,6 @@ export const editorialBadge =
 /** Reserve space so offset shadows are not clipped by scroll parents. */
 export const editorialShadowGutter = "pb-2.5 pr-2.5 sm:pb-3 sm:pr-3";
 /** Horizontal rail: room for brutalist shadow + no vertical clip of card copy. */
+/** Horizontal rail — avoid touch-pan-x so vertical page scroll is not blocked on mobile. */
 export const editorialScrollRail =
-  "flex gap-5 overflow-x-auto overflow-y-visible overscroll-x-contain scroll-smooth pb-3 pr-3 scrollbar-none touch-pan-x";
+  "flex gap-5 overflow-x-auto overflow-y-visible overscroll-x-contain scroll-smooth pb-3 pr-3 scrollbar-none";

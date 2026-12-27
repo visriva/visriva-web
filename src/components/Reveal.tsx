@@ -39,6 +39,14 @@ export function Reveal({ children, className = "", delay = 0 }: RevealProps) {
     );
 
     observer.observe(element);
+
+    // Already in viewport on mount: skip hide-then-reveal flash on reload
+    const rect = element.getBoundingClientRect();
+    if (rect.top < window.innerHeight && rect.bottom >= 0) {
+      setIsVisible(true);
+      observer.disconnect();
+    }
+
     return () => observer.disconnect();
   }, []);
 

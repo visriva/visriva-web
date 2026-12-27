@@ -107,7 +107,7 @@ export function AdminQrPanel({
       {tab === "visual" ? <AdminQrCms initial={initialContent} /> : null}
 
       {tab === "form" ? (
-        <form onSubmit={saveSettings} className="max-w-2xl space-y-6 rounded-2xl border border-gold/25 bg-[#0D2117] p-6 sm:p-8">
+        <form onSubmit={saveSettings} className="max-w-2xl space-y-6 rounded-2xl border border-gold/25 bg-[#F8F7EF] p-6 sm:p-8">
           <fieldset className="space-y-3">
             <legend className="section-kicker">Form destination</legend>
             <label className="flex cursor-pointer items-center gap-3 rounded-xl border border-gold/20 px-4 py-3 text-sm text-champagne">

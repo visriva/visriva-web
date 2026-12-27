@@ -208,7 +208,7 @@ function NewRecordForm({
   pending: boolean;
 }) {
   return (
-    <div className="rounded-2xl border border-gold/30 bg-[#0D2117] p-5">
+    <div className="rounded-2xl border border-gold/30 bg-[#F8F7EF] p-5">
       <p className="section-kicker">New record</p>
       <div className="mt-4 grid gap-3 md:grid-cols-2">
         {fields.map((f) => (

@@ -15,8 +15,9 @@
   --color-mist: #B8C2B4;
 }
 :root { color-scheme: dark; }
-html { scroll-behavior:smooth; scroll-padding-top:5.5rem; width:100%; overflow-x:hidden; background:#041A13; }
-body { width:100%; overflow-x:hidden; background:#041A13; color:#F4F0DF; font-family:var(--font-outfit),sans-serif; text-rendering:optimizeLegibility; }
+html { scroll-behavior:smooth; scroll-padding-top:5.5rem; width:100%; overflow-x:clip; background:#041A13; }
+body { width:100%; overflow-x:clip; background:#041A13; color:#F4F0DF; font-family:var(--font-outfit),sans-serif; text-rendering:optimizeLegibility; -webkit-overflow-scrolling:touch; }
+#main-content,#content { touch-action:pan-y; }
 ::selection { background:#C9A227; color:#06140F; }
 body::before { content:""; pointer-events:none; position:fixed; inset:0; z-index:30; opacity:.012; mix-blend-mode:screen; background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"); }
 .page-enter { animation:page-enter .55s ease both; }
@@ -28,6 +29,20 @@ body::before { content:""; pointer-events:none; position:fixed; inset:0; z-index
 .field { width:100%; border:1px solid #B8952E; border-radius:13px; background:#0A1A14; color:#FAF6E8; padding:.95rem 1rem; outline:none; transition:border-color .25s ease,box-shadow .25s ease,background .25s ease; }
 .field:focus { border-color:#E5C158; background:#0D2117; box-shadow:0 0 0 4px rgb(201 162 39 / 18%); }
 .field::placeholder { color:#A8B5A8; }
+.admin-sage-shell .text-cream { color:#1a3328; }
+.admin-sage-shell .text-mist { color:#4d6358; }
+.admin-sage-shell .text-champagne { color:#2d4a3a; }
+.admin-sage-shell .text-gold { color:#8a6f14; }
+.admin-sage-shell .text-gold-2 { color:#6d5710; }
+.admin-sage-shell .text-emerald-300 { color:#0B5A3D; }
+.admin-sage-shell .text-red-300 { color:#b42318; }
+.admin-sage-shell .field { border:2px solid #203F30; background:#F8F7EF; color:#203F30; }
+.admin-sage-shell .field:focus { border-color:#C9A227; background:#fff; box-shadow:4px 4px 0 0 #203F30; }
+.admin-sage-shell .field::placeholder { color:#7a8f84; }
+.admin-sage-shell .section-kicker { color:#6d5710; }
+.admin-sage-shell .admin-surface { border:2px solid #203F30; border-radius:1.25rem; background:#F8F7EF; box-shadow:8px 8px 0 0 #203F30; }
+.admin-sage-shell .admin-label { color:#6d5710; }
+.admin-sage-shell .admin-muted { color:#4d6358; }
 .admin-surface { border:2px solid rgb(201 162 39 / 32%); border-radius:1.25rem; background:linear-gradient(165deg,#0A1F17 0%,#06140F 100%); box-shadow:0 16px 48px rgb(0 0 0 / 35%); }
 .admin-label { font-size:.72rem; font-weight:600; letter-spacing:.14em; text-transform:uppercase; color:#E8D48A; }
 .admin-muted { color:#C9D6CB; }
@@ -70,6 +85,17 @@ body[data-menu="open"] .whatsapp-bubble { display:none; }
 .deck-arrow:disabled { opacity:.3; cursor:not-allowed; }
 .glass-panel { border:1px solid rgb(128 107 45 / 35%); background:linear-gradient(135deg,rgb(13 33 23 / 96%),rgb(6 20 15 / 96%)); color:#F4F0DF; box-shadow:0 24px 70px rgb(0 0 0 / 24%); backdrop-filter:blur(22px); }
 .soft-card { border:1px solid rgba(128,107,45,.45); background:#0D2117; box-shadow:0 12px 36px rgb(0 0 0 / 22%); }
+html.visriva-home body { background-color:#DCE8DF; }
+html.visriva-intro-pending body { background:linear-gradient(180deg,#DCE8DF 0%,#E4EFE7 100%); }
+html.visriva-intro-pending #content,
+html.visriva-intro-pending #site-chrome-footer,
+html.visriva-intro-pending header { visibility:hidden; }
+.visriva-intro-root { background:linear-gradient(180deg,#DCE8DF 0%,#E4EFE7 100%); animation:visriva-intro-in .35s ease both; cursor:pointer; }
+.visriva-intro-root.is-exiting { animation:visriva-intro-out .45s ease forwards; pointer-events:none; }
+.visriva-intro-logo { animation:visriva-intro-in .45s ease .05s both; }
+@keyframes visriva-intro-in { from { opacity:0 } to { opacity:1 } }
+@keyframes visriva-intro-out { to { opacity:0; visibility:hidden } }
+@media (prefers-reduced-motion:reduce) { .visriva-intro-root,.visriva-intro-logo { animation:none!important } }
 @keyframes reels-marquee { 0% { transform:translateX(0) } 100% { transform:translateX(-50%) } }
 .reels-marquee-animate { animation:reels-marquee var(--reels-duration,36s) linear infinite; }
 .group:hover .reels-marquee-animate { animation-play-state:paused; }

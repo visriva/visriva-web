@@ -54,7 +54,7 @@ export function InstagramReelEmbed({
   return (
     <div
       ref={ref}
-      className="instagram-reel-host min-h-[380px] w-full overflow-hidden rounded-xl [&_.instagram-media]:!m-0 [&_.instagram-media]:!max-w-full [&_.instagram-media]:!min-w-0 [&_.instagram-media]:!w-full [&_iframe]:!h-full [&_iframe]:!min-h-[380px] [&_iframe]:!w-full"
+      className="instagram-reel-host min-h-[380px] w-full overflow-hidden rounded-xl [&_.instagram-media]:!m-0 [&_.instagram-media]:!max-w-full [&_.instagram-media]:!min-w-0 [&_.instagram-media]:!w-full [&_iframe]:pointer-events-none [&_iframe]:!h-full [&_iframe]:!min-h-[380px] [&_iframe]:!w-full [&_iframe]:touch-none"
       dangerouslySetInnerHTML={{ __html: markup }}
       aria-label={title || "Instagram reel"}
     />

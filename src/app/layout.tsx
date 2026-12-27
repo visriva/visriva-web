@@ -8,6 +8,8 @@ import { VisualBuilderGate } from "@/components/visual-builder/VisualBuilderGate
 import { FooterServer } from "@/components/FooterServer";
 import { SiteFooterWrapper } from "@/components/SiteFooterWrapper";
 import { EditMainPad } from "@/components/EditMainPad";
+import { ScrollTouchRecovery } from "@/components/ScrollTouchRecovery";
+import { VisrivaIntroBootScript } from "@/components/VisrivaIntroBootScript";
 import { WhatsAppBubble } from "@/components/WhatsAppBubble";
 import { siteUrl } from "@/lib/site";
 
@@ -33,20 +35,24 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${outfit.variable} ${cormorant.variable} ${cinzel.variable} h-full w-full overflow-x-hidden antialiased`}>
-      <body className="flex min-h-screen w-full flex-col overflow-x-hidden bg-[#041A13] text-white antialiased">
+    <html lang="en-IN" className={`${outfit.variable} ${cormorant.variable} ${cinzel.variable} h-full w-full overflow-x-clip antialiased`}>
+      <body className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#041A13] text-white antialiased">
+        <VisrivaIntroBootScript />
+        <ScrollTouchRecovery />
         <a href="#content" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-gold focus:px-5 focus:py-3 focus:text-white">Skip to content</a>
         <JsonLd />
         <VisualBuilderGate>
           <Suspense fallback={null}>
             <Navbar />
           </Suspense>
-          <main id="content" className="flex w-full flex-col">
+          <main id="content" className="flex min-h-0 w-full flex-1 flex-col">
             <EditMainPad>{children}</EditMainPad>
           </main>
         </VisualBuilderGate>
         <SiteFooterWrapper className="shrink-0">
-          <FooterServer />
+          <Suspense fallback={null}>
+            <FooterServer />
+          </Suspense>
           <WhatsAppBubble />
         </SiteFooterWrapper>
       </body>

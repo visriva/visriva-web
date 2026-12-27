@@ -3,6 +3,7 @@ import { AdminMainColumn } from "@/components/admin/AdminLayoutClient";
 import { AdminSidebar } from "@/components/admin/AdminNav";
 import { AdminTopBar } from "@/components/admin/AdminTopBar";
 import { createAdminClient } from "@/lib/supabase-admin";
+import { adminSageShell } from "@/lib/admin-editorial-ui";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const supabase = createAdminClient();
@@ -13,7 +14,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-[100svh] bg-[radial-gradient(ellipse_80%_50%_at_50%_-10%,#C9A22718,transparent),linear-gradient(180deg,#06140F_0%,#0A1A14_40%,#06140F_100%)] text-cream lg:flex">
+    <div className={adminSageShell}>
       <AdminSidebar />
       <AdminMainColumn live={live}>
         {!live ? <AdminConnectivityBanner live={live} /> : null}

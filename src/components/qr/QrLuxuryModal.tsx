@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { acquireBodyScrollLock } from "@/lib/body-scroll-lock";
 
 const PANEL_BASE =
   "qr-modal-panel rounded-3xl border-2 border-[#C9A227] bg-[#07291E] p-6 text-white shadow-[0_25px_70px_rgba(0,0,0,0.85)] sm:p-8";
@@ -30,11 +31,7 @@ export function QrLuxuryModal({
 
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
+    return acquireBodyScrollLock();
   }, [open]);
 
   useEffect(() => {

@@ -6,7 +6,7 @@ export function FreeStackIntegrationsCard() {
   const connected = integrations.filter((i) => i.connected).length;
 
   return (
-    <section className="rounded-2xl border border-gold/25 bg-[#0D2117]/80 p-5 sm:p-6">
+    <section className="rounded-2xl border border-gold/25 bg-[#F8F7EF]/80 p-5 sm:p-6">
       <p className="font-royal text-[0.6rem] uppercase tracking-[0.2em] text-gold">Free stack</p>
       <h2 className="mt-1 font-display text-2xl italic text-cream">Integrations status</h2>
       <p className="mt-2 text-sm text-mist">

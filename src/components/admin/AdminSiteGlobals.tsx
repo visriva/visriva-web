@@ -63,7 +63,7 @@ export function AdminSiteGlobals({ initial }: { initial: SiteGlobals }) {
         e.preventDefault();
         void save();
       }}
-      className="mt-10 space-y-6 rounded-2xl border border-gold/20 bg-[#0D2117] p-5 sm:p-7"
+      className="mt-10 space-y-6 rounded-2xl border border-gold/20 bg-[#F8F7EF] p-5 sm:p-7"
     >
       <p className="section-kicker">Site-wide · Footer & social proof</p>
       <p className="text-sm text-mist">Edits every footer block and homepage stat counter labels/values (when wired on the homepage).</p>

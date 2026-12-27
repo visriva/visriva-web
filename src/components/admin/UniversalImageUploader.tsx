@@ -78,7 +78,7 @@ export function UniversalImageUploader({
   }
 
   return (
-    <div className="rounded-xl border border-gold/25 bg-[#0D2117]/80 p-4">
+    <div className="rounded-xl border border-gold/25 bg-[#F8F7EF]/80 p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <p className="text-sm font-medium text-champagne">{label}</p>
         <span className="rounded-full border border-gold/30 bg-gold/10 px-2.5 py-1 text-[10px] leading-snug text-gold-2">

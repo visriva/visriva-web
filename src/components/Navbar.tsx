@@ -11,6 +11,7 @@ import { ISLAND_SPRING, NAVBAR_GLASS_IDLE, NAVBAR_GLASS_SCROLLED } from "@/compo
 import { useVisualBuilderOptional } from "@/components/visual-builder/VisualBuilderProvider";
 import { useStudioOptional } from "@/components/studio/StudioRuntimeProvider";
 import { contactEmail, instagramUrl, navigation, phoneDisplay, socialHandles } from "@/lib/site";
+import { acquireBodyScrollLock } from "@/lib/body-scroll-lock";
 import { whatsAppLink, WHATSAPP_GREETING } from "@/lib/whatsapp";
 
 const HIDE_PREFIXES = ["/admin", "/qr", "/docforclient", "/docforreview"] as const;
@@ -80,13 +81,8 @@ export function Navbar() {
       document.body.dataset.menu = "closed";
       return;
     }
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     document.body.dataset.menu = "open";
-    return () => {
-      document.body.style.overflow = prev;
-      document.body.dataset.menu = "closed";
-    };
+    return acquireBodyScrollLock();
   }, [open]);
 
   if (hidden) return null;

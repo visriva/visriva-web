@@ -1,28 +1,29 @@
 import { getFreeStackIntegrations } from "@/lib/integration-status";
+import { adminSagePanelFlat } from "@/lib/admin-editorial-ui";
 
 export function AdminIntegrationsPanel() {
   const rows = getFreeStackIntegrations();
 
   return (
-    <section className="rounded-2xl border border-gold/25 bg-[linear-gradient(180deg,#0D2117_0%,#081912_100%)] p-5 sm:p-6">
-      <p className="font-royal text-[0.6rem] uppercase tracking-[0.2em] text-gold">Stack health</p>
-      <h2 className="mt-1 font-display text-2xl italic text-cream">Integrations</h2>
+    <section className={`${adminSagePanelFlat} p-5 shadow-[6px_6px_0_0_#203F30] sm:p-6`}>
+      <p className="font-royal text-[0.6rem] uppercase tracking-[0.2em] text-[#6d5710]">Stack health</p>
+      <h2 className="mt-1 font-display text-2xl italic text-[#203F30]">Integrations</h2>
       <ul className="mt-5 space-y-3">
         {rows.map((row) => (
           <li
             key={row.id}
-            className="flex flex-wrap items-start justify-between gap-2 rounded-xl border border-white/10 bg-black/20 px-4 py-3"
+            className="flex flex-wrap items-start justify-between gap-2 rounded-xl border-2 border-[#203F30]/25 bg-[#DCE8DF]/50 px-4 py-3"
           >
             <div className="min-w-0">
-              <p className="text-sm font-medium text-cream">{row.name}</p>
-              {row.hint ? <p className="mt-1 text-xs text-mist">{row.hint}</p> : null}
-              <p className="mt-1 font-mono text-[10px] text-mist/80">{row.envKeys.join(" · ")}</p>
+              <p className="text-sm font-medium text-[#203F30]">{row.name}</p>
+              {row.hint ? <p className="mt-1 text-xs text-[#4d6358]">{row.hint}</p> : null}
+              <p className="mt-1 font-mono text-[10px] text-[#4d6358]/90">{row.envKeys.join(" · ")}</p>
             </div>
             <span
-              className={`shrink-0 rounded-full border px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider ${
+              className={`shrink-0 rounded-full border-2 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider ${
                 row.connected
-                  ? "border-emerald-400/40 bg-emerald-900/40 text-emerald-200"
-                  : "border-gold/35 bg-gold/10 text-gold-2"
+                  ? "border-[#76A77D] bg-[#E4EFE7] text-[#0B5A3D]"
+                  : "border-[#C9A227] bg-[#F4F0DF] text-[#6d5710]"
               }`}
             >
               {row.connected ? "Connected" : "Setup"}

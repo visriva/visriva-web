@@ -84,7 +84,7 @@ export function AdminLeadsClient({ initial }: { initial: AdminLead[] }) {
       </div>
 
       <div className="flex flex-wrap gap-3">
-        <label className="flex min-h-11 min-w-[220px] flex-1 items-center gap-2 rounded-full border border-gold/30 bg-[#0D2117] px-4 text-sm text-mist">
+        <label className="flex min-h-11 min-w-[220px] flex-1 items-center gap-2 rounded-full border border-gold/30 bg-[#F8F7EF] px-4 text-sm text-mist">
           <Search className="h-4 w-4 text-gold" aria-hidden />
           <input className="w-full bg-transparent outline-none" placeholder="Search name, company, phone…" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>

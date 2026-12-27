@@ -20,7 +20,7 @@ export function AdminRestoreSectionsDrawer({ archived, onRestore }: Props) {
             <button
               type="button"
               onClick={() => onRestore(item.id)}
-              className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-[#0D2117] px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-champagne hover:border-gold"
+              className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-[#F8F7EF] px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-champagne hover:border-gold"
             >
               <Plus className="h-3.5 w-3.5" aria-hidden />
               {item.label}

@@ -13,5 +13,9 @@ export function SiteFooterWrapper({
 }) {
   const pathname = usePathname();
   if (pathname && HIDE_CHROME_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return null;
-  return <div className={className}>{children}</div>;
+  return (
+    <div id="site-chrome-footer" className={className}>
+      {children}
+    </div>
+  );
 }

@@ -25,7 +25,7 @@ export function AdminHomeLayout({
   }
 
   return (
-    <div className="mt-10 space-y-4 rounded-2xl border border-gold/20 bg-[#0D2117] p-5 sm:p-7">
+    <div className="mt-10 space-y-4 rounded-2xl border border-gold/20 bg-[#F8F7EF] p-5 sm:p-7">
       <p className="section-kicker">Homepage section order</p>
       <p className="text-sm text-mist">Use ↑ ↓ on each block to reorder homepage sections. Hide, delete, or restore from the drawer. Save footer & stats below to publish.</p>
       {ordered.map((slot, index) => {

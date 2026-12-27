@@ -34,8 +34,10 @@ export function AdminSectionShell({
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   return (
-    <section className={`rounded-2xl border bg-[#0D2117] ${visible ? "border-gold/25" : "border-mist/25 opacity-75"}`}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/15 px-4 py-3 sm:px-5">
+    <section
+      className={`rounded-2xl border-2 bg-[#F8F7EF] shadow-[4px_4px_0_0_#203F30] ${visible ? "border-[#203F30]" : "border-[#4d6358]/40 opacity-80"}`}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-[#203F30]/15 px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2">
           <p className="font-royal text-[10px] uppercase tracking-[0.22em] text-gold">{title}</p>
           {!visible ? (

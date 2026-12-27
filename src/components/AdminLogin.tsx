@@ -32,30 +32,29 @@ export function AdminLogin() {
   }
 
   return (
-    <div className="relative flex min-h-[calc(100svh-2rem)] items-center justify-center px-4 py-16">
-      <div aria-hidden className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,#0B5A3D40,transparent_55%),radial-gradient(ellipse_at_bottom_right,#C9A22718,transparent_45%)]" />
+    <div className="admin-sage-shell relative flex min-h-[100svh] items-center justify-center bg-[linear-gradient(180deg,#DCE8DF_0%,#E4EFE7_38%,#DCE8DF_100%)] px-4 py-16">
       <div className="relative w-full max-w-[420px]">
-        <div className="rounded-2xl border border-[#C9A227]/35 bg-[#07261C]/90 p-8 shadow-[0_32px_80px_rgba(0,0,0,.45)] backdrop-blur-xl sm:p-10">
+        <div className="rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] p-8 shadow-[8px_8px_0_0_#203F30] sm:p-10">
           <div className="flex items-center gap-4">
             <Image src="/brand/visriva-logo.png" alt="Visriva" width={52} height={52} className="h-12 w-auto" priority />
             <div>
-              <p className="font-royal text-[0.58rem] uppercase tracking-[0.32em] text-[#E5C158]">Visriva studio</p>
-              <h1 className="font-display text-3xl leading-tight text-[#F4F0DF]">Admin console</h1>
+              <p className="font-royal text-[0.58rem] uppercase tracking-[0.32em] text-[#6d5710]">Visriva studio</p>
+              <h1 className="font-display text-3xl leading-tight text-[#203F30]">Admin console</h1>
             </div>
           </div>
-          <p className="mt-5 text-sm leading-relaxed text-[#9BA89E]">
+          <p className="mt-5 text-sm leading-relaxed text-[#4d6358]">
             Password-protected workspace for leads, website CMS, galleries, and inventory. Not indexed by search engines.
           </p>
 
           <form onSubmit={submit} className="mt-8">
-            <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#C4CBB8]" htmlFor="admin-password">
+            <label className="block text-[10px] font-bold uppercase tracking-[0.18em] text-[#6d5710]" htmlFor="admin-password">
               Studio password
             </label>
             <div className="relative mt-2">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#6E7F74]" aria-hidden />
+              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4d6358]" aria-hidden />
               <input
                 id="admin-password"
-                className="w-full rounded-xl border border-[#C9A227]/35 bg-[#041A13]/80 py-3.5 pl-10 pr-11 text-sm text-[#F4F0DF] outline-none ring-0 transition placeholder:text-[#5C6F61] focus:border-[#E5C158] focus:shadow-[0_0_0_3px_rgba(201,162,39,0.15)]"
+                className="field w-full rounded-xl py-3.5 pl-10 pr-11 text-sm"
                 type={show ? "text" : "password"}
                 inputMode="numeric"
                 autoComplete="current-password"
@@ -65,7 +64,7 @@ export function AdminLogin() {
               />
               <button
                 type="button"
-                className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-[#9BA89E] hover:bg-white/5 hover:text-[#F4F0DF]"
+                className="absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-[#4d6358] hover:bg-[#DCE8DF]"
                 onClick={() => setShow((v) => !v)}
                 aria-label={show ? "Hide password" : "Show password"}
               >
@@ -73,22 +72,22 @@ export function AdminLogin() {
               </button>
             </div>
             {error ? (
-              <p className="mt-3 rounded-lg border border-[#E5C158]/35 bg-[#C9A227]/10 px-3 py-2 text-sm text-[#F5E6B8]" role="alert">
+              <p className="mt-3 rounded-lg border-2 border-[#C9A227] bg-[#F4F0DF] px-3 py-2 text-sm text-[#6d5710]" role="alert">
                 {error}
               </p>
             ) : null}
             <button
               type="submit"
               disabled={pending || !password}
-              className="mt-6 flex w-full items-center justify-center gap-2 rounded-full bg-[#C9A227] py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] text-[#051C15] transition hover:bg-[#E5C158] disabled:cursor-not-allowed disabled:opacity-50"
+              className="liquid-button mt-6 flex w-full items-center justify-center gap-2 rounded-full py-3.5 text-[11px] font-bold uppercase tracking-[0.16em] disabled:cursor-not-allowed disabled:opacity-50"
             >
               {pending ? "Signing in…" : "Sign in"}
               <ArrowUpRight className="h-4 w-4" aria-hidden />
             </button>
           </form>
         </div>
-        <p className="mt-6 text-center text-xs text-[#6E7F74]">
-          <Link href="/" className="text-[#C4CBB8] underline decoration-[#C9A227]/40 underline-offset-4 hover:text-[#F4F0DF]">
+        <p className="mt-6 text-center text-xs text-[#4d6358]">
+          <Link href="/" className="text-[#203F30] underline decoration-[#C9A227] underline-offset-4 hover:text-[#0B5A3D]">
             Back to visriva.com
           </Link>
         </p>

@@ -3,6 +3,7 @@ import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { AdminIntegrationsPanel } from "@/components/admin/AdminIntegrationsPanel";
 import { AdminModuleGrid } from "@/components/admin/AdminModuleGrid";
 import { getAdminDashboardStats, getRecentLeads } from "@/lib/admin-dashboard-stats";
+import { adminSageHero, adminSageKpi, adminSageKpiHighlight, adminSagePanel } from "@/lib/admin-editorial-ui";
 
 function waLink(phone: string | null) {
   const digits = (phone ?? "").replace(/\D/g, "");
@@ -31,7 +32,7 @@ export async function AdminDashboard() {
 
   return (
     <div className="space-y-12">
-      <div className="rounded-2xl border border-gold/30 bg-[linear-gradient(135deg,#1a1508_0%,#0D2117_55%,transparent)] p-6 sm:p-8">
+      <div className={adminSageHero}>
         <p className="font-royal text-[0.68rem] uppercase tracking-[0.28em] text-gold">Executive overview</p>
         <h1 className="mt-2 font-display text-5xl italic text-cream sm:text-6xl">Dashboard</h1>
         <p className="mt-3 max-w-xl text-sm text-mist">
@@ -40,7 +41,7 @@ export async function AdminDashboard() {
       </div>
 
       {stats.readError ? (
-        <p className="rounded-xl border border-gold/30 bg-gold/5 px-4 py-3 text-sm text-gold-2">
+        <p className="rounded-xl border-2 border-[#C9A227] bg-[#F4F0DF] px-4 py-3 text-sm text-[#6d5710]">
           Live KPIs need Supabase service role and migrations. Modules below still open for browsing.
         </p>
       ) : null}
@@ -49,15 +50,11 @@ export async function AdminDashboard() {
         {kpis.map((kpi) => (
           <div
             key={kpi.label}
-            className={`rounded-2xl border px-5 py-6 shadow-[0_12px_40px_-20px_rgba(0,0,0,0.8)] ${
-              kpi.gold
-                ? "border-gold/55 bg-[linear-gradient(160deg,#3d3210_0%,#0D2117_50%)]"
-                : "border-gold/28 bg-[#0D2117]/90"
-            }`}
+            className={kpi.gold ? adminSageKpiHighlight : adminSageKpi}
           >
             <p className="font-royal text-[0.6rem] uppercase tracking-[0.2em] text-gold">{kpi.label}</p>
             <p className={`mt-2 font-display text-4xl ${kpi.gold ? "text-gold-2" : "text-cream"}`}>{kpi.value}</p>
-            <span className="mt-3 inline-block rounded-full border border-gold/30 px-2 py-0.5 text-[9px] uppercase tracking-wider text-mist">
+            <span className="mt-3 inline-block rounded-full border-2 border-[#203F30] bg-[#DCE8DF] px-2 py-0.5 text-[9px] uppercase tracking-wider text-[#203F30]">
               {kpi.badge}
             </span>
           </div>
@@ -67,8 +64,8 @@ export async function AdminDashboard() {
       <AdminModuleGrid />
 
       <div className="grid gap-8 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <section className="overflow-hidden rounded-2xl border border-gold/25 bg-[#0D2117]/70 shadow-[inset_0_1px_0_0_rgba(201,162,39,0.12)]">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gold/15 px-4 py-4 sm:px-6">
+        <section className={adminSagePanel}>
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b-2 border-[#203F30]/20 px-4 py-4 sm:px-6">
             <div>
               <p className="font-royal text-[0.6rem] uppercase tracking-[0.2em] text-gold">Pipeline</p>
               <h2 className="font-display text-2xl italic text-cream">Recent enquiries</h2>
@@ -83,7 +80,7 @@ export async function AdminDashboard() {
           </div>
           <div className="overflow-x-auto">
             <table className="min-w-[720px] w-full text-left text-sm">
-              <thead className="bg-emerald/30 font-royal text-[0.58rem] uppercase tracking-[0.16em] text-gold">
+              <thead className="bg-[#DCE8DF] font-royal text-[0.58rem] uppercase tracking-[0.16em] text-[#6d5710]">
                 <tr>
                   {["Client", "Event", "Stations", "Status", ""].map((h) => (
                     <th key={h} className="px-4 py-3 font-normal">
@@ -97,7 +94,7 @@ export async function AdminDashboard() {
                   recent.map((lead) => {
                     const wa = waLink(lead.phone);
                     return (
-                      <tr key={lead.id} className="border-t border-gold/10 align-top">
+                      <tr key={lead.id} className="border-t border-[#203F30]/15 align-top">
                         <td className="px-4 py-4 text-cream">
                           <div>{lead.contact_name || "—"}</div>
                           <div className="text-mist">{lead.company}</div>
@@ -108,7 +105,7 @@ export async function AdminDashboard() {
                         </td>
                         <td className="px-4 py-4 text-champagne">{stationsLabel(lead.services)}</td>
                         <td className="px-4 py-4">
-                          <span className="rounded-full border border-gold/35 px-2.5 py-1 text-[10px] uppercase tracking-wider text-gold">
+                          <span className="rounded-full border-2 border-[#203F30] bg-[#F4F0DF] px-2.5 py-1 text-[10px] uppercase tracking-wider text-[#203F30]">
                             {lead.status}
                           </span>
                         </td>
@@ -118,7 +115,7 @@ export async function AdminDashboard() {
                               href={wa}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-full border border-gold/40 px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-champagne hover:bg-white/5"
+                              className="inline-flex items-center gap-1.5 rounded-full border-2 border-[#203F30] bg-[#F8F7EF] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-[#203F30] hover:bg-[#DCE8DF]"
                             >
                               <MessageCircle className="h-3.5 w-3.5 text-gold" aria-hidden />
                               WhatsApp
