@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   CalendarDays,
   FolderKanban,
@@ -88,18 +90,21 @@ export function AdminSidebar() {
 }
 
 export function AdminNavDrawer({ open, onClose }: { open: boolean; onClose: () => void }) {
-  if (!open) return null;
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
 
-  return (
-  <>
+  if (!open || !mounted) return null;
+
+  return createPortal(
+    <>
       <button
         type="button"
         aria-label="Close admin menu"
-        className="fixed inset-0 z-[998] bg-[#203F30]/40 backdrop-blur-sm lg:hidden"
+        className="fixed inset-0 z-[10000] bg-black/50 backdrop-blur-md lg:hidden"
         onClick={onClose}
       />
       <aside
-        className="fixed inset-y-0 right-0 z-[999] flex w-[min(100%,320px)] flex-col border-l-2 border-[#203F30] bg-[#F8F7EF] shadow-[8px_0_0_0_#203F30] lg:hidden"
+        className="fixed inset-y-0 right-0 z-[10020] flex w-[min(100%,320px)] flex-col border-l-2 border-[#203F30] bg-[#F8F7EF] shadow-[8px_0_0_0_#203F30] lg:hidden"
         role="dialog"
         aria-modal="true"
         aria-label="Admin navigation"
@@ -124,12 +129,13 @@ export function AdminNavDrawer({ open, onClose }: { open: boolean; onClose: () =
         <form action="/api/admin/logout" method="post" className="border-t-2 border-[#203F30] p-4">
           <button
             type="submit"
-            className="w-full rounded-full border border-gold/40 px-4 py-3 text-[0.68rem] uppercase tracking-[0.18em] text-champagne hover:bg-white/5"
+            className="min-h-11 w-full rounded-full border-2 border-[#203F30] bg-[#DCE8DF] px-4 py-3 text-[0.68rem] font-semibold uppercase tracking-[0.18em] text-[#203F30] shadow-[3px_3px_0_0_#203F30]"
           >
             Sign out
           </button>
         </form>
       </aside>
-  </>
+    </>,
+    document.body,
   );
 }

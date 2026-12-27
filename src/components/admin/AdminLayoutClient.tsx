@@ -45,10 +45,10 @@ export function AdminMainColumn({ live, children }: { live: boolean; children: R
             </span>
             <button
               type="button"
-              onClick={() => setMenuOpen(true)}
-              aria-label="Open admin menu"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-label={menuOpen ? "Close admin menu" : "Open admin menu"}
               aria-expanded={menuOpen}
-              className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#203F30] bg-[#F8F7EF] text-[#203F30]"
+              className="grid h-11 w-11 min-h-11 min-w-11 place-items-center rounded-full border-2 border-[#203F30] bg-[#F8F7EF] text-[#203F30] shadow-[2px_2px_0_0_#203F30]"
             >
               <Menu className="h-5 w-5" />
             </button>

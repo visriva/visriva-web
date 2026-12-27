@@ -7,7 +7,15 @@ import { UniversalImageUploader } from "@/components/admin/UniversalImageUploade
 import { clearAdminDraft, stashAdminDraft } from "@/lib/admin-draft-storage";
 import type { WebsitePage } from "@/lib/website-pages";
 
-export function AdminWebsitePages({pages}:{pages:WebsitePage[]}) {
+export function AdminWebsitePages({
+  pages,
+  configured,
+  dbError,
+}: {
+  pages: WebsitePage[];
+  configured: boolean;
+  dbError: string | null;
+}) {
   const [selected,setSelected]=useState(pages[0]?.slug??"");
   const [form,setForm]=useState<WebsitePage|null>(pages[0]??null);
   const baseline=useRef(JSON.stringify(pages[0]??null));
@@ -32,7 +40,35 @@ export function AdminWebsitePages({pages}:{pages:WebsitePage[]}) {
     if(!response.ok){stashAdminDraft(`website_page_${form.slug}`,form);setError((body.error??"Could not save page.")+" Draft kept locally.");return;}
     setForm(body.page);baseline.current=JSON.stringify(body.page);clearAdminDraft(`website_page_${form.slug}`);setNotice("Page saved. Published changes are now live.");
   }
-  if(!form)return <p className="text-mist">No page records found. Apply the website pages migration first.</p>;
+  if (!form) {
+    return (
+      <section className="mb-10 rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] p-6 shadow-[6px_6px_0_0_#203F30]">
+        <p className="font-royal text-[0.62rem] uppercase tracking-[0.24em] text-[#6d5710]">Website CMS</p>
+        <h1 className="mt-2 font-display text-3xl italic text-[#203F30]">Pages not available</h1>
+        {!configured ? (
+          <p className="mt-3 text-sm text-[#4d6358]">
+            Add <code className="text-[#203F30]">SUPABASE_SERVICE_ROLE_KEY</code> to{" "}
+            <code className="text-[#203F30]">.env.local</code> or Cloudflare Worker secrets, then reload. Yellow banner at top
+            has copy-paste keys.
+          </p>
+        ) : dbError ? (
+          <p className="mt-3 text-sm text-[#4d6358]">
+            Database error: <span className="font-mono text-[#b42318]">{dbError}</span>. Run migration{" "}
+            <code className="text-[#203F30]">20261111100000_website_pages_cms.sql</code> in Supabase SQL editor.
+          </p>
+        ) : (
+          <p className="mt-3 text-sm text-[#4d6358]">No page rows yet — reload this tab; default pages seed automatically when Supabase is connected.</p>
+        )}
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="mt-5 min-h-11 rounded-full border-2 border-[#203F30] bg-[#DCE8DF] px-5 py-2.5 text-[10px] font-bold uppercase tracking-wider text-[#203F30] shadow-[3px_3px_0_0_#203F30]"
+        >
+          Reload editor
+        </button>
+      </section>
+    );
+  }
   const input="field mt-2";
   return <div className="grid gap-8 xl:grid-cols-[260px_minmax(0,1fr)]">
     <aside className="rounded-2xl border border-gold/20 bg-emerald/20 p-4">

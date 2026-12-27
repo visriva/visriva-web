@@ -9,11 +9,15 @@ import { getWebsitePagesAdmin } from "@/lib/website-pages";
 export const metadata: Metadata = { title: "Website CMS", robots: { index: false, follow: false } };
 
 async function WebsitePagesContent() {
-  const [pages, globals] = await Promise.all([getWebsitePagesAdmin(), getSiteGlobalsAdmin()]);
+  const [pagesResult, globals] = await Promise.all([getWebsitePagesAdmin(), getSiteGlobalsAdmin()]);
   return (
     <main className="px-4 pb-16 pt-6 sm:px-6 lg:px-10 lg:pt-8">
       <div className="mx-auto max-w-[1500px]">
-        <AdminWebsitePages pages={pages} />
+        <AdminWebsitePages
+          pages={pagesResult.pages}
+          dbError={pagesResult.dbError}
+          configured={pagesResult.configured}
+        />
         <AdminSiteGlobals initial={globals} />
       </div>
     </main>

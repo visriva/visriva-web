@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/require-admin";
 import { createAdminClient } from "@/lib/supabase-admin";
+import { WEBSITE_PAGE_SEEDS } from "@/lib/website-page-seeds";
 
 const allowed = new Set(["home", "photo-booths", "ai-merchandise", "games-vr", "about", "gallery", "rate-card", "client-requirements", "quote"]);
 const fields = ["name", "status", "eyebrow", "hero_title", "hero_accent", "hero_description", "hero_image", "hero_alt", "intro_title", "intro_copy", "closing_title", "closing_copy", "seo_title", "seo_description", "og_image"] as const;
@@ -11,6 +12,12 @@ export async function GET() {
   if (gate.response) return gate.response;
   const supabase = createAdminClient();
   if (!supabase) return NextResponse.json({ error: "Supabase is not configured." }, { status: 503 });
+  const peek = await supabase.from("website_pages").select("slug").limit(1);
+  if (peek.error) return NextResponse.json({ error: peek.error.message }, { status: 500 });
+  if (!peek.data?.length) {
+    const { error: seedErr } = await supabase.from("website_pages").upsert(WEBSITE_PAGE_SEEDS, { onConflict: "slug" });
+    if (seedErr) return NextResponse.json({ error: seedErr.message }, { status: 500 });
+  }
   const { data, error } = await supabase.from("website_pages").select("*").order("name");
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
   return NextResponse.json({ pages: data });
