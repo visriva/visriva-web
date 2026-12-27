@@ -12,6 +12,7 @@ export const adminModuleBlurbs: Record<string, string> = {
   "/admin/qr": "Giveaway rules, form, and entries",
   "/admin/event-images": "Gallery uploads for showcases",
   "/admin/google-reviews": "Curate live Google review wall",
+  "/admin/scraper": "Docker Google Maps lead export (local dev)",
 };
 
 export type AdminStudioExtra = {

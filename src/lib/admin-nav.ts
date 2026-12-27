@@ -14,7 +14,8 @@ export type AdminNavItem = {
     | "qr"
     | "eventImages"
     | "googleReviews"
-    | "aboutPage";
+    | "aboutPage"
+    | "scraper";
 };
 
 export const adminNav: AdminNavItem[] = [
@@ -30,6 +31,7 @@ export const adminNav: AdminNavItem[] = [
   { href: "/admin/qr", label: "QR giveaway (/qr)", ready: true, icon: "qr" },
   { href: "/admin/event-images", label: "Event images", ready: true, icon: "eventImages" },
   { href: "/admin/google-reviews", label: "Google reviews", ready: true, icon: "googleReviews" },
+  { href: "/admin/scraper", label: "Maps scraper", ready: true, icon: "scraper" },
 ];
 
 /** Horizontal swipe tabs on admin mobile (labels shortened for narrow screens). */
