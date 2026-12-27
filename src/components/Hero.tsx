@@ -49,7 +49,7 @@ export function Hero({ pageContent }: { pageContent?: HeroPageContent | null }) 
     (pageContent?.eyebrow || "Bengaluru's live engagement studio");
 
   return (
-    <section className="relative overflow-hidden bg-gradient-to-b from-[#DCE8DF] via-[#E4EFE7] to-[#E6EFE3] text-[#203F30]">
+    <section className="relative overflow-x-clip overflow-y-visible bg-gradient-to-b from-[#DCE8DF] via-[#E4EFE7] to-[#E6EFE3] text-[#203F30]">
       <div className="pointer-events-none absolute -right-24 -top-24 h-[34rem] w-[34rem] rounded-full bg-[#B7D0B2]/55 blur-[100px]" />
       <div className="pointer-events-none absolute -left-32 bottom-0 h-[26rem] w-[26rem] rounded-full bg-[#F5EEDB]/80 blur-[100px]" />
 
@@ -93,9 +93,9 @@ export function Hero({ pageContent }: { pageContent?: HeroPageContent | null }) 
           </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-[600px]">
-          <div className="absolute -inset-5 rounded-[2rem] bg-[#AACBA7]/45 blur-2xl" />
-          <div className={`relative p-3 sm:p-4 ${editorialFrame}`}>
+        <div className="relative isolate mx-auto w-full max-w-[600px] pb-6 pl-6 sm:pb-8 sm:pl-8">
+          <div className="pointer-events-none absolute -inset-5 z-0 rounded-[2rem] bg-[#AACBA7]/45 blur-2xl" />
+          <div className={`relative z-10 p-3 sm:p-4 ${editorialFrame}`}>
             <div className="relative h-[min(52vw,360px)] overflow-hidden rounded-xl border-2 border-[#203F30] bg-[#C6D8C1] sm:h-[420px]">
               <EditableImage
                 fieldKey="hero_image"
@@ -138,8 +138,10 @@ export function Hero({ pageContent }: { pageContent?: HeroPageContent | null }) 
               ))}
             </div>
           </div>
-          <div className={`absolute -bottom-5 -left-5 hidden px-5 py-4 sm:block ${editorialFrameSm}`}>
-            <p className="section-kicker">One creative partner</p>
+          <div
+            className={`absolute bottom-0 left-0 z-20 hidden max-w-[min(100%,18rem)] bg-[#F8F7EF] px-5 py-4 sm:block ${editorialFrameSm}`}
+          >
+            <p className="section-kicker !text-[#9A843A]">One creative partner</p>
             <p className="mt-1 font-display text-2xl text-[#294937]">From set-up to keepsake.</p>
           </div>
         </div>

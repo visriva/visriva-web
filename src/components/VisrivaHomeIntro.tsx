@@ -10,12 +10,6 @@ import { beginVisrivaHomeIntro, releaseVisrivaHomeChrome } from "@/lib/visriva-h
 const INTRO_MS = 3200;
 const EXIT_MS = 550;
 
-function shouldPlayIntro(pathname: string, searchParams: URLSearchParams) {
-  if (pathname !== "/") return false;
-  if (searchParams.get("edit") || searchParams.get("studio")) return false;
-  return true;
-}
-
 function VisrivaHomeIntroInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
