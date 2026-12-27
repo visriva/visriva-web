@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useLayoutEffect } from "react";
 import { releaseVisrivaHomeChrome, resetVisrivaHomeChromeClasses } from "@/lib/visriva-home-chrome";
 
-/** Un-hides nav/footer/main on home after first layout pass when intro is not playing. */
+/** Builder / non-home: never leave chrome hidden. Home intro release is handled by VisrivaHomeIntro. */
 export function VisrivaHomeChromeRelease() {
   const pathname = usePathname();
 

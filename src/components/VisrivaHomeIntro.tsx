@@ -5,56 +5,48 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { acquireBodyScrollLock } from "@/lib/body-scroll-lock";
-import { VISRIVA_INTRO_SESSION_KEY, releaseVisrivaHomeChrome } from "@/lib/visriva-home-chrome";
+import { beginVisrivaHomeIntro, releaseVisrivaHomeChrome } from "@/lib/visriva-home-chrome";
+
+const INTRO_MS = 3200;
+const EXIT_MS = 550;
 
 function shouldPlayIntro(pathname: string, searchParams: URLSearchParams) {
   if (pathname !== "/") return false;
   if (searchParams.get("edit") || searchParams.get("studio")) return false;
-  if (typeof window === "undefined") return false;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return false;
-  try {
-    if (sessionStorage.getItem(VISRIVA_INTRO_SESSION_KEY) === "1") return false;
-  } catch {
-    return false;
-  }
   return true;
 }
 
 function VisrivaHomeIntroInner() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const skipBuilder = Boolean(searchParams.get("edit") || searchParams.get("studio"));
   const [visible, setVisible] = useState(false);
   const [exiting, setExiting] = useState(false);
 
   const dismiss = useCallback(() => {
     setExiting(true);
-    try {
-      sessionStorage.setItem(VISRIVA_INTRO_SESSION_KEY, "1");
-    } catch {
-      /* private mode */
-    }
     window.setTimeout(() => {
       releaseVisrivaHomeChrome();
       setVisible(false);
-    }, 480);
+    }, EXIT_MS);
   }, []);
 
   useLayoutEffect(() => {
-    if (pathname !== "/") {
-      setVisible(false);
-      return;
-    }
-    if (!shouldPlayIntro(pathname, searchParams)) {
+    if (pathname !== "/" || skipBuilder) {
       releaseVisrivaHomeChrome();
       setVisible(false);
       return;
     }
+    beginVisrivaHomeIntro();
+    setExiting(false);
     setVisible(true);
-  }, [pathname, searchParams]);
+  }, [pathname, skipBuilder]);
 
   useEffect(() => {
     if (!visible || exiting) return;
-    const auto = window.setTimeout(dismiss, 1800);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const hold = reduce ? 1200 : INTRO_MS;
+    const auto = window.setTimeout(dismiss, hold);
     return () => window.clearTimeout(auto);
   }, [visible, exiting, dismiss]);
 
@@ -62,6 +54,12 @@ function VisrivaHomeIntroInner() {
     if (!visible || exiting) return;
     return acquireBodyScrollLock();
   }, [visible, exiting]);
+
+  useEffect(() => {
+    if (pathname !== "/") return;
+    const failsafe = window.setTimeout(() => releaseVisrivaHomeChrome(), INTRO_MS + 4000);
+    return () => window.clearTimeout(failsafe);
+  }, [pathname]);
 
   if (!visible) return null;
 
@@ -79,23 +77,23 @@ function VisrivaHomeIntroInner() {
           e.stopPropagation();
           dismiss();
         }}
-        className="absolute right-4 top-4 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#4d6358] underline-offset-2 hover:underline"
+        className="absolute right-4 top-4 z-10 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#4d6358] underline-offset-2 hover:underline"
       >
         Skip
       </button>
 
-      <div className="visriva-intro-logo flex flex-col items-center gap-4 text-center">
+      <div className="visriva-intro-logo flex flex-col items-center gap-5 text-center">
         <Image
           src="/brand/visriva-logo.png"
           alt="Visriva"
-          width={88}
-          height={88}
+          width={96}
+          height={96}
           priority
-          className="h-[4.5rem] w-[4.5rem] object-contain sm:h-20 sm:w-20"
+          className="h-20 w-20 object-contain sm:h-24 sm:w-24"
         />
         <div>
-          <p className="font-royal text-[0.62rem] uppercase tracking-[0.32em] text-[#6d5710]">Visriva</p>
-          <p className="mt-2 font-display text-2xl italic text-[#203F30] sm:text-3xl">moment memorable.</p>
+          <p className="font-royal text-[0.7rem] uppercase tracking-[0.36em] text-[#6d5710] sm:text-xs">Visriva</p>
+          <p className="mt-3 font-display text-3xl italic text-[#203F30] sm:text-4xl">moment memorable.</p>
         </div>
       </div>
     </div>,
@@ -103,7 +101,7 @@ function VisrivaHomeIntroInner() {
   );
 }
 
-/** Short first-visit splash on home — sage theme, logo only, once per session. */
+/** Full-screen home presentation on every visit and reload. */
 export function VisrivaHomeIntro() {
   return (
     <Suspense fallback={null}>

@@ -96,8 +96,8 @@ html.visriva-intro-pending #content,
 html.visriva-intro-pending #site-chrome-footer,
 html.visriva-intro-pending header { visibility:hidden; }
 .visriva-intro-root { background:linear-gradient(180deg,#DCE8DF 0%,#E4EFE7 100%); animation:visriva-intro-in .35s ease both; cursor:pointer; }
-.visriva-intro-root.is-exiting { animation:visriva-intro-out .45s ease forwards; pointer-events:none; }
-.visriva-intro-logo { animation:visriva-intro-in .45s ease .05s both; }
+.visriva-intro-root.is-exiting { animation:visriva-intro-out .55s ease forwards; pointer-events:none; }
+.visriva-intro-logo { animation:visriva-intro-in .6s ease .08s both; }
 @keyframes visriva-intro-in { from { opacity:0 } to { opacity:1 } }
 @keyframes visriva-intro-out { to { opacity:0; visibility:hidden } }
 @media (prefers-reduced-motion:reduce) { .visriva-intro-root,.visriva-intro-logo { animation:none!important } }

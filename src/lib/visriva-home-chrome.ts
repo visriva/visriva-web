@@ -1,5 +1,3 @@
-export const VISRIVA_INTRO_SESSION_KEY = "visriva-intro-v2";
-
 export function releaseVisrivaHomeChrome() {
   if (typeof document === "undefined") return;
   const html = document.documentElement;
@@ -16,4 +14,11 @@ export function resetVisrivaHomeChromeClasses() {
     "visriva-intro-pending",
     "visriva-page-ready",
   );
+}
+
+export function beginVisrivaHomeIntro() {
+  if (typeof document === "undefined") return;
+  const html = document.documentElement;
+  html.classList.add("visriva-home", "visriva-intro-pending");
+  html.classList.remove("visriva-page-ready", "visriva-chrome-deferred");
 }
