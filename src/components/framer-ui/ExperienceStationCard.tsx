@@ -4,6 +4,7 @@ import Link from "next/link";
 import { CmsImage } from "@/components/CmsImage";
 import type { Service } from "@/lib/services";
 import { categoryMeta } from "@/lib/services";
+import { serviceAvailability } from "@/lib/service-card-state";
 import { servicePagePath } from "@/lib/service-seo-url";
 import { SwipeLettersLink } from "@/components/ui";
 
@@ -22,11 +23,16 @@ export function ExperienceStationCard({
   compareSlot?: React.ReactNode;
   className?: string;
 }) {
-  const unavailable = service.comingSoon || service.bookable === false;
+  const { bookable, onRequest, statusLabel } = serviceAvailability(service);
+  const footprint = service.footprint?.trim() || "";
+  const detailItems =
+    service.includes.length > 0
+      ? service.includes.slice(0, 4)
+      : ["Hosted crew", "Sized to your guest list", "Confirmed in your event brief"];
 
   return (
       <div
-        className={`flex min-h-0 flex-col overflow-hidden rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] shadow-[8px_8px_0_0_#203F30] ${className}`}
+        className={`flex min-h-[32rem] flex-col overflow-hidden rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] shadow-[8px_8px_0_0_#203F30] ${className}`}
       >
         <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden border-b-2 border-[#203F30] bg-[#DCE9D8]">
           <CmsImage
@@ -40,18 +46,18 @@ export function ExperienceStationCard({
           <span className="absolute left-4 top-4 rounded-sm border-2 border-[#203F30] bg-[#F8F7EF] px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-[.16em] text-[#203F30]">
             {categoryMeta[service.category].label}
           </span>
-          {unavailable ? (
-            <span className="absolute right-4 top-4 rounded-sm border-2 border-[#203F30] bg-[#294937] px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-wider text-white">
-              Coming soon
-            </span>
-          ) : (
-            <span className="absolute right-4 top-4 rounded-sm border-2 border-[#203F30] bg-[#F8F7EF] px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-wider text-[#203F30]">
-              Available
-            </span>
-          )}
-          <span className="absolute bottom-4 left-4 rounded-sm border border-[#203F30]/80 bg-[#173D2B]/75 px-2.5 py-1.5 text-[9px] font-semibold uppercase tracking-[.14em] text-white backdrop-blur-sm">
-            {service.footprint}
+          <span
+            className={`absolute right-4 top-4 rounded-sm border-2 border-[#203F30] px-2.5 py-1.5 text-[9px] font-bold uppercase tracking-wider ${
+              bookable ? "bg-[#F8F7EF] text-[#203F30]" : onRequest ? "bg-[#C9A227] text-[#203F30]" : "bg-[#294937] text-white"
+            }`}
+          >
+            {statusLabel}
           </span>
+          {footprint ? (
+            <span className="absolute bottom-4 left-4 rounded-sm border border-[#203F30]/80 bg-[#173D2B]/75 px-2.5 py-1.5 text-[9px] font-semibold uppercase tracking-[.14em] text-white backdrop-blur-sm">
+              {footprint}
+            </span>
+          ) : null}
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col p-5 sm:p-6">
@@ -90,7 +96,7 @@ export function ExperienceStationCard({
             <div className="overflow-hidden">
               <div className="mt-4 border-t border-[#E3EBE0] pt-4">
                 <ul className="space-y-2 text-xs text-[#506A57]">
-                  {service.includes.slice(0, 4).map((item) => (
+                  {detailItems.map((item) => (
                     <li key={item} className="flex gap-2">
                       <span className="text-[#A88F3E]">✳</span>
                       {item}
@@ -101,23 +107,19 @@ export function ExperienceStationCard({
             </div>
           </div>
 
-          <div className="mt-auto pt-4">
-            <div className="flex flex-col gap-2">
-              {unavailable ? (
-                <span className="text-[10px] text-[#839284]">Ask the studio about availability</span>
-              ) : (
-                <SwipeLettersLink
-                  href={`/quote?services=${service.id}`}
-                  label="Add to brief"
-                  className="w-full px-5 py-3 text-[10px] sm:w-auto"
-                />
-              )}
-              {compareSlot}
+          <div className="mt-auto flex min-h-[7.25rem] flex-col justify-end gap-3 pt-4">
+            <div className="flex min-h-12 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <SwipeLettersLink
+                href={`/quote?services=${service.id}`}
+                label={bookable ? "Add to brief" : "Enquire on availability"}
+                className="w-full min-h-12 justify-center px-5 py-3 text-[10px] sm:w-auto"
+              />
+              {compareSlot ? <div className="flex shrink-0 justify-center sm:justify-end">{compareSlot}</div> : null}
             </div>
 
             <Link
               href={servicePagePath(service)}
-              className="mt-3 inline-block min-h-[1.25rem] text-[10px] font-semibold uppercase tracking-[.12em] text-[#947D34] underline decoration-[#C9A227]/50 underline-offset-4 hover:text-[#5C4A1F]"
+              className="text-center text-[10px] font-semibold uppercase tracking-[.12em] text-[#947D34] underline decoration-[#C9A227]/50 underline-offset-4 hover:text-[#5C4A1F] sm:text-left"
             >
               Explore {service.name}
             </Link>

@@ -9,6 +9,7 @@ import { SwipeLettersLink } from "@/components/ui";
 import { LiquidButton } from "@/components/ui/LiquidButton";
 import { editorialShadowGutter } from "@/lib/editorial-ui";
 import { categoryMeta } from "@/lib/services";
+import { serviceAvailability } from "@/lib/service-card-state";
 import { servicePagePath } from "@/lib/service-seo-url";
 import { EditableImage } from "@/components/visual-builder/EditableImage";
 import { EditableText } from "@/components/visual-builder/EditableText";
@@ -97,7 +98,7 @@ export function RateList({
     <div ref={rail} className={gridClass}>
         {filtered.map((service, index) => {
           const isOpen = expanded === service.id;
-          const unavailable = service.comingSoon || service.bookable === false;
+          const { bookable, onRequest, statusLabel } = serviceAvailability(service);
 
           const cardShell = isPro
             ? inCatalogShell
@@ -161,13 +162,21 @@ export function RateList({
                 >
                   {categoryMeta[service.category].label}
                 </span>
-                {unavailable ? (
+                {!bookable ? (
                   <span
-                    className={`absolute right-4 top-4 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider text-white ${
-                      isPro ? "rounded-md bg-[#294937]/95" : isEditorial ? "rounded-sm border-2 border-[#203F30] bg-[#294937]" : "rounded-full bg-[#294937]"
+                    className={`absolute right-4 top-4 px-2.5 py-1 text-[9px] font-bold uppercase tracking-wider ${
+                      onRequest
+                        ? isEditorial
+                          ? "rounded-sm border-2 border-[#203F30] bg-[#C9A227] text-[#203F30]"
+                          : "rounded-full bg-[#C9A227] text-[#203F30]"
+                        : isPro
+                          ? "rounded-md bg-[#294937]/95 text-white"
+                          : isEditorial
+                            ? "rounded-sm border-2 border-[#203F30] bg-[#294937] text-white"
+                            : "rounded-full bg-[#294937] text-white"
                     }`}
                   >
-                    Coming soon
+                    {statusLabel}
                   </span>
                 ) : (
                   <span
@@ -179,7 +188,7 @@ export function RateList({
                           : "rounded-full border border-white/70 bg-[#F8F7EF]/90 text-[#49654F]"
                     }`}
                   >
-                    Available
+                    {statusLabel}
                   </span>
                 )}
                 <span
@@ -291,20 +300,18 @@ export function RateList({
 
                 <div className={`${isPro ? "mt-auto pt-5" : "mt-5"} flex flex-col gap-2`}>
                   <div className="flex items-center justify-between gap-3">
-                    {unavailable ? (
-                      <span className="text-[10px] text-[#839284]">Ask the studio about availability</span>
-                    ) : inCatalogShell ? (
+                    {inCatalogShell ? (
                       <LiquidButton
                         href={`/quote?services=${service.id}`}
                         variant="solid"
                         className="w-full justify-center py-3.5 text-[10px] font-bold tracking-[.14em]"
                       >
-                        Add to event brief
+                        {bookable ? "Add to event brief" : "Enquire on availability"}
                       </LiquidButton>
                     ) : (
                       <SwipeLettersLink
                         href={`/quote?services=${service.id}`}
-                        label="Add to event brief"
+                        label={bookable ? "Add to event brief" : "Enquire on availability"}
                         className={`text-[10px] ${isPro ? "w-full justify-center px-5 py-3.5" : "w-full px-5 py-3.5"}`}
                       />
                     )}

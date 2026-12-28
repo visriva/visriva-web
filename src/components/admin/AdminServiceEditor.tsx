@@ -220,8 +220,23 @@ export function AdminServiceEditor({ mode, initial }: Props) {
         </label>
         <label className="flex items-center gap-2 text-sm text-mist md:col-span-2">
           <input type="checkbox" checked={form.coming_soon} onChange={(e) => setField("coming_soon", e.target.checked)} />
-          Coming soon (published but not bookable)
+          Coming soon — live site shows &quot;On request&quot; instead of &quot;Add to brief&quot;
         </label>
+        {form.publish_status === "published" && form.coming_soon ? (
+          <div className="md:col-span-2 rounded-2xl border-2 border-[#C9A227]/45 bg-[#F4F0DF] px-4 py-3 text-sm text-[#4d6358]">
+            <p>
+              This service is <strong>published</strong> but marked <strong>coming soon</strong>, so the homepage carousel hides the gold
+              &quot;Add to brief&quot; button. Uncheck coming soon (or use the button below) when guests should book it online.
+            </p>
+            <button
+              type="button"
+              className="mt-3 rounded-full border-2 border-[#203F30] bg-[#F8F7EF] px-4 py-2 text-[10px] font-bold uppercase tracking-[.12em] text-[#203F30]"
+              onClick={() => setField("coming_soon", false)}
+            >
+              Enable Add to brief on site
+            </button>
+          </div>
+        ) : null}
         <label className="block text-sm text-mist md:col-span-2">
           SEO Title (optional, max 60 chars)
           <input className="field mt-2" value={form.seo_title} onChange={(e) => setField("seo_title", e.target.value)} />

@@ -9,6 +9,7 @@ const SILO_PATH_BY_ID: Record<string, string> = {
   "tote-200": "/services/tote-tshirt-station",
   "ai-photo-booth": "/services/ai-photo-booth",
   "ai-station": "/services/ai-photo-booth",
+  "keychains-station": "/services/keychain-station",
 };
 
 /** Relative path for in-app links (every catalogue item gets a dedicated page). */

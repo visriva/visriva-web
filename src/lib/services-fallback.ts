@@ -118,6 +118,18 @@ export const fallbackServices: Service[] = [
     image: "/images/reception.jpg",
   },
   {
+    id: "keychains-station",
+    name: "Keychains",
+    category: "ai-merchandise",
+    priceLabel: "Price on request",
+    fromPrice: null,
+    summary: "Live keychain station — acrylic and metal keepsakes assembled on the spot.",
+    includes: ["Live keychain station", "Hosted crew", "Split rings & chains"],
+    footprint: "8 × 8 ft",
+    guestMoment: "A photo or design turned into a keychain they leave with the same evening.",
+    image: "/images/workshop.jpg",
+  },
+  {
     id: "fridge-magnets",
     name: "Fridge Magnets & Keychains",
     category: "ai-merchandise",
