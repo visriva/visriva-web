@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Cinzel, Cormorant_Garamond, Outfit } from "next/font/google";
+import { Cinzel, Cormorant_Garamond, DM_Sans, Outfit, Playfair_Display } from "next/font/google";
+import { SiteThemeVars } from "@/components/SiteThemeVars";
 import "./globals.css";
 import { JsonLd } from "@/components/JsonLd";
 import { Suspense } from "react";
@@ -22,6 +23,8 @@ import { getSiteGlobals } from "@/lib/site-globals";
 const outfit = Outfit({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-outfit", display: "swap" });
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600", "700"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap" });
 const cinzel = Cinzel({ subsets: ["latin"], weight: ["400", "500", "600"], variable: "--font-cinzel", display: "swap" });
+const playfair = Playfair_Display({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-playfair", display: "swap" });
+const dmSans = DM_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-dm-sans", display: "swap" });
 
 const title = "Visriva | Experiential stations for events in Bengaluru";
 const description = "Create unforgettable event moments with photo experiences, AI-powered keepsakes, live merchandise, VR and interactive games. One team, end to end.";
@@ -40,12 +43,17 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
-  const { home_intro: homeIntro } = await getSiteGlobals();
+  const globals = await getSiteGlobals();
+  const { home_intro: homeIntro, site_theme: siteTheme } = globals;
 
   return (
-    <html lang="en-IN" className={`${outfit.variable} ${cormorant.variable} ${cinzel.variable} h-full w-full overflow-x-clip antialiased`}>
+    <html
+      lang="en-IN"
+      className={`${outfit.variable} ${cormorant.variable} ${cinzel.variable} ${playfair.variable} ${dmSans.variable} h-full w-full overflow-x-clip antialiased`}
+    >
       <head>
         <VisrivaIntroBootScript enabled={homeIntro.enabled} />
+        <SiteThemeVars theme={siteTheme} />
         <AnalyticsScripts />
       </head>
       <body className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#041A13] text-white antialiased">

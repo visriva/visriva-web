@@ -3,6 +3,7 @@
 import { useMemo, useRef, useState } from "react";
 import { AdminFloatingSaveBar } from "@/components/admin/AdminFloatingSaveBar";
 import { AdminHomeLayout } from "@/components/admin/AdminHomeLayout";
+import { AdminSiteTheme } from "@/components/admin/AdminSiteTheme";
 import { clearAdminDraft, stashAdminDraft } from "@/lib/admin-draft-storage";
 import type { SiteGlobals, SiteStat } from "@/lib/site-globals-types";
 
@@ -64,6 +65,7 @@ export function AdminSiteGlobals({ initial }: { initial: SiteGlobals }) {
   return (
     <>
     <AdminHomeLayout globals={globals} onChange={setGlobals} />
+    <AdminSiteTheme theme={globals.site_theme} onChange={(site_theme) => setGlobals((g) => ({ ...g, site_theme }))} />
     <p className="mt-8 rounded-2xl border-2 border-[#C9A227]/40 bg-[#F4F0DF] px-4 py-3 text-sm text-[#4d6358]">
       About page (team, founder, Instagram, video) moved to{" "}
       <a href="/admin/about" className="font-semibold text-[#0B5A3D] underline">
@@ -153,7 +155,7 @@ export function AdminSiteGlobals({ initial }: { initial: SiteGlobals }) {
       {error ? <p className="text-sm text-red-300">{error}</p> : null}
       {notice ? <p className="text-sm text-emerald-300">{notice}</p> : null}
       <button type="submit" disabled={pending} className="liquid-button rounded-full px-7 py-3 text-xs font-bold uppercase tracking-wider disabled:opacity-50">
-        {pending ? "Saving…" : "Save footer & stats ↗"}
+        {pending ? "Saving…" : "Save all site globals"}
       </button>
     </form>
       <AdminFloatingSaveBar dirty={dirty} pending={pending} notice={notice} error={error} previewHref="/" onSave={() => void save()} />

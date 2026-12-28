@@ -6,6 +6,7 @@ import { useState } from "react";
 import { VISUAL_BUILDER_PAGES } from "@/lib/visual-builder-types";
 import { useVisualBuilder } from "@/components/visual-builder/VisualBuilderProvider";
 import { LiveEditHub } from "@/components/visual-builder/LiveEditHub";
+import { HomeSectionEditDock } from "@/components/visual-builder/HomeSectionEditDock";
 
 export function VisualBuilderToolbar() {
   const vb = useVisualBuilder();
@@ -74,6 +75,7 @@ export function VisualBuilderToolbar() {
         </div>
       </div>
       <LiveEditHub />
+      {vb.pageKey === "home" && vb.isEditMode ? <HomeSectionEditDock /> : null}
       {drawerOpen ? (
         <RestoreDrawer
           archived={vb.state.home_layout?.archived ?? []}

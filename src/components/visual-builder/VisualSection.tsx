@@ -21,7 +21,7 @@ export function VisualSection({
 
   return (
     <div className={`group relative ${hidden ? "opacity-45" : ""}`} data-vb-section={id}>
-      <div className="pointer-events-none absolute inset-x-0 top-2 z-[9990] flex justify-center opacity-0 transition group-hover:opacity-100">
+      <div className="pointer-events-none absolute inset-x-0 top-2 z-[9990] flex justify-center opacity-100 sm:opacity-0 sm:transition sm:group-hover:opacity-100">
         <div className="pointer-events-auto flex flex-wrap items-center gap-1 rounded-full border border-[#C9A227]/50 bg-[#04150F]/95 px-2 py-1 shadow-xl">
           <span className="px-2 text-[9px] font-bold uppercase tracking-wider text-[#E5C158]">{label}</span>
           <IconBtn label="Hide" onClick={() => vb.toggleSection(id)}>

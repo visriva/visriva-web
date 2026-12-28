@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { UniversalImageUploader } from "@/components/admin/UniversalImageUploader";
 import type { ServiceRow } from "@/lib/service-row";
-import type { PublishStatus } from "@/lib/services-types";
+import type { PriceDisplayMode, PublishStatus } from "@/lib/services-types";
 
 type Props = {
   mode: "create" | "edit";
@@ -24,6 +24,7 @@ export function AdminServiceEditor({ mode, initial }: Props) {
     id: initial?.id ?? "",
     name: initial?.name ?? "",
     category: initial?.category ?? "photo-booths",
+    price_display: (initial?.specs?.price_display ?? "show") as PriceDisplayMode,
     price_label: initial?.price_label ?? "Price on request",
     from_price: initial?.from_price?.toString() ?? "",
     unit_price: initial?.unit_price?.toString() ?? "",
@@ -68,7 +69,10 @@ export function AdminServiceEditor({ mode, initial }: Props) {
       specs: {
         sizes: form.sizes.split("\n").map((line) => line.trim()).filter(Boolean),
         colors: form.colors.split("\n").map((line) => line.trim()).filter(Boolean),
+        price_display: form.price_display,
       },
+      price_label:
+        form.price_display === "on_request" && !form.price_label.trim() ? "Price on request" : form.price_label,
     };
 
     const url = mode === "create" ? "/api/admin/services" : `/api/admin/services/${encodeURIComponent(form.id)}`;
@@ -187,17 +191,47 @@ export function AdminServiceEditor({ mode, initial }: Props) {
             ))}
           </select>
         </label>
+        <label className="block text-sm text-mist md:col-span-2">
+          Price on site
+          <select
+            className="field mt-2"
+            value={form.price_display}
+            onChange={(e) => {
+              const mode = e.target.value as PriceDisplayMode;
+              setField("price_display", mode);
+              if (mode === "on_request") setField("price_label", "Price on request");
+            }}
+          >
+            <option value="show">Show price (use label & amounts below)</option>
+            <option value="on_request">Price on request (hide amounts on public site)</option>
+          </select>
+        </label>
         <label className="block text-sm text-mist">
           Price label
-          <input className="field mt-2" value={form.price_label} onChange={(e) => setField("price_label", e.target.value)} />
+          <input
+            className="field mt-2"
+            value={form.price_label}
+            onChange={(e) => setField("price_label", e.target.value)}
+            placeholder={form.price_display === "on_request" ? "Price on request" : "Starting ₹25,000"}
+          />
         </label>
         <label className="block text-sm text-mist">
           From price (₹)
-          <input className="field mt-2" value={form.from_price} onChange={(e) => setField("from_price", e.target.value)} />
+          <input
+            className="field mt-2"
+            value={form.from_price}
+            disabled={form.price_display === "on_request"}
+            onChange={(e) => setField("from_price", e.target.value)}
+          />
         </label>
         <label className="block text-sm text-mist">
           Unit price (₹)
-          <input className="field mt-2" value={form.unit_price} onChange={(e) => setField("unit_price", e.target.value)} />
+          <input
+            className="field mt-2"
+            value={form.unit_price}
+            disabled={form.price_display === "on_request"}
+            onChange={(e) => setField("unit_price", e.target.value)}
+          />
         </label>
         <label className="block text-sm text-mist">
           Unit label

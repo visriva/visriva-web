@@ -6,6 +6,7 @@ import type { Service } from "@/lib/services";
 import { categoryMeta } from "@/lib/services";
 import { serviceAvailability } from "@/lib/service-card-state";
 import { servicePagePath } from "@/lib/service-seo-url";
+import { servicePriceDisplay } from "@/lib/format-service-price";
 import { SwipeLettersLink } from "@/components/ui";
 
 export function ExperienceStationCard({
@@ -79,7 +80,7 @@ export function ExperienceStationCard({
             <div className="min-w-0">
               <p className="text-[9px] font-semibold uppercase tracking-[.16em] text-[#8B9A8B]">Starting investment</p>
               <p className="display-heading mt-1 text-[clamp(1.25rem,4vw,1.65rem)] leading-none text-[#294937]">
-                {service.priceLabel}
+                {servicePriceDisplay(service)}
               </p>
             </div>
             <button

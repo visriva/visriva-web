@@ -4,6 +4,7 @@ import { ArrowUpRightIcon } from "@/components/ArrowUpRightIcon";
 import { SwipeLettersLink } from "@/components/ui";
 import { categoryMeta } from "@/lib/services";
 import type { Service } from "@/lib/services-types";
+import { servicePriceDisplay } from "@/lib/format-service-price";
 
 export function ServiceDetailPage({ service }: { service: Service }) {
   const category = categoryMeta[service.category];
@@ -19,7 +20,7 @@ export function ServiceDetailPage({ service }: { service: Service }) {
             </p>
             <h1 className="display-heading mt-4 text-[clamp(2.5rem,6vw,4.5rem)] leading-[.92] text-[#244936]">{service.name}</h1>
             <p className="mt-6 max-w-xl text-base leading-8 text-[#617768]">{service.summary}</p>
-            <p className="mt-4 text-sm font-semibold text-[#294937]">{service.priceLabel}</p>
+            <p className="mt-4 text-sm font-semibold text-[#294937]">{servicePriceDisplay(service)}</p>
             <div className="mt-8 flex flex-wrap gap-3">
               {unavailable ? (
                 <span className="rounded-full border border-[#203F30]/30 bg-[#F8F7EF] px-6 py-3 text-xs font-semibold uppercase tracking-[.12em] text-[#607768]">

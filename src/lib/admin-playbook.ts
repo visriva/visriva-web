@@ -192,6 +192,8 @@ export const ADMIN_PLAYBOOK: AdminPlaybookTask[] = [
 export const ADMIN_CMS_JUMPS = [
   { href: "#admin-pages-editor", label: "Page text & SEO", hint: "Home, About page hero fields" },
   { href: "#admin-home-sections", label: "Homepage section order", hint: "↑ ↓ move hero, experiences, etc." },
+  { href: "/?edit=1", label: "Live homepage editor", hint: "Section dock + publish on site" },
+  { href: "#admin-site-theme", label: "Fonts & colors", hint: "Brand palette & typography" },
   { href: "/admin/home-intro", label: "Home reload intro", hint: "Splash on every / reload" },
   { href: "/admin/about", label: "About page", hint: "Team, founder, Instagram, video" },
   { href: "#admin-site-footer", label: "Footer & social", hint: "Phone, links, stats" },

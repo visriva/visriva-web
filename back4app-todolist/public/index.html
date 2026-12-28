@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Visriva ToDo — Back4App</title>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://npmcdn.com/parse/dist/parse.min.js"></script>
+    <script src="config.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <header class="header">
+        <p class="eyebrow">Back4App · Parse</p>
+        <h1>ToDo</h1>
+        <p class="sub" id="user-line">Sign in to sync your list.</p>
+      </header>
+
+      <section id="auth-panel" class="card" hidden>
+        <h2 class="card-title">Account</h2>
+        <form id="auth-form" class="auth-form">
+          <label>
+            <span>Username</span>
+            <input name="username" autocomplete="username" required minlength="3" />
+          </label>
+          <label>
+            <span>Password</span>
+            <input name="password" type="password" autocomplete="current-password" required minlength="6" />
+          </label>
+          <div class="auth-actions">
+            <button type="submit" class="btn primary" id="btn-login">Log in</button>
+            <button type="button" class="btn ghost" id="btn-signup">Sign up</button>
+          </div>
+        </form>
+        <p id="auth-error" class="error" hidden></p>
+      </section>
+
+      <section id="app-panel" class="card" hidden>
+        <form id="todo-form" class="todo-form">
+          <input
+            id="todo-input"
+            name="title"
+            placeholder="What needs doing?"
+            maxlength="200"
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn primary">Add</button>
+        </form>
+        <ul id="todo-list" class="todo-list" aria-live="polite"></ul>
+        <div class="footer-row">
+          <span id="todo-meta" class="meta"></span>
+          <button type="button" class="btn ghost" id="btn-logout">Log out</button>
+        </div>
+      </section>
+
+      <section id="config-panel" class="card warn" hidden>
+        <h2 class="card-title">Parse keys needed</h2>
+        <p>
+          Open <code>public/config.js</code> (or Web Hosting on Back4App) and set
+          <code>applicationId</code> and <code>javaScriptKey</code> from your app’s
+          <strong>Security &amp; Keys</strong> screen.
+        </p>
+      </section>
+    </div>
+    <script src="app.js" type="module"></script>
+  </body>
+</html>

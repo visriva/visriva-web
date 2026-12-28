@@ -16,6 +16,7 @@ import { EditableText } from "@/components/visual-builder/EditableText";
 import { useVisualBuilderOptional } from "@/components/visual-builder/VisualBuilderProvider";
 import { serviceTextKey } from "@/lib/visual-builder-home";
 import type { ResolvedRateCardGroup } from "@/lib/rate-card-resolve";
+import { servicePriceDisplay } from "@/lib/format-service-price";
 
 type Filter = "all" | ServiceCategory;
 
@@ -123,7 +124,8 @@ export function RateList({
             editCards ? (
               <EditableText fieldKey={serviceTextKey(service.id, "priceLabel")} defaultValue={service.priceLabel} as="span" />
             ) : (
-              (vb?.text(serviceTextKey(service.id, "priceLabel"), service.priceLabel) ?? service.priceLabel)
+              (vb?.text(serviceTextKey(service.id, "priceLabel"), servicePriceDisplay(service)) ??
+                servicePriceDisplay(service))
             );
 
           return (

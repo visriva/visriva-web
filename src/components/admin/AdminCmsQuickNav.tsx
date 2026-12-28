@@ -19,6 +19,16 @@ export function AdminCmsQuickNav() {
         Scroll is long. Use these buttons to find founder, section ↑ ↓ controls, and footer fields.
       </p>
       <ul className="mt-4 flex flex-wrap gap-2">
+        <li>
+          <Link
+            href="/?edit=1"
+            target="_blank"
+            className="inline-flex min-h-11 flex-col justify-center rounded-xl border-2 border-[#C9A227] bg-[#F4F0DF] px-3 py-2 text-left shadow-[2px_2px_0_0_#C9A227]"
+          >
+            <span className="text-[11px] font-bold uppercase tracking-wide text-[#6d5710]">Live homepage editor</span>
+            <span className="text-[10px] text-[#4d6358]">Reorder, hide, delete sections on /</span>
+          </Link>
+        </li>
         {ADMIN_CMS_JUMPS.map((item) => (
           <li key={item.href}>
             <Link

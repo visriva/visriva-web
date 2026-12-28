@@ -8,6 +8,7 @@ import { DEFAULT_HOME_CONTENT, mergeHomeContent, type HomeContent } from "@/lib/
 import { DEFAULT_HOME_INTRO, mergeHomeIntro, type HomeIntroConfig } from "@/lib/home-intro-types";
 import { DEFAULT_RATE_CARD_LAYOUT, mergeRateCardLayout, type RateCardLayout } from "@/lib/rate-card-layout-types";
 import { ensureLayout, type PageLayoutState } from "@/lib/page-section-layout";
+import { DEFAULT_SITE_THEME, mergeSiteTheme, type SiteTheme } from "@/lib/site-theme-types";
 
 export const HOME_SECTION_IDS = [
   "hero",
@@ -59,6 +60,7 @@ export type SiteGlobals = {
   rate_card_layout: RateCardLayout;
   about_content: AboutPageContent;
   about_layout: PageLayoutState;
+  site_theme: SiteTheme;
 };
 
 export const DEFAULT_SITE_GLOBALS: SiteGlobals = {
@@ -102,6 +104,7 @@ export const DEFAULT_SITE_GLOBALS: SiteGlobals = {
     sections: ABOUT_SECTION_IDS.map((id, order) => ({ id, visible: true, order })),
     archived: [],
   },
+  site_theme: structuredClone(DEFAULT_SITE_THEME),
 };
 
 export function mergeSiteGlobals(partial: unknown): SiteGlobals {
@@ -117,5 +120,6 @@ export function mergeSiteGlobals(partial: unknown): SiteGlobals {
     rate_card_layout: mergeRateCardLayout(p.rate_card_layout),
     about_content: mergeAboutContent(p.about_content),
     about_layout: ensureLayout(ABOUT_SECTION_IDS, p.about_layout),
+    site_theme: mergeSiteTheme(p.site_theme),
   };
 }

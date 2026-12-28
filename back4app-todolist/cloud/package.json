@@ -1,0 +1,8 @@
+{
+  "name": "visriva-todo-cloud",
+  "private": true,
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {}
+}

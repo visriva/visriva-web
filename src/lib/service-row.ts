@@ -1,4 +1,4 @@
-import type { PublishStatus, Service, ServiceCategory, ServiceSpecs } from "@/lib/services-types";
+import type { PriceDisplayMode, PublishStatus, Service, ServiceCategory, ServiceSpecs } from "@/lib/services-types";
 import { getFallbackService } from "@/lib/services-fallback";
 
 export type { PublishStatus, ServiceSpecs };
@@ -44,11 +44,15 @@ export function rowToService(row: ServiceRow, forPublic: boolean): Service {
       ? row.includes
       : (fallback?.includes ?? []);
 
+  const priceDisplay: PriceDisplayMode =
+    row.specs?.price_display === "on_request" ? "on_request" : row.specs?.price_display === "show" ? "show" : "show";
+
   return {
     id: row.id,
     name: row.name || fallback?.name || row.id,
     category: parseCategory(row.category),
     priceLabel: row.price_label || fallback?.priceLabel || "Price on request",
+    priceDisplay,
     fromPrice: row.from_price ?? fallback?.fromPrice ?? null,
     unitPrice: row.unit_price ?? fallback?.unitPrice,
     unitLabel: row.unit_label ?? fallback?.unitLabel,

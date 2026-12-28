@@ -1,0 +1,182 @@
+:root {
+  --bg: #0d2117;
+  --card: #07261c;
+  --cream: #f4f0df;
+  --mist: #a8b5a8;
+  --gold: #c9a227;
+  --accent: #10b981;
+  --danger: #f87171;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background: radial-gradient(ellipse 120% 80% at 50% -20%, #1a3d2e, var(--bg));
+  color: var(--cream);
+}
+
+.shell {
+  max-width: 28rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.header .eyebrow {
+  margin: 0;
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
+.header h1 {
+  margin: 0.35rem 0 0;
+  font-size: 2.5rem;
+  font-weight: 600;
+}
+
+.sub {
+  margin: 0.5rem 0 0;
+  color: var(--mist);
+  font-size: 0.95rem;
+}
+
+.card {
+  margin-top: 1.5rem;
+  padding: 1.25rem;
+  border: 1px solid color-mix(in srgb, var(--gold) 35%, transparent);
+  border-radius: 1rem;
+  background: color-mix(in srgb, var(--card) 92%, black);
+}
+
+.card.warn {
+  border-color: color-mix(in srgb, var(--danger) 50%, transparent);
+}
+
+.card-title {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.auth-form label {
+  display: block;
+  margin-bottom: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--mist);
+}
+
+.auth-form input {
+  display: block;
+  width: 100%;
+  margin-top: 0.35rem;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #2d4a3c;
+  background: #041a13;
+  color: var(--cream);
+}
+
+.auth-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.btn {
+  padding: 0.55rem 1rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn.primary {
+  background: var(--gold);
+  color: #041a13;
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: #3d5c4a;
+  color: var(--cream);
+}
+
+.todo-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.todo-form input {
+  flex: 1;
+  padding: 0.65rem 0.75rem;
+  border-radius: 0.5rem;
+  border: 1px solid #2d4a3c;
+  background: #041a13;
+  color: var(--cream);
+}
+
+.todo-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+
+.todo-item {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid #1e3529;
+}
+
+.todo-item.done .todo-title {
+  text-decoration: line-through;
+  color: var(--mist);
+}
+
+.todo-title {
+  flex: 1;
+  font-size: 0.95rem;
+}
+
+.todo-check {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--accent);
+}
+
+.btn-icon {
+  padding: 0.25rem 0.5rem;
+  background: transparent;
+  border: none;
+  color: var(--mist);
+  cursor: pointer;
+  font-size: 1.1rem;
+}
+
+.footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 1rem;
+  font-size: 0.8rem;
+  color: var(--mist);
+}
+
+.error {
+  margin: 0.75rem 0 0;
+  font-size: 0.85rem;
+  color: var(--danger);
+}
+
+code {
+  font-size: 0.85em;
+  color: var(--gold);
+}

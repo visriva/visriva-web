@@ -41,9 +41,7 @@ export async function PATCH(request: Request) {
   const { data, error } = await supabase.from("qr_page_content").upsert(row, { onConflict: "id" }).select("content, updated_at").single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  revalidateTag("qr-page-content", "max");
-  revalidatePath("/qr");
-  revalidatePath("/");
+  revalidateLiveSite();
 
-  return NextResponse.json({ content: mergeQrPageContent(data.content), ok: true });
+  return NextResponse.json({ content: mergeQrPageContent(data.content), ok: true, syncedAt: new Date().toISOString() });
 }

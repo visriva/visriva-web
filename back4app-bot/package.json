@@ -1,0 +1,18 @@
+{
+  "name": "visriva-uptime-bot",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Lightweight Telegram notifier for Visriva health endpoints (Back4App Containers)",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node index.mjs",
+    "check": "node --check index.mjs",
+    "build": "node --check index.mjs",
+    "deploy": "node deploy-help.mjs",
+    "deploy:site": "npm run deploy --prefix ..",
+    "deploy:bot": "node deploy-help.mjs --bot"
+  }
+}

@@ -112,9 +112,12 @@ function parseStringArray(raw: unknown) {
 function parseSpecs(raw: unknown): ServiceSpecs {
   if (!raw || typeof raw !== "object") return {};
   const value = raw as Record<string, unknown>;
+  const price_display =
+    value.price_display === "on_request" ? "on_request" : value.price_display === "show" ? "show" : undefined;
   return {
     sizes: parseStringArray(value.sizes),
     colors: parseStringArray(value.colors),
+    price_display,
   };
 }
 

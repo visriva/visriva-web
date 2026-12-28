@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import type { ReactNode } from "react";
 import { CmsImage } from "@/components/CmsImage";
 import Link from "next/link";
 import { ExperienceDeck } from "@/components/ExperienceDeck";
@@ -7,7 +8,8 @@ import { Reveal } from "@/components/Reveal";
 import { PricingEstimatorSection } from "@/components/PricingEstimatorSection";
 import { getPublishedCatalog } from "@/lib/services-catalog";
 import { getSiteGlobals } from "@/lib/site-globals";
-import { visibleSectionIds } from "@/lib/page-section-layout";
+import { HomeOrderedSections } from "@/components/home/HomeOrderedSections";
+import type { HomeSectionId } from "@/lib/site-globals-types";
 import { getWebsitePage } from "@/lib/website-pages";
 import { siteUrl } from "@/lib/site";
 import { WaveRevealButton } from "@/components/FramerSuite";
@@ -46,33 +48,41 @@ export default async function HomePage() {
   const { experience, brand_story, featured, process, closing } = globals.home_content;
   const ids = featured.service_ids.length ? featured.service_ids : ["unlimited-dslr", "ai-station", "vr-station"];
   const featuredServices = catalog.list.filter((service) => ids.includes(service.id) && service.bookable !== false);
-  const show = new Set(visibleSectionIds(globals.home_layout));
-
-  return (
-    <>
-      <HomePageJsonLd />
-      <div className="w-full bg-[#E6EFE3]">
-      <HomeLayoutSeed layout={globals.home_layout} />
-      {show.has("hero") ? (
-        <VisualSection id="hero" label="Hero">
-        <>
-          <Hero pageContent={pageContent} />
-        </>
-        </VisualSection>
-      ) : null}
-      {show.has("experience") ? (
-        <VisualSection id="experience" label="Experiences">
-          <ExperienceDeck services={catalog.list} content={experience} />
-        </VisualSection>
-      ) : null}
-      {show.has("quote") ? (
-        <VisualSection id="quote" label="Booking engine">
-          <PricingEstimatorSection />
-        </VisualSection>
-      ) : null}
-
-      {show.has("brand_story") ? (
-        <VisualSection id="brand_story" label="Brand story">
+  const homeSections: Partial<Record<HomeSectionId, ReactNode>> = {
+    hero: (
+      <VisualSection id="hero" label="Hero">
+        <Hero pageContent={pageContent} />
+      </VisualSection>
+    ),
+    stats: (
+      <VisualSection id="stats" label="Stats bar">
+        <section className="bg-[var(--visriva-page-mint,#E6EFE3)] px-5 py-12 sm:px-8 lg:px-12">
+          <div className="mx-auto flex max-w-[1500px] flex-wrap justify-center gap-10">
+            {globals.stats.map((stat) => (
+              <div key={stat.label} className="text-center">
+                <p className="font-display text-4xl text-[#244936]">
+                  {stat.value}
+                  {stat.suffix}
+                </p>
+                <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-[#6d5710]">{stat.label}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </VisualSection>
+    ),
+    experience: (
+      <VisualSection id="experience" label="Experiences">
+        <ExperienceDeck services={catalog.list} content={experience} />
+      </VisualSection>
+    ),
+    quote: (
+      <VisualSection id="quote" label="Booking engine">
+        <PricingEstimatorSection />
+      </VisualSection>
+    ),
+    brand_story: (
+      <VisualSection id="brand_story" label="Brand story">
         <section className="bg-[#F5F0DF] px-5 py-24 sm:px-8 lg:px-12">
           <div className="mx-auto grid max-w-[1500px] items-center gap-12 lg:grid-cols-[.95fr_1.05fr]">
             <Reveal className="relative">
@@ -112,16 +122,14 @@ export default async function HomePage() {
           </div>
         </section>
         </VisualSection>
-      ) : null}
-
-      {show.has("featured") ? (
-        <VisualSection id="featured" label="Featured stations">
-          <HomeFeaturedSection featured={featured} services={featuredServices} />
-        </VisualSection>
-      ) : null}
-
-      {show.has("process") ? (
-        <VisualSection id="process" label="Process">
+    ),
+    featured: (
+      <VisualSection id="featured" label="Featured stations">
+        <HomeFeaturedSection featured={featured} services={featuredServices} />
+      </VisualSection>
+    ),
+    process: (
+      <VisualSection id="process" label="Process">
         <section className="bg-[#F5F0DF] px-5 py-24 sm:px-8 lg:px-12">
           <div className="mx-auto max-w-[1500px]">
             <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
@@ -151,18 +159,19 @@ export default async function HomePage() {
           </div>
         </section>
         </VisualSection>
-      ) : null}
-
-      {googleReviewSettings.enabled && googleReviewSettings.show_on_home ? (
-        <section className="bg-[#E6EFE3] px-5 py-20 sm:px-8 lg:px-12">
-          <div className="mx-auto max-w-[1500px]">
-            <VisrivaGoogleReviewSection settings={googleReviewSettings} variant="home" />
-          </div>
-        </section>
-      ) : null}
-
-      {show.has("closing") ? (
-        <VisualSection id="closing" label="Closing CTA">
+    ),
+    testimonials:
+      googleReviewSettings.enabled && googleReviewSettings.show_on_home ? (
+        <VisualSection id="testimonials" label="Google reviews">
+          <section className="bg-[var(--visriva-page-mint,#E6EFE3)] px-5 py-20 sm:px-8 lg:px-12">
+            <div className="mx-auto max-w-[1500px]">
+              <VisrivaGoogleReviewSection settings={googleReviewSettings} variant="home" />
+            </div>
+          </section>
+        </VisualSection>
+      ) : null,
+    closing: (
+      <VisualSection id="closing" label="Closing CTA">
         <section className="bg-[#DCE9D8] px-5 py-20 sm:px-8 lg:px-12">
           <div className="mx-auto flex max-w-[1500px] flex-col items-start justify-between gap-8 rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] px-7 py-14 shadow-[10px_10px_0_0_#203F30] sm:px-12 lg:flex-row lg:items-end">
             <div>
@@ -178,7 +187,15 @@ export default async function HomePage() {
           </div>
         </section>
         </VisualSection>
-      ) : null}
+    ),
+  };
+
+  return (
+    <>
+      <HomePageJsonLd />
+      <div className="w-full bg-[var(--visriva-page-mint,#E6EFE3)]">
+        <HomeLayoutSeed layout={globals.home_layout} />
+        <HomeOrderedSections layout={globals.home_layout} sections={homeSections} />
       </div>
     </>
   );

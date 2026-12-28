@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { SiteGlobals } from "@/lib/site-globals-types";
 import { HOME_SECTION_LABELS, type HomeSectionId } from "@/lib/site-globals-types";
 import { AdminHomeSectionEditor } from "@/components/admin/AdminHomeSectionEditor";
@@ -34,7 +35,14 @@ export function AdminHomeLayout({
         </p>
       </AdminGuideCallout>
       <p className="section-kicker">Homepage section order</p>
-      <p className="text-sm text-mist">Use ↑ ↓ on each block to reorder homepage sections. Hide, delete, or restore from the drawer. Save footer & stats below to publish.</p>
+      <p className="text-sm text-mist">
+        Use ↑ ↓ on each block to reorder homepage sections. Hide, delete, or restore from the drawer. Then{" "}
+        <strong className="text-champagne">Save all site globals</strong> below — or use{" "}
+        <Link href="/?edit=1" target="_blank" className="font-semibold text-[#0B5A3D] underline">
+          live homepage editor
+        </Link>{" "}
+        (drag dock on the right, then Publish live).
+      </p>
       {ordered.map((slot, index) => {
         const id = slot.id as HomeSectionId;
         return (
