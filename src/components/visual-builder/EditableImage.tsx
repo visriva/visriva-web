@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { CmsImage } from "@/components/CmsImage";
 import { useRef, useState } from "react";
 import { IMAGE_PRESET_HINTS, type VisualImageSlot } from "@/lib/visual-builder-types";
 import { useVisualBuilderOptional } from "@/components/visual-builder/VisualBuilderProvider";
@@ -40,7 +40,7 @@ export function EditableImage({
   async function onPick(file: File) {
     if (!vb) return;
     const form = new FormData();
-    form.append("file", file);
+    form.append("image", file);
     form.append("slot", fieldKey);
     const res = await fetch("/api/admin/upload-image", { method: "POST", body: form });
     const body = await res.json().catch(() => ({}));
@@ -53,9 +53,17 @@ export function EditableImage({
   const shell = (
     <>
       {fill ? (
-        <Image src={liveSrc} alt={liveAlt} fill className={className} sizes={sizes} priority={priority} />
+        <CmsImage src={liveSrc} alt={liveAlt} fill className={className} sizes={sizes} priority={priority} />
       ) : (
-        <Image src={liveSrc} alt={liveAlt} width={width ?? 800} height={height ?? 600} className={className} priority={priority} sizes={sizes} />
+        <CmsImage
+          src={liveSrc}
+          alt={liveAlt}
+          width={width ?? 800}
+          height={height ?? 600}
+          className={className}
+          priority={priority}
+          sizes={sizes}
+        />
       )}
       {edit ? (
         <>

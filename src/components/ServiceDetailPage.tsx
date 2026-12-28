@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { CmsImage } from "@/components/CmsImage";
 import { ArrowUpRightIcon } from "@/components/ArrowUpRightIcon";
 import { SwipeLettersLink } from "@/components/ui";
 import { categoryMeta } from "@/lib/services";
@@ -38,7 +38,7 @@ export function ServiceDetailPage({ service }: { service: Service }) {
             </div>
           </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border-2 border-[#203F30] bg-[#DCE9D8] shadow-[10px_10px_0_0_#203F30]">
-            <Image src={service.image} alt={service.name} fill sizes="(min-width:1024px) 44vw, 92vw" className="object-cover" priority />
+            <CmsImage src={service.image} alt={service.name} fill sizes="(min-width:1024px) 44vw, 92vw" className="object-cover" priority />
           </div>
         </div>
       </section>

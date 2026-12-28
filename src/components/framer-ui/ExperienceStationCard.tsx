@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { CmsImage } from "@/components/CmsImage";
 import type { Service } from "@/lib/services";
 import { categoryMeta } from "@/lib/services";
 import { servicePagePath } from "@/lib/service-seo-url";
@@ -29,7 +29,7 @@ export function ExperienceStationCard({
         className={`flex min-h-0 flex-col overflow-hidden rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] shadow-[8px_8px_0_0_#203F30] ${className}`}
       >
         <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden border-b-2 border-[#203F30] bg-[#DCE9D8]">
-          <Image
+          <CmsImage
             src={service.image}
             alt={service.name}
             fill

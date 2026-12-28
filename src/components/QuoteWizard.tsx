@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { CmsImage } from "@/components/CmsImage";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -252,7 +252,7 @@ export function QuoteWizard({ catalog, bookable }: QuoteWizardProps) {
                   const canBook=service.bookable!==false;
                   return <article key={service.id} className={"group relative overflow-hidden rounded-[1.4rem] border bg-[#FFFEF8] transition-all duration-300 " + (active ? "border-[#A88F3E] shadow-[0_15px_42px_rgba(39,67,48,.13)] ring-1 ring-[#A88F3E]/30" : "border-[#D7E2D3] shadow-[0_10px_30px_rgba(39,67,48,.045)] hover:-translate-y-1 hover:border-[#B8CBB4] hover:shadow-[0_18px_44px_rgba(39,67,48,.1)]") + (!canBook ? " opacity-60" : "")}>
                     <div className="relative h-48 overflow-hidden bg-[#DCE9D8]">
-                      <Image src={service.image} alt={service.name} fill sizes="(min-width:1536px) 30vw,(min-width:768px) 45vw,100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.045]"/>
+                      <CmsImage src={service.image} alt={service.name} fill sizes="(min-width:1536px) 30vw,(min-width:768px) 45vw,100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.045]"/>
                       <div className="absolute inset-0 bg-gradient-to-t from-[#142F23]/75 via-[#142F23]/10 to-transparent"/>
                       <span className="absolute left-4 top-4 rounded-full border border-white/60 bg-[#F8F7EF]/90 px-3 py-1.5 text-[9px] font-bold uppercase tracking-[.16em] text-[#355642]">{categoryMeta[service.category].label}</span>
                       {recommendedIds.includes(service.id)&&draft.eventType?<span className="absolute right-4 top-4 rounded-full border border-[#F5E7B4]/80 bg-[#D8C47B] px-3 py-1.5 text-[8px] font-bold uppercase tracking-[.14em] text-[#203F30]">Suggested</span>:null}

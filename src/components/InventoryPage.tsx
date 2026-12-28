@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { CmsImage } from "@/components/CmsImage";
 import Link from "next/link";
 import { LiquidButton } from "@/components/ui/LiquidButton";
 import type { Service } from "@/lib/services";
@@ -51,7 +52,7 @@ export function InventoryPage({
   return (
     <main className="overflow-hidden bg-[#E7EFE3] text-[#203F30]">
       <section className="relative isolate min-h-[680px] overflow-hidden bg-[#163D2C] pt-28 text-[#F8F7EF]">
-        <Image src={pageHeroImage} alt={pageHeroAlt} fill priority sizes="100vw" className="absolute inset-0 -z-20 object-cover" />
+        <CmsImage src={pageHeroImage} alt={pageHeroAlt} fill priority sizes="100vw" className="absolute inset-0 -z-20 object-cover" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(13,42,29,.94)_0%,rgba(13,42,29,.76)_42%,rgba(13,42,29,.18)_100%)]" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#102F22]/75 via-transparent to-[#102F22]/10" />
         <div className="relative mx-auto flex min-h-[550px] max-w-[1500px] flex-col justify-center px-5 pb-20 pt-16 sm:px-8 lg:px-12">
@@ -117,7 +118,7 @@ export function InventoryPage({
             {services.map((service, index) => (
               <article key={service.id} className="group overflow-hidden rounded-[1.65rem] border border-[#D8E2D4] bg-white shadow-[0_14px_45px_rgba(31,57,43,.06)] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_25px_65px_rgba(31,57,43,.13)]">
                 <div className="relative h-[290px] overflow-hidden bg-[#DCE9D8]">
-                  <Image src={service.image} alt={service.name} fill sizes="(min-width:1280px) 33vw,(min-width:768px) 50vw,100vw" className="object-cover transition duration-700 group-hover:scale-105" />
+                  <CmsImage src={service.image} alt={service.name} fill sizes="(min-width:1280px) 33vw,(min-width:768px) 50vw,100vw" className="object-cover transition duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#102F22]/80 via-[#102F22]/5 to-transparent" />
                   <span className="absolute left-5 top-5 rounded-full border border-white/60 bg-[#F8F7EF]/90 px-3 py-2 text-[9px] font-bold uppercase tracking-[.16em] text-[#355642]">Visriva · {String(index + 1).padStart(2, "0")}</span>
                   {service.comingSoon || service.bookable === false ? <span className="absolute right-5 top-5 rounded-full bg-[#203F30]/90 px-3 py-2 text-[9px] font-bold uppercase tracking-[.14em] text-white">Ask us</span> : <span className="absolute right-5 top-5 rounded-full bg-[#DCC77D] px-3 py-2 text-[9px] font-bold uppercase tracking-[.14em] text-[#203F30]">Bookable</span>}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Image from "next/image";
+import { CmsImage } from "@/components/CmsImage";
 import Link from "next/link";
 import { ExperienceDeck } from "@/components/ExperienceDeck";
 import { Hero } from "@/components/Hero";
@@ -77,7 +77,7 @@ export default async function HomePage() {
           <div className="mx-auto grid max-w-[1500px] items-center gap-12 lg:grid-cols-[.95fr_1.05fr]">
             <Reveal className="relative">
               <div className="relative min-h-[420px] overflow-hidden rounded-2xl border-2 border-[#203F30] shadow-[8px_8px_0_0_#203F30] sm:min-h-[540px]">
-                <Image src={brand_story.image_url || "/images/party.jpg"} alt={brand_story.image_alt} fill sizes="(min-width:1024px) 48vw,100vw" className="object-cover" />
+                <CmsImage src={brand_story.image_url || "/images/party.jpg"} alt={brand_story.image_alt} fill sizes="(min-width:1024px) 48vw,100vw" className="object-cover" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#173d2b]/65 via-transparent to-transparent" />
                 <div className="absolute bottom-6 left-6 right-6 rounded-xl border-2 border-[#203F30] bg-[#f8f7ef] p-5 shadow-[4px_4px_0_0_#203F30] sm:right-auto sm:max-w-sm">
                   <p className="section-kicker">{brand_story.overlay_kicker}</p>

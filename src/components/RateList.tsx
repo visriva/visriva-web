@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import { CmsImage } from "@/components/CmsImage";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import type { Service, ServiceCategory } from "@/lib/services";
@@ -139,7 +139,7 @@ export function RateList({
                     className="object-cover transition duration-700 group-hover:scale-[1.03]"
                   />
                 ) : (
-                  <Image
+                  <CmsImage
                     src={vb?.image(serviceTextKey(service.id, "image"), service.image) ?? service.image}
                     alt={service.name}
                     fill
