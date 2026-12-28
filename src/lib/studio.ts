@@ -1,6 +1,6 @@
 import "server-only";
 import { connection } from "next/server";
-import { revalidatePath } from "next/cache";
+import { revalidateLiveSite } from "@/lib/revalidate-live-site";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { EMPTY_STUDIO_PAGE_STATE, type StudioPageKey, type StudioPageState } from "@/lib/studio-types";
 
@@ -59,17 +59,5 @@ export async function publishStudioState(pageKey: StudioPageKey, state: StudioPa
     );
   if (error) throw new Error(error.message);
 
-  if (pageKey === "home") revalidatePath("/");
-  if (pageKey === "qr") revalidatePath("/qr");
-  if (pageKey === "reviews") revalidatePath("/reviews");
-  if (pageKey === "services") {
-    revalidatePath("/photo-booths");
-    revalidatePath("/services/photo-booth");
-    revalidatePath("/ai-merchandise");
-    revalidatePath("/games-vr");
-    revalidatePath("/services/magnet-station");
-    revalidatePath("/services/tote-tshirt-station");
-    revalidatePath("/services/mug-printing");
-    revalidatePath("/services/keychain-station");
-  }
+  revalidateLiveSite(pageKey === "home" ? { slug: "home" } : undefined);
 }

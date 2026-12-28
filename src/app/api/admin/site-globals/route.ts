@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/require-admin";
 import { createAdminClient } from "@/lib/supabase-admin";
+import { revalidateLiveSite } from "@/lib/revalidate-live-site";
 import { mergeSiteGlobals, type SiteGlobals } from "@/lib/site-globals-types";
 
 export async function GET() {
@@ -34,11 +34,7 @@ export async function PATCH(request: Request) {
 
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
 
-  revalidateTag("site-globals", "max");
-  revalidatePath("/");
-  revalidatePath("/rate-card");
-  revalidatePath("/gallery");
-  revalidatePath("/about");
+  revalidateLiveSite();
 
-  return NextResponse.json({ globals });
+  return NextResponse.json({ globals, syncedAt: new Date().toISOString() });
 }

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/require-admin";
+import { revalidateLiveSite } from "@/lib/revalidate-live-site";
 import { mergeQrPageContent, type QrPageContent } from "@/lib/qr-content-types";
 import { createAdminClient } from "@/lib/supabase-admin";
 

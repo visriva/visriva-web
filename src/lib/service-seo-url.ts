@@ -11,14 +11,13 @@ const SILO_PATH_BY_ID: Record<string, string> = {
   "ai-station": "/services/ai-photo-booth",
 };
 
-export function servicePublicUrl(service: { id: string; category: ServiceCategory }): string {
+/** Relative path for in-app links (every catalogue item gets a dedicated page). */
+export function servicePagePath(service: { id: string; category: ServiceCategory }): string {
   const silo = SILO_PATH_BY_ID[service.id];
-  if (silo) return `${siteUrl}${silo}`;
-  if (service.category === "photo-booths") {
-    return `${siteUrl}/services/photo-booth`;
-  }
-  if (service.category === "games") {
-    return `${siteUrl}/games-vr`;
-  }
-  return `${siteUrl}/ai-merchandise`;
+  if (silo) return silo;
+  return `/services/${service.id}`;
+}
+
+export function servicePublicUrl(service: { id: string; category: ServiceCategory }): string {
+  return `${siteUrl}${servicePagePath(service)}`;
 }

@@ -120,10 +120,11 @@ export function Hero({ pageContent }: { pageContent?: HeroPageContent | null }) 
             </div>
             <div className="grid grid-cols-3 gap-2 p-2 pt-4">
               {highlights.map((highlight, index) => (
-                <button
-                  type="button"
+                <Link
                   key={highlight.title}
-                  onClick={() => setActive(index)}
+                  href={highlight.href}
+                  onMouseEnter={() => setActive(index)}
+                  onFocus={() => setActive(index)}
                   className={`rounded-lg border-2 px-2 py-2.5 text-left text-[9px] font-bold uppercase tracking-[.1em] transition-all sm:px-3 sm:py-3 sm:text-[10px] ${
                     active === index
                       ? "border-[#203F30] bg-[#E5EDDF] text-[#203F30] shadow-[4px_4px_0_0_#203F30]"
@@ -134,7 +135,7 @@ export function Hero({ pageContent }: { pageContent?: HeroPageContent | null }) 
                   <span className="mt-1 block font-normal opacity-75">
                     {index === 0 ? "Capture" : index === 1 ? "Customise" : "Play"}
                   </span>
-                </button>
+                </Link>
               ))}
             </div>
           </div>

@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
 import { publishVisualBuilderDraft } from "@/lib/visual-builder";
+import { revalidateLiveSite } from "@/lib/revalidate-live-site";
 import { EMPTY_VISUAL_STATE, type VisualBuilderPageKey, type VisualBuilderState } from "@/lib/visual-builder-types";
 import { requireAdmin } from "@/lib/require-admin";
 
@@ -25,26 +25,9 @@ export async function POST(request: Request) {
   try {
     await publishVisualBuilderDraft(pageKey as VisualBuilderPageKey, state);
 
-    if (pageKey === "home") {
-      revalidateTag("website-pages", "max");
-      revalidateTag("website-page-home", "max");
-      revalidateTag("site-globals", "max");
-      revalidatePath("/");
-    }
-    if (pageKey === "qr") revalidatePath("/qr");
-    if (pageKey === "reviews") revalidatePath("/reviews");
-    if (pageKey === "services") {
-      revalidatePath("/photo-booths");
-      revalidatePath("/services/photo-booth");
-      revalidatePath("/ai-merchandise");
-      revalidatePath("/games-vr");
-      revalidatePath("/services/magnet-station");
-      revalidatePath("/services/tote-tshirt-station");
-      revalidatePath("/services/mug-printing");
-      revalidatePath("/services/keychain-station");
-    }
+    revalidateLiveSite(pageKey === "home" ? { slug: "home" } : undefined);
 
-    return NextResponse.json({ ok: true, pageKey });
+    return NextResponse.json({ ok: true, pageKey, syncedAt: new Date().toISOString() });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Publish failed.";
     return NextResponse.json({ error: message }, { status: 500 });

@@ -165,8 +165,9 @@ export async function saveServiceRow(input: ServiceInput, existingId?: string) {
       snapshot: data,
       published_by: "admin",
     });
-    revalidatePublicServices();
   }
+
+  revalidatePublicServices();
 
   return { data: data as ServiceRow };
 }

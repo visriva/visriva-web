@@ -139,18 +139,10 @@ export function VisualBuilderProvider({ children }: { children: React.ReactNode 
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      const pubRes = await fetch(`/api/visual-builder/runtime?page=${pageKey}`);
-      const pubBody = pubRes.ok ? await pubRes.json() : null;
-      const pub = pubBody?.state as VisualBuilderState | undefined;
-      const pubHas =
-        pub &&
-        (Object.keys(pub.texts ?? {}).length > 0 ||
-          Object.keys(pub.images ?? {}).length > 0 ||
-          (pub.home_layout && pub.home_layout.sections?.length));
-      if (!cancelled && pubHas) {
-        dispatch({ type: "set", next: pub });
+      if (!isAdmin || !editorOn) {
+        dispatch({ type: "set", next: { ...EMPTY_VISUAL_STATE } });
+        return;
       }
-      if (!isAdmin || !editorOn) return;
       const local = localStorage.getItem(`${STORAGE_DRAFT}-${pageKey}`);
       if (local) {
         try {
@@ -228,6 +220,8 @@ export function VisualBuilderProvider({ children }: { children: React.ReactNode 
     }
   }, [history.present, pageKey]);
 
+  const useLiveOverrides = isAdmin && editorOn;
+
   const value = useMemo<Ctx>(
     () => ({
       pageKey,
@@ -240,9 +234,9 @@ export function VisualBuilderProvider({ children }: { children: React.ReactNode 
       setEditorOn: setEditorOnWrapped,
       setPreviewMode,
       setViewport,
-      text: (key, fallback) => history.present.texts[key] ?? fallback,
-      image: (key, fallback) => history.present.images[key]?.url ?? fallback,
-      imageAlt: (key, fallback) => history.present.images[key]?.alt ?? fallback,
+      text: (key, fallback) => (useLiveOverrides ? (history.present.texts[key] ?? fallback) : fallback),
+      image: (key, fallback) => (useLiveOverrides ? (history.present.images[key]?.url ?? fallback) : fallback),
+      imageAlt: (key, fallback) => (useLiveOverrides ? (history.present.images[key]?.alt ?? fallback) : fallback),
       setText: (key, value) => patch((s) => ({ ...s, texts: { ...s.texts, [key]: value } })),
       setImage: (key, slot) => patch((s) => ({ ...s, images: { ...s.images, [key]: slot } })),
       undo: () => dispatch({ type: "undo" }),
@@ -278,7 +272,7 @@ export function VisualBuilderProvider({ children }: { children: React.ReactNode 
         })),
       initHomeLayout,
     }),
-    [pageKey, isAdmin, editorOn, previewMode, viewport, history, patch, publish, publishing, setEditorOnWrapped, initHomeLayout],
+    [pageKey, isAdmin, editorOn, previewMode, viewport, history, patch, publish, publishing, setEditorOnWrapped, initHomeLayout, useLiveOverrides],
   );
 
   return (

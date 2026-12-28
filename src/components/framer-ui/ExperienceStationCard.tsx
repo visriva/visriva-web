@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { Service } from "@/lib/services";
 import { categoryMeta } from "@/lib/services";
+import { servicePagePath } from "@/lib/service-seo-url";
 import { SwipeLettersLink } from "@/components/ui";
 
 export function ExperienceStationCard({
@@ -115,10 +116,10 @@ export function ExperienceStationCard({
             </div>
 
             <Link
-              href={categoryMeta[service.category].href}
+              href={servicePagePath(service)}
               className="mt-3 inline-block min-h-[1.25rem] text-[10px] font-semibold uppercase tracking-[.12em] text-[#947D34] underline decoration-[#C9A227]/50 underline-offset-4 hover:text-[#5C4A1F]"
             >
-              Explore {categoryMeta[service.category].label}
+              Explore {service.name}
             </Link>
           </div>
         </div>

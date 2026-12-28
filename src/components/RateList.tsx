@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import type { Service, ServiceCategory } from "@/lib/services";
 import { BouncyNavPill } from "@/components/FramerSuite";
@@ -8,6 +9,7 @@ import { SwipeLettersLink } from "@/components/ui";
 import { LiquidButton } from "@/components/ui/LiquidButton";
 import { editorialShadowGutter } from "@/lib/editorial-ui";
 import { categoryMeta } from "@/lib/services";
+import { servicePagePath } from "@/lib/service-seo-url";
 import { EditableImage } from "@/components/visual-builder/EditableImage";
 import { EditableText } from "@/components/visual-builder/EditableText";
 import { useVisualBuilderOptional } from "@/components/visual-builder/VisualBuilderProvider";
@@ -287,24 +289,32 @@ export function RateList({
                   </div>
                 </div>
 
-                <div className={`${isPro ? "mt-auto pt-5" : "mt-5"} flex items-center justify-between gap-3`}>
-                  {unavailable ? (
-                    <span className="text-[10px] text-[#839284]">Ask the studio about availability</span>
-                  ) : inCatalogShell ? (
-                    <LiquidButton
-                      href={`/quote?services=${service.id}`}
-                      variant="solid"
-                      className="w-full justify-center py-3.5 text-[10px] font-bold tracking-[.14em]"
-                    >
-                      Add to event brief
-                    </LiquidButton>
-                  ) : (
-                    <SwipeLettersLink
-                      href={`/quote?services=${service.id}`}
-                      label="Add to event brief"
-                      className={`text-[10px] ${isPro ? "w-full justify-center px-5 py-3.5" : "w-full px-5 py-3.5"}`}
-                    />
-                  )}
+                <div className={`${isPro ? "mt-auto pt-5" : "mt-5"} flex flex-col gap-2`}>
+                  <div className="flex items-center justify-between gap-3">
+                    {unavailable ? (
+                      <span className="text-[10px] text-[#839284]">Ask the studio about availability</span>
+                    ) : inCatalogShell ? (
+                      <LiquidButton
+                        href={`/quote?services=${service.id}`}
+                        variant="solid"
+                        className="w-full justify-center py-3.5 text-[10px] font-bold tracking-[.14em]"
+                      >
+                        Add to event brief
+                      </LiquidButton>
+                    ) : (
+                      <SwipeLettersLink
+                        href={`/quote?services=${service.id}`}
+                        label="Add to event brief"
+                        className={`text-[10px] ${isPro ? "w-full justify-center px-5 py-3.5" : "w-full px-5 py-3.5"}`}
+                      />
+                    )}
+                  </div>
+                  <Link
+                    href={servicePagePath(service)}
+                    className="text-center text-[10px] font-semibold uppercase tracking-[.12em] text-[#947D34] underline decoration-[#C9A227]/50 underline-offset-4 hover:text-[#5C4A1F]"
+                  >
+                    Explore station
+                  </Link>
                 </div>
               </div>
             </article>

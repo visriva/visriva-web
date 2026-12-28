@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { revalidatePath, revalidateTag } from "next/cache";
 import { requireAdmin } from "@/lib/require-admin";
 import { createAdminClient } from "@/lib/supabase-admin";
+import { revalidateLiveSite } from "@/lib/revalidate-live-site";
 import { WEBSITE_PAGE_SEEDS } from "@/lib/website-page-seeds";
 
 const allowed = new Set(["home", "photo-booths", "ai-merchandise", "games-vr", "about", "gallery", "rate-card", "client-requirements", "quote"]);
@@ -60,11 +60,7 @@ export async function PATCH(request: Request) {
   const { data, error } = await supabase.from("website_pages").upsert(row, { onConflict: "slug" }).select("*").single();
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
-  const path = slug === "home" ? "/" : `/${slug}`;
-  revalidateTag("website-pages", "max");
-  revalidateTag(`website-page-${slug}`, "max");
-  revalidatePath(path);
-  revalidatePath("/sitemap.xml");
+  revalidateLiveSite({ slug });
 
-  return NextResponse.json({ page: data });
+  return NextResponse.json({ page: data, syncedAt: new Date().toISOString() });
 }

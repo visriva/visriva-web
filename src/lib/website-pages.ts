@@ -1,6 +1,8 @@
 import "server-only";
+import { unstable_cache } from "next/cache";
 import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
+import { WEBSITE_PAGES_TAG } from "@/lib/revalidate-live-site";
 import { WEBSITE_PAGE_SEEDS } from "@/lib/website-page-seeds";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
@@ -46,7 +48,7 @@ export type WebsitePage = {
   updated_at?: string;
 };
 
-export async function getWebsitePage(slug: string): Promise<WebsitePage | null> {
+async function loadPublishedWebsitePage(slug: string): Promise<WebsitePage | null> {
   const supabase = createAdminClient();
   if (!supabase) return null;
 
@@ -59,6 +61,14 @@ export async function getWebsitePage(slug: string): Promise<WebsitePage | null> 
 
   if (error || !data) return null;
   return data as WebsitePage;
+}
+
+export async function getWebsitePage(slug: string): Promise<WebsitePage | null> {
+  const loader = unstable_cache(() => loadPublishedWebsitePage(slug), [`website-page-${slug}`], {
+    tags: [WEBSITE_PAGES_TAG, `website-page-${slug}`],
+    revalidate: 60,
+  });
+  return loader();
 }
 
 export async function getWebsitePagesAdmin(): Promise<WebsitePagesLoadResult> {

@@ -30,7 +30,7 @@ export async function PATCH(request: Request, context: Context) {
   const saved = await saveServiceRow({ ...parsed, id }, id);
   if ("error" in saved) return NextResponse.json({ error: saved.error }, { status: 500 });
 
-  if (parsed.publish_status === "published") revalidatePublicServices();
+  revalidatePublicServices();
 
-  return NextResponse.json({ service: saved.data });
+  return NextResponse.json({ service: saved.data, syncedAt: new Date().toISOString() });
 }

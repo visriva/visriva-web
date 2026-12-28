@@ -3,8 +3,7 @@ import { connection } from "next/server";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { mergeHomeContentFromTexts } from "@/lib/visual-builder-home";
 import { mergeSiteGlobals, type SiteGlobals } from "@/lib/site-globals-types";
-import { revalidateTag } from "next/cache";
-import { SERVICE_CATALOG_TAG } from "@/lib/services-catalog";
+import { revalidateLiveSite } from "@/lib/revalidate-live-site";
 import { EMPTY_VISUAL_STATE, type VisualBuilderPageKey, type VisualBuilderState } from "@/lib/visual-builder-types";
 
 function parseState(raw: unknown): VisualBuilderState {
@@ -101,8 +100,7 @@ export async function publishVisualBuilderDraft(pageKey: VisualBuilderPageKey, s
       if (!match || !slot.url) continue;
       await supabase.from("services").update({ image_path: slot.url }).eq("id", match[1]);
     }
-    revalidateTag(SERVICE_CATALOG_TAG, "max");
-    revalidateTag("site-globals", "max");
+    revalidateLiveSite({ slug: "home" });
   }
 
   const { error } = await supabase
