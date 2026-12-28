@@ -30,6 +30,13 @@ export function getFreeStackIntegrations(): IntegrationRow[] {
       hint: "Verify visriva.com in Resend, set RESEND_FROM to alerts@visriva.com, then add RESEND_API_KEY.",
     },
     {
+      id: "oracle-sms",
+      name: "Oracle SMS relay",
+      connected: Boolean(process.env.ORACLE_RELAY_URL?.trim() && process.env.ORACLE_RELAY_SECRET?.trim()),
+      envKeys: ["ORACLE_RELAY_URL", "ORACLE_RELAY_SECRET"],
+      hint: "HTTPS relay on visriva-oracle (see docs/ORACLE_SMS_RELAY.md). Test: POST /api/admin/sms/test",
+    },
+    {
       id: "umami",
       name: "Umami analytics",
       connected: Boolean(

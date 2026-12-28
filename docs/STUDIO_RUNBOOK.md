@@ -31,3 +31,7 @@
 ## Integrations status
 
 `/admin` dashboard → **Integrations status** card lists Resend, Umami, PostHog, Supabase env wiring.
+
+## Client SMS (Oracle relay)
+
+See `docs/ORACLE_SMS_RELAY.md`. Set `ORACLE_RELAY_URL` + `ORACLE_RELAY_SECRET` on the Worker. Test with admin `POST /api/admin/sms/test`.

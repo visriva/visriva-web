@@ -1,0 +1,14 @@
+{
+  "name": "visriva-oracle-sms-relay",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Secret-gated SMS relay for visriva.com → Android SMS gateway on Oracle",
+  "scripts": {
+    "start": "node index.mjs",
+    "dev": "node --watch index.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

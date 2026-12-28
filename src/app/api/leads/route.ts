@@ -4,6 +4,7 @@ import { estimateWithLookup } from "@/lib/services";
 import { getPublishedCatalog } from "@/lib/services-catalog";
 import { createPublicClient } from "@/lib/supabase-public";
 import { isValidIndianMobile } from "@/lib/validation";
+import { smsLeadReceived } from "@/lib/sms-client-notify";
 
 type Incoming = {
   selected?: Record<string, unknown>;
@@ -135,6 +136,8 @@ export async function POST(request: Request) {
     console.error("Lead insert failed", error.message);
     return NextResponse.json({ error: "We could not save your enquiry. Please try again or contact Visriva on WhatsApp." }, { status: 503 });
   }
+
+  void smsLeadReceived(phone, contactName);
 
   return NextResponse.json({ ok: true, saved: true });
 }
