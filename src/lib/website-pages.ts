@@ -77,3 +77,25 @@ export async function getWebsitePagesAdmin(): Promise<WebsitePagesLoadResult> {
   if (!supabase) return { pages: [], dbError: null, configured: false };
   return loadOrSeedWebsitePages(supabase);
 }
+
+/** Clears CMS copy/media for a route slug (keeps the page row; sets draft). */
+export function blankWebsitePage(slug: string, name: string): WebsitePage {
+  return {
+    slug,
+    name,
+    status: "draft",
+    eyebrow: "",
+    hero_title: "",
+    hero_accent: "",
+    hero_description: "",
+    hero_image: "",
+    hero_alt: "",
+    intro_title: "",
+    intro_copy: "",
+    closing_title: "",
+    closing_copy: "",
+    seo_title: "",
+    seo_description: "",
+    og_image: "",
+  };
+}

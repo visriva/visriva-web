@@ -48,6 +48,21 @@ export function AdminServicesBrowser({ rows, embedded }: { rows: ServiceRow[]; e
     window.location.reload();
   }
 
+  async function bulkDelete() {
+    const ids = Array.from(selected);
+    if (!ids.length) return;
+    if (!confirm(`Permanently delete ${ids.length} service(s) from the catalogue and live site?`)) return;
+    setBulkPending(true);
+    const response = await fetch("/api/admin/services/bulk-delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ ids }),
+    });
+    setBulkPending(false);
+    if (response.ok) setSelected(new Set());
+    window.location.reload();
+  }
+
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -92,7 +107,7 @@ export function AdminServicesBrowser({ rows, embedded }: { rows: ServiceRow[]; e
         </select>
       </div>
 
-      {embedded && selected.size ? (
+      {selected.size ? (
         <div className="mt-4 flex flex-wrap items-center gap-2 rounded-xl border-2 border-[#203F30] bg-[#DCE8DF] px-4 py-3">
           <span className="text-xs font-semibold text-[#203F30]">{selected.size} selected</span>
           {(["published", "draft", "preview", "archived"] as PublishStatus[]).map((s) => (
@@ -106,6 +121,14 @@ export function AdminServicesBrowser({ rows, embedded }: { rows: ServiceRow[]; e
               {s}
             </button>
           ))}
+          <button
+            type="button"
+            disabled={bulkPending}
+            onClick={() => void bulkDelete()}
+            className="min-h-10 rounded-full border-2 border-red-500/50 bg-red-950/10 px-3 text-[10px] font-bold uppercase tracking-wider text-red-300"
+          >
+            Delete forever
+          </button>
           <button type="button" onClick={() => setSelected(new Set())} className="text-[10px] uppercase tracking-wider text-[#4d6358] underline">
             Clear
           </button>
@@ -116,18 +139,16 @@ export function AdminServicesBrowser({ rows, embedded }: { rows: ServiceRow[]; e
         <table className="min-w-[960px] w-full text-left text-sm">
           <thead className="bg-[#DCE8DF] font-royal text-[0.6rem] uppercase tracking-[0.18em] text-[#6d5710]">
             <tr>
-              {embedded ? (
-                <th className="px-3 py-3 font-normal">
-                  <input
-                    type="checkbox"
-                    aria-label="Select all services"
-                    checked={filtered.length > 0 && filtered.every((r) => selected.has(r.id))}
-                    onChange={(e) =>
-                      setSelected(e.target.checked ? new Set(filtered.map((r) => r.id)) : new Set())
-                    }
-                  />
-                </th>
-              ) : null}
+              <th className="px-3 py-3 font-normal">
+                <input
+                  type="checkbox"
+                  aria-label="Select all services"
+                  checked={filtered.length > 0 && filtered.every((r) => selected.has(r.id))}
+                  onChange={(e) =>
+                    setSelected(e.target.checked ? new Set(filtered.map((r) => r.id)) : new Set())
+                  }
+                />
+              </th>
               {["Service", "Category", "Status", "Price", "Sort", ""].map((heading) => (
                 <th key={heading} className="px-4 py-3 font-normal">
                   {heading}
@@ -138,23 +159,21 @@ export function AdminServicesBrowser({ rows, embedded }: { rows: ServiceRow[]; e
           <tbody>
             {filtered.map((row) => (
               <tr key={row.id} className="border-t border-[#203F30]/15 align-top">
-                {embedded ? (
-                  <td className="px-3 py-4">
-                    <input
-                      type="checkbox"
-                      aria-label={`Select ${row.name}`}
-                      checked={selected.has(row.id)}
-                      onChange={(e) =>
-                        setSelected((prev) => {
-                          const next = new Set(prev);
-                          if (e.target.checked) next.add(row.id);
-                          else next.delete(row.id);
-                          return next;
-                        })
-                      }
-                    />
-                  </td>
-                ) : null}
+                <td className="px-3 py-4">
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${row.name}`}
+                    checked={selected.has(row.id)}
+                    onChange={(e) =>
+                      setSelected((prev) => {
+                        const next = new Set(prev);
+                        if (e.target.checked) next.add(row.id);
+                        else next.delete(row.id);
+                        return next;
+                      })
+                    }
+                  />
+                </td>
                 <td className="px-4 py-4 text-cream">
                   <div>{row.name}</div>
                   <div className="text-mist">{row.id}</div>
@@ -173,7 +192,7 @@ export function AdminServicesBrowser({ rows, embedded }: { rows: ServiceRow[]; e
             ))}
             {!filtered.length ? (
               <tr>
-                <td colSpan={6} className="px-4 py-10 text-mist">
+                <td colSpan={7} className="px-4 py-10 text-mist">
                   No services match.
                 </td>
               </tr>

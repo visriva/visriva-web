@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/require-admin";
 import { createAdminClient } from "@/lib/supabase-admin";
 import { revalidateLiveSite } from "@/lib/revalidate-live-site";
+import { blankWebsitePage, type WebsitePage } from "@/lib/website-pages";
 import { WEBSITE_PAGE_SEEDS } from "@/lib/website-page-seeds";
 
 const allowed = new Set(["home", "photo-booths", "ai-merchandise", "games-vr", "about", "gallery", "rate-card", "client-requirements", "quote"]);
@@ -63,4 +64,26 @@ export async function PATCH(request: Request) {
   revalidateLiveSite({ slug });
 
   return NextResponse.json({ page: data, syncedAt: new Date().toISOString() });
+}
+
+export async function DELETE(request: Request) {
+  const gate = await requireAdmin();
+  if (gate.response) return gate.response;
+
+  const body = (await request.json().catch(() => null)) as { slug?: string } | null;
+  const slug = String(body?.slug ?? "");
+  const seed = WEBSITE_PAGE_SEEDS.find((row) => row.slug === slug);
+  if (!seed) return NextResponse.json({ error: "Unknown page." }, { status: 400 });
+
+  const blank = blankWebsitePage(seed.slug, seed.name);
+  const supabase = createAdminClient();
+  if (!supabase) return NextResponse.json({ error: "Supabase is not configured." }, { status: 503 });
+
+  const row: WebsitePage = { ...blank, updated_at: new Date().toISOString() };
+  const { data, error } = await supabase.from("website_pages").upsert(row, { onConflict: "slug" }).select("*").single();
+  if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+
+  revalidateLiveSite({ slug });
+
+  return NextResponse.json({ page: data, cleared: true });
 }

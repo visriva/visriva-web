@@ -28,6 +28,14 @@ export function AdminSiteGlobals({ initial }: { initial: SiteGlobals }) {
     });
   }
 
+  function removeStat(index: number) {
+    setGlobals((g) => ({ ...g, stats: g.stats.filter((_, i) => i !== index) }));
+  }
+
+  function addStat() {
+    setGlobals((g) => ({ ...g, stats: [...g.stats, { label: "New stat", value: 0, suffix: "" }] }));
+  }
+
   async function save() {
     setPending(true);
     setError("");
@@ -128,12 +136,18 @@ export function AdminSiteGlobals({ initial }: { initial: SiteGlobals }) {
       <div className="space-y-3">
         <p className="font-royal text-[10px] uppercase tracking-wider text-gold">Stat counters</p>
         {globals.stats.map((stat, i) => (
-          <div key={i} className="grid gap-2 rounded-xl border border-gold/15 p-3 md:grid-cols-3">
+          <div key={i} className="grid gap-2 rounded-xl border border-gold/15 p-3 md:grid-cols-[1fr_1fr_1fr_auto]">
             <input className="field" placeholder="Label" value={stat.label} onChange={(e) => patchStat(i, "label", e.target.value)} />
             <input className="field" type="number" placeholder="Value" value={stat.value} onChange={(e) => patchStat(i, "value", Number(e.target.value) || 0)} />
             <input className="field" placeholder="Suffix" value={stat.suffix} onChange={(e) => patchStat(i, "suffix", e.target.value)} />
+            <button type="button" onClick={() => removeStat(i)} className="rounded-full border border-red-400/40 px-3 py-2 text-[10px] font-bold uppercase tracking-wider text-red-300">
+              Delete
+            </button>
           </div>
         ))}
+        <button type="button" onClick={addStat} className="rounded-full border border-gold/30 px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-gold">
+          Add stat
+        </button>
       </div>
 
       {error ? <p className="text-sm text-red-300">{error}</p> : null}

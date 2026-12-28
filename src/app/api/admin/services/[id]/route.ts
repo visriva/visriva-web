@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/require-admin";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { parseServiceBody, saveServiceRow } from "@/lib/admin-service-mutate";
+import { deleteServiceRow, parseServiceBody, saveServiceRow } from "@/lib/admin-service-mutate";
 import { revalidatePublicServices } from "@/lib/revalidate-catalog";
 
 type Context = { params: Promise<{ id: string }> };
@@ -33,4 +33,15 @@ export async function PATCH(request: Request, context: Context) {
   revalidatePublicServices();
 
   return NextResponse.json({ service: saved.data, syncedAt: new Date().toISOString() });
+}
+
+export async function DELETE(_request: Request, context: Context) {
+  const gate = await requireAdmin();
+  if (gate.response) return gate.response;
+  const { id } = await context.params;
+
+  const result = await deleteServiceRow(id);
+  if ("error" in result) return NextResponse.json({ error: result.error }, { status: 400 });
+
+  return NextResponse.json({ ok: true, deletedId: id });
 }

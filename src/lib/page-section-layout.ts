@@ -58,6 +58,14 @@ export function restoreSection(layout: PageLayoutState, id: string): PageLayoutS
   };
 }
 
+/** Remove a section from the archived list permanently (no restore). */
+export function purgeSection(layout: PageLayoutState, id: string): PageLayoutState {
+  return {
+    ...layout,
+    archived: layout.archived.filter((s) => s.id !== id),
+  };
+}
+
 export function ensureLayout(ids: readonly string[], layout?: PageLayoutState | null): PageLayoutState {
   if (!layout?.sections?.length) {
     return {

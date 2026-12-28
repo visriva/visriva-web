@@ -18,6 +18,7 @@ import {
 import { clearAdminDraft, stashAdminDraft } from "@/lib/admin-draft-storage";
 import {
   deleteSection,
+  purgeSection,
   moveListItem,
   moveSection,
   restoreSection,
@@ -112,6 +113,7 @@ export function AdminQrCms({ initial }: { initial: QrPageContent }) {
       <AdminRestoreSectionsDrawer
         archived={archivedLabels}
         onRestore={(id) => setLayout(restoreSection(content.layout, id))}
+        onPurge={(id) => setLayout(purgeSection(content.layout, id))}
       />
 
       <AdminFloatingSaveBar dirty={dirty} pending={pending} notice={notice} error={error} previewHref="/qr" onSave={save} />

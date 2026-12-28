@@ -6,7 +6,7 @@ import { AdminHomeSectionEditor } from "@/components/admin/AdminHomeSectionEdito
 import { AdminRestoreSectionsDrawer } from "@/components/admin/AdminRestoreSectionsDrawer";
 import { AdminSectionShell } from "@/components/admin/AdminSectionShell";
 import { AdminGuideCallout } from "@/components/admin/AdminGuideCallout";
-import { deleteSection, moveSection, restoreSection, sortSections, toggleSectionVisibility } from "@/lib/page-section-layout";
+import { deleteSection, moveSection, purgeSection, restoreSection, sortSections, toggleSectionVisibility } from "@/lib/page-section-layout";
 
 export function AdminHomeLayout({
   globals,
@@ -57,7 +57,11 @@ export function AdminHomeLayout({
           </AdminSectionShell>
         );
       })}
-      <AdminRestoreSectionsDrawer archived={archived} onRestore={(id) => setLayout(restoreSection(globals.home_layout, id))} />
+      <AdminRestoreSectionsDrawer
+        archived={archived}
+        onRestore={(id) => setLayout(restoreSection(globals.home_layout, id))}
+        onPurge={(id) => setLayout(purgeSection(globals.home_layout, id))}
+      />
     </div>
   );
 }

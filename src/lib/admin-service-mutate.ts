@@ -206,6 +206,34 @@ export async function setServicePublishStatus(id: string, publish_status: Publis
   return { data: data as ServiceRow };
 }
 
+export async function deleteServiceRow(id: string) {
+  const clean = cleanServiceId(id);
+  if (!clean) return { error: "Invalid service id." };
+
+  const supabase = createAdminClient();
+  if (!supabase) return { error: "Supabase is not configured." };
+
+  const { error } = await supabase.from("services").delete().eq("id", clean);
+  if (error) return { error: error.message };
+
+  revalidatePublicServices();
+  return { ok: true as const };
+}
+
+export async function deleteServiceRows(ids: string[]) {
+  const unique = Array.from(new Set(ids.map((id) => cleanServiceId(id)).filter(Boolean) as string[]));
+  if (!unique.length) return { error: "No valid service ids." };
+
+  const supabase = createAdminClient();
+  if (!supabase) return { error: "Supabase is not configured." };
+
+  const { error } = await supabase.from("services").delete().in("id", unique);
+  if (error) return { error: error.message };
+
+  revalidatePublicServices();
+  return { deleted: unique.length };
+}
+
 export async function uploadServiceImage(id: string, file: File) {
   const supabase = createAdminClient();
   if (!supabase) return { error: "Supabase is not configured." };

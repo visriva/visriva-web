@@ -13,6 +13,7 @@ import {
 } from "@/lib/about-content-types";
 import {
   deleteSection,
+  purgeSection,
   moveListItem,
   moveSection,
   restoreSection,
@@ -337,7 +338,11 @@ export function AdminAboutLayout({
         }
         return shell;
       })}
-      <AdminRestoreSectionsDrawer archived={archived} onRestore={(id) => setLayout(restoreSection(globals.about_layout, id))} />
+      <AdminRestoreSectionsDrawer
+        archived={archived}
+        onRestore={(id) => setLayout(restoreSection(globals.about_layout, id))}
+        onPurge={(id) => setLayout(purgeSection(globals.about_layout, id))}
+      />
     </div>
   );
 }

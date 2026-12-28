@@ -94,6 +94,23 @@ export function AdminServiceEditor({ mode, initial }: Props) {
     router.refresh();
   }
 
+  async function deleteService() {
+    if (mode !== "edit" || !form.id) return;
+    const typed = form.name.trim() || form.id;
+    if (!confirm(`Permanently delete “${typed}” from the catalogue and live site?`)) return;
+    setPending(true);
+    setError("");
+    const response = await fetch(`/api/admin/services/${encodeURIComponent(form.id)}`, { method: "DELETE" });
+    const body = (await response.json()) as { error?: string };
+    setPending(false);
+    if (!response.ok) {
+      setError(body.error || "Could not delete service.");
+      return;
+    }
+    router.replace("/admin/services");
+    router.refresh();
+  }
+
   async function setStatus(next: PublishStatus) {
     setPending(true);
     setError("");
@@ -283,6 +300,17 @@ export function AdminServiceEditor({ mode, initial }: Props) {
 
       {error ? <p className="text-sm text-gold-2">{error}</p> : null}
       {message ? <p className="text-sm text-champagne">{message}</p> : null}
+
+      {mode === "edit" ? (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => void deleteService()}
+          className="mt-4 block rounded-full border border-red-400/50 px-6 py-3 text-[0.68rem] uppercase tracking-[0.18em] text-red-300 disabled:opacity-50"
+        >
+          Delete service permanently
+        </button>
+      ) : null}
 
       <button
         type="submit"
