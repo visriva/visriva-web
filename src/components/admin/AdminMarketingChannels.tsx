@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Activity, MapPinned, Instagram, Users, RefreshCw, MessageSquareText } from "lucide-react";
+import { Activity, MapPinned, Images, Users, RefreshCw, MessageSquareText } from "lucide-react";
 import { MARKETING_CHANNELS, type ChannelReport } from "@/lib/marketing-channels";
 import { adminSagePanel, adminSageTitle, adminSageKicker } from "@/lib/admin-editorial-ui";
 
-const icons = { ga4: Activity, gbp: MapPinned, instagram: Instagram, facebook: Users, whatsapp: MessageSquareText };
+const icons = { ga4: Activity, gbp: MapPinned, instagram: Images, facebook: Users, whatsapp: MessageSquareText };
 const fmt = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 });
 const dateFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 function date(value: string) { return dateFmt.format(new Date(value + "T00:00:00Z")); }
