@@ -18,6 +18,7 @@ import { getGoogleReviewSettings } from "@/lib/google-review";
 import { HomeFeaturedSection } from "@/components/visual-builder/HomeFeaturedSection";
 import { HomeLayoutSeed } from "@/components/visual-builder/HomeLayoutSeed";
 import { VisualSection } from "@/components/visual-builder/VisualSection";
+import { HomeContextualServiceIntro } from "@/components/HomeContextualServiceIntro";
 import { HomePageJsonLd } from "@/components/seo/HomePageJsonLd";
 
 export const revalidate = 120;
@@ -196,6 +197,7 @@ export default async function HomePage() {
       <div className="w-full bg-[var(--visriva-page-mint,#E6EFE3)]">
         <HomeLayoutSeed layout={globals.home_layout} />
         <HomeOrderedSections layout={globals.home_layout} sections={homeSections} />
+        <HomeContextualServiceIntro />
       </div>
     </>
   );

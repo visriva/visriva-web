@@ -27,9 +27,14 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [
       // Preserve legacy URLs that already have Google Search Console visibility.
-      { source: "/ai-photo-booth-experiences", destination: "/photo-booths", permanent: true },
+      { source: "/ai-photo-booth-experiences", destination: "/services/ai-photo-booth", permanent: true },
       { source: "/vr-engagement", destination: "/games-vr", permanent: true },
-      { source: "/wedding-photo-booth-bangalore", destination: "/photo-booths", permanent: true },
+      { source: "/wedding-photo-booth-bangalore", destination: "/services/photo-booth", permanent: true },
+      { source: "/instant-photobooth-bengaluru", destination: "/services/photo-booth", permanent: true },
+      { source: "/photo-booth", destination: "/services/photo-booth", permanent: true },
+      { source: "/corporate-photo-booth-bangalore", destination: "/services/photo-booth", permanent: true },
+      { source: "/live-magnet-station-wedding", destination: "/services/magnet-station", permanent: true },
+      { source: "/event-gifting-station-bangalore", destination: "/ai-merchandise", permanent: true },
 
       { source: "/classic", destination: "/", permanent: true },
       { source: "/classic/:path*", destination: "/", permanent: true },

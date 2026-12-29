@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { InventoryPage } from "@/components/InventoryPage";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
 import { PhotoBoothFaq } from "@/components/PhotoBoothFaq";
 import { PhotoBoothTopicalSeoSection } from "@/components/PhotoBoothTopicalSeoSection";
 import { PricingEstimatorSection } from "@/components/PricingEstimatorSection";
@@ -18,9 +19,9 @@ const PHOTO_BOOTH_GSC_KEYWORDS = [
   "photo booth rental for events bengaluru",
 ] as const;
 
-const DEFAULT_TITLE = "Instant Photo Booth Rental Bengaluru | 11-Second Prints | Visriva";
+const DEFAULT_TITLE = "Photo Booth Rental in Bangalore (Bengaluru)";
 const DEFAULT_DESCRIPTION =
-  "Book Visriva's high-speed instant photo booth for weddings and corporate events in Bengaluru. Lightning-fast 11-second photo strips, professional crew, and custom branding.";
+  "Compare hosted DSLR, iPad and AI photo booth rentals in Bangalore. Instant prints, personalised branding and event-specific packages for corporate events and weddings.";
 
 const highlights = [
   { number: "01", title: "11-second prints", body: "DNP dye-sub strips dry fast so queues stay short at corporate and wedding guest counts." },
@@ -36,9 +37,9 @@ export function generateMetadata(): Metadata {
     keywords: [...PHOTO_BOOTH_GSC_KEYWORDS, ...(Array.isArray(base.keywords) ? base.keywords : [])],
     openGraph: {
       ...base.openGraph,
-      title: "Instant Photo Booth Rental Bengaluru | Visriva Live Station",
+      title: "Photo Booth Rental in Bangalore | Visriva Live Station",
       description:
-        "High-speed 11-second photo strip prints for weddings and corporate events in Bangalore.",
+        "Hosted DSLR, iPad and AI photo booths for Bangalore events, with personalised print and digital options.",
       url: `${siteUrl}/services/photo-booth`,
       siteName: "Visriva Live Station",
     },
@@ -51,11 +52,12 @@ export default async function PhotoBoothServicePage() {
   return (
     <>
       <PhotoBoothServiceJsonLd canonicalPath="/services/photo-booth" />
+      <BreadcrumbJsonLd items={[{ name: "Home", href: "/" }, { name: "Photo Booth Rental", href: "/services/photo-booth" }]} />
       <InventoryPage
         eyebrow="Visriva Live Station · Instant prints"
-        title="Instant Photo Booth Rental in"
+        title="Photo Booth Rental in"
         accent="Bengaluru."
-        description="Visriva Live Station delivers high-speed instant photo booth experiences for weddings and corporate events across Bengaluru. Finished photo strips in approximately 11 seconds — fast enough for large celebrations."
+        description="Hosted DSLR, iPad and AI photo booth experiences for weddings, corporate events and brand activations in Bangalore (Bengaluru). Choose digital memories or instant printed keepsakes, with custom branding and on-site crew."
         heroImage="/images/party.jpg"
         heroAlt="Guests celebrating together at a lively event"
         introTitle="Built for speed, hosted for your guest list."
