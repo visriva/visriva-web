@@ -23,6 +23,8 @@ export type AdminNavItem = {
 export const adminNav: AdminNavItem[] = [
   { href: "/admin", label: "Dashboard", ready: true, icon: "dashboard" },
   { href: "/admin/marketing", label: "Marketing intelligence", ready: true, icon: "marketing" },
+  { href: "/admin/social", label: "Social insights", ready: true, icon: "marketing" },
+  { href: "/admin/whatsapp", label: "WhatsApp Studio", ready: true, icon: "leads" },
   { href: "/admin/leads", label: "Enquiries & leads", ready: true, icon: "leads" },
   { href: "/admin/website", label: "Website CMS", ready: true, icon: "website" },
   { href: "/admin/home-intro", label: "Home reload intro", ready: true, icon: "homeIntro" },
@@ -42,6 +44,8 @@ export const adminNav: AdminNavItem[] = [
 export const adminMobileTabs: { href: string; label: string }[] = [
   { href: "/admin", label: "Dashboard" },
   { href: "/admin/marketing", label: "Marketing" },
+  { href: "/admin/social", label: "Social" },
+  { href: "/admin/whatsapp", label: "WhatsApp" },
   { href: "/admin/leads", label: "Enquiries" },
   { href: "/admin/website", label: "Website CMS" },
   { href: "/admin/home-intro", label: "Home intro" },

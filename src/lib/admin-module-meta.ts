@@ -2,6 +2,8 @@
 export const adminModuleBlurbs: Record<string, string> = {
   "/admin": "KPIs, pipeline, and studio launchpad",
   "/admin/marketing": "Organic search KPIs, keyword rankings, and opportunities from Google Search Console",
+  "/admin/social": "Instagram, Facebook and WhatsApp channel metrics",
+  "/admin/whatsapp": "Edit bot menus, prompts and quick replies with preview",
   "/admin/leads": "Enquiry inbox with WhatsApp reply",
   "/admin/website": "Hero, globals, home layout, team & about",
   "/admin/home-intro": "Sage splash on every homepage reload",

@@ -1,16 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Activity, MapPinned, Instagram, Users, RefreshCw } from "lucide-react";
+import { Activity, MapPinned, Instagram, Users, RefreshCw, MessageSquareText } from "lucide-react";
 import { MARKETING_CHANNELS, type ChannelReport } from "@/lib/marketing-channels";
 import { adminSagePanel, adminSageTitle, adminSageKicker } from "@/lib/admin-editorial-ui";
 
-const icons = { ga4: Activity, gbp: MapPinned, instagram: Instagram, facebook: Users };
+const icons = { ga4: Activity, gbp: MapPinned, instagram: Instagram, facebook: Users, whatsapp: MessageSquareText };
 const fmt = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 1 });
 const dateFmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "UTC" });
 function date(value: string) { return dateFmt.format(new Date(value + "T00:00:00Z")); }
 
-export function AdminMarketingChannels() {
+export function AdminMarketingChannels({ onlySocial = false }: { onlySocial?: boolean }) {
   const [reports, setReports] = useState<ChannelReport[]>([]);
   const [refresh, setRefresh] = useState(0);
   const [loading, setLoading] = useState(true);
@@ -40,7 +40,7 @@ export function AdminMarketingChannels() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className={adminSageKicker}>Marketing channels</p>
-          <h2 className={`mt-1 text-3xl ${adminSageTitle}`}>Traffic, local & social</h2>
+          <h2 className={`mt-1 text-3xl ${adminSageTitle}`}>{onlySocial ? "Social channels" : "Traffic, local & social"}</h2>
         </div>
         <button type="button" onClick={() => setRefresh(v => v + 1)} disabled={loading} className="inline-flex min-h-10 items-center gap-2 rounded-full border-2 border-[#203F30] bg-[#DCE8DF] px-4 py-2 text-xs font-semibold text-[#203F30] disabled:opacity-50">
           <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden /> Refresh channels
@@ -48,7 +48,7 @@ export function AdminMarketingChannels() {
       </div>
       {error && <p role="alert" className="rounded-lg border border-[#C9A227] bg-[#F4F0DF] px-4 py-3 text-sm text-[#6d5710]">{error}</p>}
       <div className="grid gap-5 xl:grid-cols-2">
-        {MARKETING_CHANNELS.map(channel => {
+        {MARKETING_CHANNELS.filter(channel => !onlySocial || ["facebook", "instagram", "whatsapp"].includes(channel.id)).map(channel => {
           const Icon = icons[channel.id];
           const report = reports.find(r => r.source === channel.id);
           const snapshot = report?.snapshots[0];
@@ -72,7 +72,7 @@ export function AdminMarketingChannels() {
               <div className="p-5">
                 {snapshot ? (
                   <>
-                    <p className="mb-4 text-xs text-[#4d6358]">{snapshot.account_label} · {snapshot.period_start && snapshot.period_end ? `${date(snapshot.period_start)} – ${date(snapshot.period_end)}` : "Account snapshot"} · Saved {date(snapshot.report_date)}</p>
+                    <p className="mb-4 text-xs text-[#4d6358]">{snapshot.account_label} · {snapshot.period_start && snapshot.period_end ? `${date(snapshot.period_start)} – ${date(snapshot.period_end)}` : channel.id === "whatsapp" ? "Daily activity" : "Account snapshot"} · Saved {date(snapshot.report_date)}</p>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                       {channel.metrics.map(m => {
                         const value = snapshot.metrics[m.key];

@@ -15,6 +15,7 @@ export const MARKETING_CHANNELS = [
   ] },
   { id: "instagram", name: "Instagram", description: "@visriva.co account performance", metrics: [
     { key: "followers", label: "Followers" },
+    { key: "following", label: "Following" },
     { key: "media_count", label: "Published media" },
     { key: "reach", label: "Reach" },
     { key: "views", label: "Views" },
@@ -25,6 +26,14 @@ export const MARKETING_CHANNELS = [
     { key: "page_likes", label: "Page likes" },
     { key: "views", label: "Views" },
     { key: "interactions", label: "Interactions" },
+  ] },
+  { id: "whatsapp", name: "WhatsApp Business", description: "Bot activity (daily message events)", metrics: [
+    { key: "incoming_messages", label: "Incoming messages" },
+    { key: "bot_replies", label: "Bot replies" },
+    { key: "booking_enquiries", label: "Booking messages" },
+    { key: "photo_requests", label: "Photo requests" },
+    { key: "review_requests", label: "Review requests" },
+    { key: "general_enquiries", label: "General messages" },
   ] },
 ] as const;
 
