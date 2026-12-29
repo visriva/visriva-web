@@ -1,9 +1,7 @@
-import { getPublishedServices } from "@/lib/services-catalog";
 import { contactEmail, facebookUrl, instagramUrl, linkedinUrl, phoneTel, siteUrl, twitterUrl } from "@/lib/site";
 import { whatsAppNumber } from "@/lib/whatsapp";
 
-export async function JsonLd() {
-  const services = await getPublishedServices();
+export function JsonLd() {
   const number = whatsAppNumber();
   const email = contactEmail;
   const sameAs = [instagramUrl, twitterUrl, facebookUrl, linkedinUrl].filter(Boolean);
@@ -36,7 +34,7 @@ export async function JsonLd() {
           { "@type": "City", name: "Hyderabad" },
           { "@type": "City", name: "Chennai" },
           { "@type": "City", name: "Pune" },
-          { "@type": "City", name: "Goa" }
+          { "@type": "AdministrativeArea", name: "Goa" }
         ],
         priceRange: "₹₹₹",
         telephone: phoneTel || (number ? `+${number}` : undefined),
@@ -53,28 +51,6 @@ export async function JsonLd() {
           "Live event merchandise",
           "Photo magnet and keychain stations"
         ],
-        hasOfferCatalog: {
-          "@type": "OfferCatalog",
-          name: "Visriva Event Experiences",
-          itemListElement: services
-            .filter((service) => service.bookable !== false)
-            .map((service, index) => ({
-              "@type": "Offer",
-              position: index + 1,
-              name: service.name,
-              description: service.summary,
-              priceCurrency: "INR",
-              ...(service.fromPrice != null ? { price: service.fromPrice } : {}),
-              ...(service.unitPrice != null ? { price: service.unitPrice } : {}),
-              url: `${siteUrl}${
-                service.category === "photo-booths"
-                  ? "/photo-booths"
-                  : service.category === "games"
-                    ? "/games-vr"
-                    : "/ai-merchandise"
-              }`
-            }))
-        }
       },
       {
         "@type": "WebSite",
@@ -83,11 +59,6 @@ export async function JsonLd() {
         name: "Visriva",
         publisher: { "@id": businessId },
         inLanguage: "en-IN",
-        potentialAction: {
-          "@type": "SearchAction",
-          target: `${siteUrl}/rate-card?q={search_term_string}`,
-          "query-input": "required name=search_term_string",
-        },
       },
       {
         "@type": "WebPage",

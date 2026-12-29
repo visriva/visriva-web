@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { InventoryPage } from "@/components/InventoryPage";
 import { PolicyStrip } from "@/components/PolicyStrip";
 import { pageMeta } from "@/lib/seo";
+import { BreadcrumbJsonLd } from "@/components/seo/BreadcrumbJsonLd";
+import { safeJsonLdStringify, visrivaAreaServed, visrivaBusinessProviderRef } from "@/lib/schema-business";
+import { siteUrl } from "@/lib/site";
 import { getPublishedCatalog } from "@/lib/services-catalog";
 import { getWebsitePage } from "@/lib/website-pages";
 
@@ -20,6 +23,22 @@ export default async function GamesPage() {
   const [catalog, pageContent] = await Promise.all([getPublishedCatalog(), getWebsitePage("games-vr")]);
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: safeJsonLdStringify({
+            "@context": "https://schema.org",
+            "@type": "Service",
+            "@id": `${siteUrl}/games-vr#service`,
+            url: `${siteUrl}/games-vr`,
+            name: "VR Engagement and Interactive Games",
+            description: "Hosted virtual reality and interactive game stations for corporate events, brand activations and celebrations in Bengaluru and across India.",
+            provider: visrivaBusinessProviderRef(),
+            areaServed: visrivaAreaServed(),
+          }),
+        }}
+      />
+      <BreadcrumbJsonLd items={[{ name: "Home", href: "/" }, { name: "VR & Interactive Games", href: "/games-vr" }]} />
       <InventoryPage
         pageContent={pageContent}
         eyebrow="VR engagement · Interactive games"

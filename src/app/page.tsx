@@ -192,7 +192,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <HomePageJsonLd />
+      <HomePageJsonLd services={catalog.list} />
       <div className="w-full bg-[var(--visriva-page-mint,#E6EFE3)]">
         <HomeLayoutSeed layout={globals.home_layout} />
         <HomeOrderedSections layout={globals.home_layout} sections={homeSections} />

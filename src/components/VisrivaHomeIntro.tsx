@@ -27,7 +27,8 @@ function VisrivaHomeIntroInner({ config }: { config: HomeIntroView }) {
   }, []);
 
   useLayoutEffect(() => {
-    if (!config.enabled || pathname !== "/" || skipBuilder) {
+    const desktopMotion = window.matchMedia("(min-width: 1024px) and (prefers-reduced-motion: no-preference)").matches;
+    if (!config.enabled || pathname !== "/" || skipBuilder || !desktopMotion || !document.documentElement.classList.contains("visriva-intro-pending")) {
       releaseVisrivaHomeChrome();
       setVisible(false);
       return;
@@ -39,8 +40,7 @@ function VisrivaHomeIntroInner({ config }: { config: HomeIntroView }) {
 
   useEffect(() => {
     if (!visible || exiting) return;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const hold = reduce ? 1200 : config.duration_ms;
+    const hold = Math.min(config.duration_ms, 600);
     const auto = window.setTimeout(dismiss, hold);
     return () => window.clearTimeout(auto);
   }, [visible, exiting, dismiss, config.duration_ms]);
@@ -52,7 +52,7 @@ function VisrivaHomeIntroInner({ config }: { config: HomeIntroView }) {
 
   useEffect(() => {
     if (pathname !== "/") return;
-    const failsafe = window.setTimeout(() => releaseVisrivaHomeChrome(), config.duration_ms + 2500);
+    const failsafe = window.setTimeout(() => releaseVisrivaHomeChrome(), Math.min(config.duration_ms, 600) + 500);
     return () => window.clearTimeout(failsafe);
   }, [pathname, config.duration_ms]);
 
@@ -96,7 +96,7 @@ function VisrivaHomeIntroInner({ config }: { config: HomeIntroView }) {
   );
 }
 
-/** Full-screen home presentation on every visit and reload. */
+/** Short desktop home presentation when the initial splash is still pending. */
 export function VisrivaHomeIntro({ config }: { config?: HomeIntroView }) {
   const intro = config ?? DEFAULT_HOME_INTRO;
   return (

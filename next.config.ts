@@ -26,8 +26,10 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
+      // Keep the canonical apex domain and preserve paths and query parameters.
+      { source: "/:path*", has: [{ type: "host", value: "www\\.visriva\\.com" }], destination: "https://visriva.com/:path*", permanent: true },
       // Preserve legacy URLs that already have Google Search Console visibility.
-      { source: "/ai-photo-booth-experiences", destination: "/photo-booths", permanent: true },
+      { source: "/ai-photo-booth-experiences", destination: "/services/ai-photo-booth", permanent: true },
       { source: "/vr-engagement", destination: "/games-vr", permanent: true },
       { source: "/wedding-photo-booth-bangalore", destination: "/photo-booths", permanent: true },
 
