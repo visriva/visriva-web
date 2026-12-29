@@ -68,7 +68,7 @@ export async function JsonLd() {
               ...(service.unitPrice != null ? { price: service.unitPrice } : {}),
               url: `${siteUrl}${
                 service.category === "photo-booths"
-                  ? "/photo-booths"
+                  ? (service.id === "ai-photo-booth" || service.id === "ai-station" ? "/services/ai-photo-booth" : "/services/photo-booth")
                   : service.category === "games"
                     ? "/games-vr"
                     : "/ai-merchandise"

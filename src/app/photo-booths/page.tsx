@@ -22,16 +22,16 @@ const PHOTO_BOOTH_KEYWORDS = [
   "wedding photo booth bangalore",
 ] as const;
 
-const DEFAULT_TITLE = "Best Photo Booth Rental in Bengaluru | 11s Instant Prints | Visriva";
+const DEFAULT_TITLE = "Photo Booth Rental in Bengaluru";
 const DEFAULT_DESCRIPTION =
-  "Looking for the best photo booth rental in Bengaluru? Visriva Live Station offers instant 2x6 photo strip printing, custom templates, and high-speed DSLR/iPad booths for weddings and corporate events.";
+  "Explore hosted photo booth rentals with DSLR and iPad capture, instant photo strip printing and custom templates for Bengaluru weddings and corporate events.";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [page, catalog] = await Promise.all([getWebsitePage("photo-booths"), getPublishedCatalog()]);
   const defaultPhotoBooth = catalog.list.find((s) => s.id === "unlimited-dslr");
   const seoTitle = page?.seo_title || DEFAULT_TITLE;
   const seoDesc = page?.seo_description || DEFAULT_DESCRIPTION;
-  const base = pageMeta(seoTitle, seoDesc, "/photo-booths");
+  const base = pageMeta(seoTitle, seoDesc, "/services/photo-booth");
 
   return {
     ...base,
@@ -40,7 +40,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ...base.openGraph,
       title: page?.seo_title || "Visriva Live Station | Photo Booth Rental Bengaluru",
       description: page?.seo_description || defaultPhotoBooth?.summary || "Instant photo booth activations with 11-second print cycles for weddings and corporate events in Bangalore.",
-      url: `${siteUrl}/photo-booths`,
+      url: `${siteUrl}/services/photo-booth`,
       siteName: "Visriva Live Station",
     },
   };
@@ -56,11 +56,11 @@ export default async function PhotoBoothsPage() {
   const [catalog, pageContent] = await Promise.all([getPublishedCatalog(), getWebsitePage("photo-booths")]);
   return (
     <>
-      <PhotoBoothServiceJsonLd />
+      <PhotoBoothServiceJsonLd canonicalPath="/services/photo-booth" />
       <BreadcrumbJsonLd
         items={[
           { name: "Home", href: "/" },
-          { name: "Photo Booths", href: "/photo-booths" },
+          { name: "Photo Booths", href: "/services/photo-booth" },
         ]}
       />
       <InventoryPage

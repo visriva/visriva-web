@@ -19,7 +19,7 @@ const AI_PHOTO_BOOTH_KEYWORDS = [
   "ai photo booth cost bengaluru",
 ] as const;
 
-const DEFAULT_TITLE = "AI Photo Booth Rental Bengaluru | Visriva Live Station";
+const DEFAULT_TITLE = "AI Photo Booth Rental in Bangalore (Bengaluru)";
 const DEFAULT_DESCRIPTION =
   "AI photo booth with custom brand themes, DSLR/iPad capture, instant physical prints and QR download for weddings and corporate events in Bengaluru.";
 
@@ -62,7 +62,7 @@ export default async function AiPhotoBoothPage() {
       />
       <InventoryPage
         eyebrow="AI photo experience · Bengaluru"
-        title="AI Photo Booth in"
+        title="AI Photo Booth Rental in"
         accent="Bengaluru."
         description="Give guests a keepsake they did not know they were going to make. Visriva's AI photo booth captures DSLR or iPad frames, transforms them with your brand's visual language, and prints or sends the result instantly."
         heroImage="/images/workshop.jpg"

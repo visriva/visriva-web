@@ -12,7 +12,6 @@ const SERVICE_PATHS = [
 
 const paths = [
   "",
-  "/photo-booths",
   ...SERVICE_PATHS,
   "/ai-merchandise",
   "/games-vr",
@@ -30,7 +29,6 @@ const priority: Record<string, number> = {
   "": 1,
   "/quote": 0.95,
   "/rate-card": 0.9,
-  "/photo-booths": 0.9,
   "/services/photo-booth": 0.9,
   "/services/ai-photo-booth": 0.9,
   "/services/magnet-station": 0.9,
@@ -44,13 +42,11 @@ const priority: Record<string, number> = {
   "/reviews": 0.85,
 };
 
-const weeklyPaths = new Set<string>(["", ...SERVICE_PATHS, "/photo-booths", "/reserve"]);
+const weeklyPaths = new Set<string>(["", ...SERVICE_PATHS, "/reserve"]);
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   return paths.map((path) => ({
     url: `${siteUrl}${path || "/"}`,
-    lastModified: now,
     changeFrequency: weeklyPaths.has(path) ? "weekly" : "monthly",
     priority: priority[path] ?? 0.7,
   }));

@@ -100,7 +100,7 @@ export const navigation: NavItem[] = [
     href: "/#experiences",
     label: "Experiences",
     children: [
-      { href: "/photo-booths", label: "Photo Booths", note: "From ₹15,000" },
+      { href: "/services/photo-booth", label: "Photo Booths", note: "From ₹15,000" },
       { href: "/ai-merchandise", label: "AI & Merchandise", note: "From ₹25,000" },
       { href: "/games-vr", label: "Games & VR", note: "From ₹6,000" },
     ],

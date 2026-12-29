@@ -1,20 +1,21 @@
-import { phoneDisplay, siteUrl } from "@/lib/site";
+import { siteUrl } from "@/lib/site";
+import { safeJsonLdStringify, visrivaBusinessProviderRef } from "@/lib/schema-business";
 
 const AI_OVERVIEW_FAQ = [
   {
     question: "What is the print speed of Visriva's instant photo booth?",
     answer:
-      "Visriva's photo booths deliver finished photo strips in approximately 11 seconds, making them one of the fastest instant photo booth options available for events in Bengaluru.",
+      "The dye-sublimation printer cycle is approximately 11 seconds for a photo strip. Full guest-session throughput also depends on capture, posing, templates and handoff.",
   },
   {
     question: "Is the photo booth suitable for large corporate events in Bangalore?",
     answer:
-      "Yes. We regularly deploy multiple high-speed units with dedicated crew for corporate events, tech summits, and brand activations with 200–1000+ guests across Bengaluru.",
+      "Yes. Visriva can scope a hosted booth or multi-station setup for corporate events and brand activations. Share guest count, event duration and peak participation so the team can plan capacity.",
   },
   {
     question: "What is included in Visriva's photo booth rental package?",
     answer:
-      "Every package includes professional on-ground crew, high-speed printers, custom event-branded photo strips, unlimited prints during the booked hours, and a stylish booth setup.",
+      "Hosted packages vary by capture type, booked duration, print allowance, digital delivery and customisation. Some packages have a fixed print quota, and others include unlimited prints during confirmed hours. Check the selected package and written quote.",
   },
 ] as const;
 
@@ -31,16 +32,17 @@ const SUPPLEMENTAL_FAQ = [
   },
 ] as const;
 
-const FAQ = [...AI_OVERVIEW_FAQ, ...SUPPLEMENTAL_FAQ] as const;
+const FAQ = [...AI_OVERVIEW_FAQ, ...SUPPLEMENTAL_FAQ,
+  { question: "How much does photo booth rental cost in Bangalore?", answer: "Pricing depends on the booth type, event duration, guest count, print allowance and branding. See the current packages and rate card for starting prices. GST on business invoices and transport are additional; the team confirms the exact quote." },
+  { question: "How do I choose the right photo booth for my event?", answer: "Compare DSLR, iPad and AI booths according to capture style, print and digital outputs, guest flow and branding. Confirm package inclusions and venue requirements with Visriva before booking." },
+] as const;
 
 type PhotoBoothServiceJsonLdProps = {
-  /** Canonical service URL path, e.g. `/services/photo-booth` or `/photo-booths` */
+  /** Canonical service URL, shared by the legacy photo-booths landing. */
   canonicalPath?: string;
 };
 
-export function PhotoBoothServiceJsonLd({ canonicalPath = "/photo-booths" }: PhotoBoothServiceJsonLdProps) {
-  const number = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "").replace(/\D/g, "");
-  const email = process.env.NEXT_PUBLIC_CONTACT_EMAIL;
+export function PhotoBoothServiceJsonLd({ canonicalPath = "/services/photo-booth" }: PhotoBoothServiceJsonLdProps) {
   const pageUrl = `${siteUrl}${canonicalPath}`;
 
   const data = {
@@ -53,20 +55,7 @@ export function PhotoBoothServiceJsonLd({ canonicalPath = "/photo-booths" }: Pho
         url: pageUrl,
         description:
           "Premium instant photo booth rental with 11-second photo strip prints for weddings and corporate events in Bengaluru.",
-        provider: {
-          "@type": "LocalBusiness",
-          name: "Visriva Live Station",
-          url: siteUrl,
-          image: `${siteUrl}/brand/visriva-logo.png`,
-          ...(number ? { telephone: `+${number}` } : { telephone: phoneDisplay.replace(/\s/g, "") }),
-          ...(email ? { email } : {}),
-          address: {
-            "@type": "PostalAddress",
-            addressLocality: "Bengaluru",
-            addressRegion: "Karnataka",
-            addressCountry: "IN",
-          },
-        },
+        provider: visrivaBusinessProviderRef(),
         areaServed: { "@type": "City", name: "Bengaluru" },
       },
       {
@@ -84,7 +73,7 @@ export function PhotoBoothServiceJsonLd({ canonicalPath = "/photo-booths" }: Pho
   return (
     <script
       type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(data) }}
+      dangerouslySetInnerHTML={{ __html: safeJsonLdStringify(data) }}
     />
   );
 }
