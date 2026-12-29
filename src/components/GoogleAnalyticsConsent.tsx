@@ -5,12 +5,12 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 const MEASUREMENT_ID = "G-GTLC8F1PQD";
 const CONSENT_KEY = "visriva-ga4-consent-v1";
-const DISABLE_KEY = `ga-disable-${MEASUREMENT_ID}`;
+const DISABLE_KEY = `ga-disable-${MEASUREMENT_ID}` as const;
 type Choice = "granted" | "denied";
 type GoogleWindow = Window & {
   dataLayer?: unknown[];
   gtag?: (...args: unknown[]) => void;
-  [key: `ga-disable-${string}`]: boolean | undefined;
+  [DISABLE_KEY]?: boolean;
 };
 
 export function GoogleAnalyticsConsent() {
