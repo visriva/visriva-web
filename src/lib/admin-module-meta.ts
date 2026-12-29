@@ -1,6 +1,7 @@
 /** Short blurbs for admin dashboard module cards (keys match `adminNav` hrefs). */
 export const adminModuleBlurbs: Record<string, string> = {
   "/admin": "KPIs, pipeline, and studio launchpad",
+  "/admin/marketing": "Organic search KPIs, keyword rankings, and opportunities from Google Search Console",
   "/admin/leads": "Enquiry inbox with WhatsApp reply",
   "/admin/website": "Hero, globals, home layout, team & about",
   "/admin/home-intro": "Sage splash on every homepage reload",

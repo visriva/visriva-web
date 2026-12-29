@@ -61,6 +61,17 @@ export async function AdminDashboard() {
 
       <AdminOpsMetrics />
 
+      <Link href="/admin/marketing" className={`${adminSagePanel} flex flex-wrap items-center justify-between gap-4 px-5 py-5 transition hover:bg-[#DCE8DF] sm:px-6`}>
+        <div>
+          <p className={adminSageKicker}>Marketing intelligence</p>
+          <h2 className={`mt-1 text-2xl ${adminSageTitle}`}>Google Search Console</h2>
+          <p className="mt-1 text-sm text-[#4d6358]">See your latest organic search performance, keywords, and ranking opportunities.</p>
+        </div>
+        <span className="inline-flex items-center gap-2 rounded-full border-2 border-[#203F30] bg-[#DCE8DF] px-4 py-2 text-xs font-semibold text-[#203F30]">
+          Open analytics <ArrowUpRight className="h-4 w-4" aria-hidden />
+        </span>
+      </Link>
+
       {stats.readError ? (
         <p className="rounded-xl border-2 border-[#C9A227] bg-[#F4F0DF] px-4 py-3 text-sm text-[#6d5710]">
           Live KPIs need Supabase service role and migrations. Modules below still open for browsing.

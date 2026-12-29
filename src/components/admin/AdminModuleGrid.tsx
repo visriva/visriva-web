@@ -7,6 +7,7 @@ import {
   FolderKanban,
   IndianRupee,
   LayoutDashboard,
+  Activity,
   MessageSquareText,
   Package,
   Palette,
@@ -27,6 +28,7 @@ import { adminSagePanelFlat, adminSageKpiHighlight } from "@/lib/admin-editorial
 
 const icons = {
   dashboard: LayoutDashboard,
+  marketing: Activity,
   leads: MessageSquareText,
   website: FolderKanban,
   services: Wrench,

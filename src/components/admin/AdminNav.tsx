@@ -9,6 +9,7 @@ import {
   FolderKanban,
   IndianRupee,
   LayoutDashboard,
+  Activity,
   MessageSquareText,
   Package,
   QrCode,
@@ -26,6 +27,7 @@ import { adminSageSidebar } from "@/lib/admin-editorial-ui";
 
 const icons = {
   dashboard: LayoutDashboard,
+  marketing: Activity,
   leads: MessageSquareText,
   website: FolderKanban,
   services: Wrench,
