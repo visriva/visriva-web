@@ -15,6 +15,10 @@ export type AdminLead = {
   contact_name: string | null;
   company: string | null;
   phone: string | null;
+  source?: string | null;
+  headcount?: number | null;
+  whatsapp_opted_out_at?: string | null;
+  details?: { eventType?: string; budget?: string | null } | null;
   email: string | null;
   estimated_from: number | null;
 };
@@ -188,7 +192,8 @@ export function AdminLeadsClient({ initial }: { initial: AdminLead[] }) {
           </thead>
           <tbody>
             {filtered.map((lead) => {
-              const wa = waLink(lead.phone);
+              const wa = lead.whatsapp_opted_out_at ? null : waLink(lead.phone);
+              const serviceNames = Array.isArray(lead.services) ? lead.services.map((service) => service?.name).filter((name): name is string => typeof name === "string" && name.length > 0).join(", ") : "";
               return (
                 <tr key={lead.id} className="border-t border-[#203F30]/15 align-top">
                   <td className="px-3 py-4">
@@ -213,11 +218,17 @@ export function AdminLeadsClient({ initial }: { initial: AdminLead[] }) {
                     <div>{lead.contact_name || "—"}</div>
                     <div className="text-mist">{lead.company}</div>
                     <div>{lead.phone}</div>
+                    {lead.source === "whatsapp" ? <div className="mt-1 text-xs font-semibold text-[#203F30]">WhatsApp enquiry</div> : null}
+                    {lead.whatsapp_opted_out_at ? <div className="mt-1 text-xs font-semibold text-[#b42318]">WhatsApp opt-out — do not message</div> : null}
                     <div className="text-mist">{lead.email}</div>
                   </td>
                   <td className="px-4 py-4 text-mist">
                     {[lead.venue, lead.city].filter(Boolean).join(", ") || "—"}
                     <MotionHint date={lead.event_date} />
+                    {serviceNames ? <div className="mt-1 text-xs font-semibold text-[#203F30]">{serviceNames}</div> : null}
+                    {lead.source === "whatsapp" && typeof lead.details?.eventType === "string" ? <div className="mt-1 text-xs">{lead.details.eventType}</div> : null}
+                    {lead.headcount != null ? <div className="mt-1 text-xs">{lead.headcount} guests</div> : null}
+                    {lead.source === "whatsapp" && typeof lead.details?.budget === "string" ? <div className="mt-1 text-xs">Budget: {lead.details.budget}</div> : null}
                   </td>
                   <td className="px-4 py-4 text-gold-2">{lead.estimated_from != null ? inr(lead.estimated_from) : "—"}</td>
                   <td className="px-4 py-4">
