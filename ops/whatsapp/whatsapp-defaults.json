@@ -1,0 +1,27 @@
+{
+  "welcome": "Hi! Welcome to Visriva Live Station ✨\nMyself Drupitha, your virtual assistant. How can we help you?",
+  "menuButton": "Choose an option",
+  "menu": [
+    {"id":"quote","label":"Get a quotation","enabled":true,"reply":"Let's get your event details for a quote."},
+    {"id":"stations","label":"Explore live stations","enabled":true,"reply":"We offer DSLR, iPad and AI Photo Booths, fridge magnets, keychains, tote and T-shirt printing, mugs and VR. Explore https://www.visriva.com or reply QUOTE for a personalised estimate."},
+    {"id":"availability","label":"Check availability","enabled":true,"reply":"Let's share your event details with our team. Availability is confirmed by our team, not automatically."},
+    {"id":"photos","label":"Get event photos","enabled":true,"reply":"📸 Find your gallery or giveaway at https://www.visriva.com/qr. For a soft copy, send a clear photo of your print for our team."},
+    {"id":"review","label":"Leave a review","enabled":true,"reply":"Thank you for choosing Visriva! Share your experience: https://g.page/r/CS9tV1ZCiyjLEAI/review"},
+    {"id":"human","label":"Talk to our team","enabled":true,"reply":"Our team can help. Email visriva.work@gmail.com or share your enquiry at https://www.visriva.com/reserve."}
+  ],
+  "questions": {
+    "service":"Which live station are you interested in?",
+    "eventType":"What kind of event is it?",
+    "date":"When is your event? You can say 5 Jan, 05/01/2027, tomorrow or TBD.",
+    "name":"What name should we use for your enquiry?",
+    "city":"Which city is your event in?",
+    "venue":"Which venue or area? Reply SKIP if undecided.",
+    "guests":"Approximately how many guests are expected?",
+    "budget":"What's your approximate budget in ₹? Reply SKIP if unsure."
+  },
+  "faq":[
+    {"keywords":"price, cost, pricing","reply":"Get an instant estimate at https://www.visriva.com/reserve, or choose Get a quotation for a personalised enquiry."},
+    {"keywords":"location, where are you based","reply":"Visriva is based in Bengaluru. Share your event location so our team can confirm travel and availability."}
+  ],
+  "unknown":"I can help with quotes, availability, live stations, photos or reviews. Choose an option or tell me what you need."
+}
