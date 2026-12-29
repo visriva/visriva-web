@@ -20,7 +20,7 @@ export function VisrivaIntroStaticShell({ config }: { config?: HomeIntroView }) 
           width={96}
           height={96}
           className="h-20 w-20 object-contain sm:h-24 sm:w-24"
-          fetchPriority="high"
+          fetchPriority="low"
         />
         <div>
           <p className="font-royal text-[0.7rem] uppercase tracking-[0.36em] text-[#6d5710] sm:text-xs">{intro.kicker}</p>

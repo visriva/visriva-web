@@ -104,7 +104,7 @@ export function Hero({ pageContent }: { pageContent?: HeroPageContent | null }) 
                 fill
                 preset="hero"
                 priority
-                sizes="(min-width:1024px) 48vw, 92vw"
+                sizes="(min-width: 1280px) 600px, (min-width: 1024px) 48vw, 92vw"
                 className="ken-burns object-cover transition-opacity duration-500"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#193D2B]/80 via-transparent to-[#193D2B]/5" />

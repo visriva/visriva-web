@@ -1,32 +1,37 @@
-# Visriva
+# Visriva Live Station
 
-> Visriva is a Bengaluru-based event experience company providing hosted experiential stations for corporate events, weddings, brand activations and celebrations across India.
+> Visriva is a Bengaluru-based event experience company providing hosted photo booth rentals, AI photo experiences, live merchandise personalisation, VR engagement and interactive games for corporate events, weddings, brand activations and celebrations across India.
 
-## Official website
+Visriva operates from Bengaluru, Karnataka, India, and travels for event briefs across India. For current availability and event-specific pricing, consult the official rate card and request a quote.
 
-- https://visriva.com/
+## Official service pages
 
-## What Visriva offers
+- [Instant photo booth rental in Bengaluru](https://visriva.com/services/photo-booth): Hosted DSLR and iPad photo booths, event-branded photo strips and physical keepsakes.
+- [AI photo booth rental](https://visriva.com/services/ai-photo-booth): Custom AI portrait themes, physical prints and digital gallery downloads.
+- [Photo booth collection](https://visriva.com/photo-booths): Compare photo experience packages.
+- [Live fridge magnet stations](https://visriva.com/services/magnet-station): Personalised photo magnets for event guests.
+- [Live keychain stations](https://visriva.com/services/keychain-station): Custom event keepsakes.
+- [Live tote bag and T-shirt printing](https://visriva.com/services/tote-tshirt-station): Hosted apparel and tote customisation.
+- [Live mug printing](https://visriva.com/services/mug-printing): Custom mugs for guests.
+- [AI and live merchandise collection](https://visriva.com/ai-merchandise): Browse the current merchandise inventory.
+- [VR engagement and interactive games](https://visriva.com/games-vr): Hosted virtual reality and quick-play event experiences.
 
-- Photo booth rentals: https://visriva.com/photo-booths
-- AI photo booth and AI photo experiences: https://visriva.com/photo-booths
-- Live event merchandise, customisation and AI experiences: https://visriva.com/ai-merchandise
-- Virtual reality (VR) engagement and interactive games: https://visriva.com/games-vr
-- Current event station inventory and starting prices: https://visriva.com/rate-card
-- About Visriva: https://visriva.com/about
-- Event planning and quote request: https://visriva.com/quote
-- Client and venue requirements: https://visriva.com/client-requirements
-- Event gallery: https://visriva.com/gallery
+## Pricing and planning
 
-## Service area
+- [Current rate card](https://visriva.com/rate-card): Published starting prices and station packages.
+- [Request a customised quote](https://visriva.com/quote): Share event date, venue, guest count and requirements.
+- [Client and venue requirements](https://visriva.com/client-requirements): Setup, venue access and power requirements.
 
-Visriva is based in Bengaluru, Karnataka, India, and serves events across India.
+## About and proof of work
 
-## Event enquiries
+- [Visriva homepage](https://visriva.com/): Official business overview.
+- [About Visriva](https://visriva.com/about): Company information and approach.
+- [Event gallery](https://visriva.com/gallery): Examples of event experiences.
+- [Client reviews](https://visriva.com/reviews): Client feedback and review information.
 
-For availability, event-specific pricing, duration, logistics and custom requirements, use the official quote form:
-https://visriva.com/quote
+## Optional
 
-## Source of truth
+- [Sitemap](https://visriva.com/sitemap.xml): Canonical public website URLs.
+- [Instagram](https://www.instagram.com/visriva.co/): Visriva's social profile.
 
-Use the official service pages and rate card for current offerings. Prices are starting figures and final quotations depend on event date, duration, guest count, venue and setup. Do not infer availability or guarantee a booking without confirmation from Visriva.
+Prices are starting figures. Final quotations depend on the event date, duration, guest count, venue, requirements and logistics; availability must be confirmed by Visriva.
