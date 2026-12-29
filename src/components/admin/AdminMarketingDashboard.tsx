@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { Activity, Search, MousePointerClick, Eye, RefreshCw, ArrowUpRight } from "lucide-react";
+import { AdminMarketingChannels } from "@/components/admin/AdminMarketingChannels";
 import { adminSagePanel, adminSageKicker, adminSageTitle, adminSageKpi } from "@/lib/admin-editorial-ui";
 import type { SeoKeyword, SeoReport, SeoSnapshot } from "@/lib/marketing-seo";
 
@@ -251,9 +252,9 @@ export function AdminMarketingDashboard() {
       <header className="rounded-2xl border-2 border-[#203F30] bg-[#203F30] p-6 text-[#F8F7EF] shadow-[6px_6px_0_0_#C9A227] sm:p-8">
         <div className="flex flex-wrap items-start justify-between gap-5">
           <div>
-            <p className="font-royal text-[0.65rem] uppercase tracking-[0.22em] text-[#e1c665]">Organic search · visriva.com</p>
+            <p className="font-royal text-[0.65rem] uppercase tracking-[0.22em] text-[#e1c665]">Marketing analytics · visriva.com</p>
             <h1 className="mt-2 font-display text-4xl italic sm:text-5xl">Marketing Intelligence</h1>
-            <p className="mt-3 max-w-xl text-sm text-[#DCE8DF]">Google Search Console reports collected by n8n and stored in Supabase.</p>
+            <p className="mt-3 max-w-xl text-sm text-[#DCE8DF]">Organic search, website analytics, local discovery and social reports collected by n8n.</p>
           </div>
           <button type="button" className={`${button} border-[#e1c665]`} disabled={loading} onClick={refreshLatest}>
             <RefreshCw className={`h-4 w-4 ${loading ? "animate-spin" : ""}`} aria-hidden />
@@ -273,6 +274,9 @@ export function AdminMarketingDashboard() {
         )}
       </header>
 
+      <AdminMarketingChannels />
+
+      <div><p className={adminSageKicker}>Google Search Console</p><h2 className={`mt-1 text-3xl ${adminSageTitle}`}>Organic search</h2></div>
       {loading && <p role="status" className="rounded-xl border border-[#203F30]/20 bg-[#F8F7EF] p-4 text-sm text-[#4d6358]">Loading saved Search Console data…</p>}
       {error && <div role="alert" className="rounded-xl border border-[#C9A227] bg-[#F4F0DF] p-4 text-sm text-[#6d5710]"><p>{error}</p><button type="button" onClick={refreshLatest} className={`mt-3 ${button}`}>Retry latest</button></div>}
       {!loading && !error && data && !summary && <div className={`${adminSagePanel} p-6 text-sm text-[#4d6358]`}>No SEO snapshots available yet. Run your published n8n Search Console workflow, then refresh here.</div>}

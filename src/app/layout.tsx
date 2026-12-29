@@ -16,6 +16,7 @@ import { VisrivaIntroBootScript } from "@/components/VisrivaIntroBootScript";
 import { VisrivaIntroStaticShell } from "@/components/VisrivaIntroStaticShell";
 import { AnalyticsBoot } from "@/components/AnalyticsBoot";
 import { AnalyticsScripts } from "@/components/AnalyticsScripts";
+import { GoogleAnalyticsConsent } from "@/components/GoogleAnalyticsConsent";
 import { WhatsAppBubble } from "@/components/WhatsAppBubble";
 import { siteUrl } from "@/lib/site";
 import { getSiteGlobals } from "@/lib/site-globals";
@@ -59,6 +60,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       <body className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#041A13] text-white antialiased">
         <VisrivaIntroStaticShell config={homeIntro} />
         <AnalyticsBoot />
+        <Suspense fallback={null}><GoogleAnalyticsConsent /></Suspense>
         <ScrollTouchRecovery />
         <VisrivaHomeChromeRelease />
         <Suspense fallback={null}>
@@ -84,3 +86,4 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
+

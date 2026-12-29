@@ -1,0 +1,148 @@
+{
+  "name": "Visriva — Meta Profile Intelligence",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a3f6d26a-9a2a-4002-963f-123baac00001",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 10,
+              "triggerAtMinute": 0
+            }
+          ]
+        }
+      },
+      "id": "a3f6d26a-9a2a-4002-963f-123baac00002",
+      "name": "Daily schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://graph.facebook.com/v27.0/me",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "fields",
+              "value": "id,name,followers_count,fan_count,instagram_business_account{username,followers_count,media_count}"
+            }
+          ]
+        },
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a3f6d26a-9a2a-4002-963f-123baac00003",
+      "name": "Fetch source report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -230,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const page=$input.first().json;\nif (!page.name || !page.name.toLowerCase().includes('visriva')) throw new Error('Select the Visriva Facebook Page access token (not a personal or unrelated account)');\nconst out=[];\nfunction snapshot(source,label,fields) {\n  const metrics={};\n  for (const [key,value] of Object.entries(fields)) if(typeof value==='number'&&Number.isFinite(value)&&value>=0)metrics[key]=value;\n  if(Object.keys(metrics).length)out.push({json:{source,account_label:label,period_start:null,period_end:null,metrics}});\n}\nsnapshot('facebook','Visriva Facebook Page',{followers:page.followers_count,page_likes:page.fan_count});\nconst ig=page.instagram_business_account;\nif(ig && String(ig.username??'').toLowerCase()==='visriva.co') snapshot('instagram','@visriva.co',{followers:ig.followers_count,media_count:ig.media_count});\nif(!out.length)throw new Error('No permitted Meta profile metrics returned');\nreturn out;"
+      },
+      "id": "a3f6d26a-9a2a-4002-963f-123baac00004",
+      "name": "Normalize only aggregate metrics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into public.marketing_channel_reports (source, period_start, period_end, account_label, metrics) values ($1, $2::date, $3::date, $4, $5::jsonb) on conflict (source, report_date) do nothing returning source, report_date;",
+        "options": {
+          "queryReplacement": "={{ [$json.source, $json.period_start, $json.period_end, $json.account_label, JSON.stringify($json.metrics)] }}"
+        }
+      },
+      "id": "a3f6d26a-9a2a-4002-963f-123baac00005",
+      "name": "Save to Visriva Supabase",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        270,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Fetch source report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch source report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch source report": {
+      "main": [
+        [
+          {
+            "node": "Normalize only aggregate metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize only aggregate metrics": {
+      "main": [
+        [
+          {
+            "node": "Save to Visriva Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none"
+  },
+  "active": false,
+  "pinData": {}
+}

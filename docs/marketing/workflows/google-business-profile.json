@@ -1,0 +1,139 @@
+{
+  "name": "Visriva — Business Profile Intelligence",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a3f6d26a-9a2a-4002-963f-123baac00001",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -480,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "days",
+              "daysInterval": 1,
+              "triggerAtHour": 9,
+              "triggerAtMinute": 45
+            }
+          ]
+        }
+      },
+      "id": "a3f6d26a-9a2a-4002-963f-123baac00002",
+      "name": "Daily schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -480,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://businessprofileperformance.googleapis.com/v1/locations/REPLACE_WITH_LOCATION_ID:fetchMultiDailyMetricsTimeSeries?dailyMetrics=BUSINESS_IMPRESSIONS_DESKTOP_MAPS&dailyMetrics=BUSINESS_IMPRESSIONS_MOBILE_MAPS&dailyMetrics=BUSINESS_IMPRESSIONS_DESKTOP_SEARCH&dailyMetrics=BUSINESS_IMPRESSIONS_MOBILE_SEARCH&dailyMetrics=WEBSITE_CLICKS&dailyMetrics=CALL_CLICKS&dailyMetrics=BUSINESS_DIRECTION_REQUESTS' + '&dailyRange.startDate.year=' + $now.setZone('Asia/Kolkata').minus({days:30}).year + '&dailyRange.startDate.month=' + $now.setZone('Asia/Kolkata').minus({days:30}).month + '&dailyRange.startDate.day=' + $now.setZone('Asia/Kolkata').minus({days:30}).day + '&dailyRange.endDate.year=' + $now.setZone('Asia/Kolkata').minus({days:3}).year + '&dailyRange.endDate.month=' + $now.setZone('Asia/Kolkata').minus({days:3}).month + '&dailyRange.endDate.day=' + $now.setZone('Asia/Kolkata').minus({days:3}).day }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleBusinessProfileOAuth2Api",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "a3f6d26a-9a2a-4002-963f-123baac00003",
+      "name": "Fetch source report",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -230,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const res = $input.first().json;\nconst totals={};\nfor (const group of res.multiDailyMetricTimeSeries ?? []) for (const metric of group.dailyMetricTimeSeries ?? []) {\n  const values=metric.timeSeries?.datedValues;\n  if (!Array.isArray(values) || !values.length) continue;\n  totals[metric.dailyMetric]=(totals[metric.dailyMetric]??0)+values.reduce((sum,row)=>sum+Number(row.value??0),0);\n}\nfunction complete(keys){return keys.every(key=>Number.isFinite(totals[key]))?keys.reduce((sum,key)=>sum+totals[key],0):undefined}\nconst metrics={};\nfor (const [key,value] of Object.entries({\n  search_impressions:complete(['BUSINESS_IMPRESSIONS_DESKTOP_SEARCH','BUSINESS_IMPRESSIONS_MOBILE_SEARCH']),\n  maps_impressions:complete(['BUSINESS_IMPRESSIONS_DESKTOP_MAPS','BUSINESS_IMPRESSIONS_MOBILE_MAPS']),\n  website_clicks:totals.WEBSITE_CLICKS,call_clicks:totals.CALL_CLICKS,direction_requests:totals.BUSINESS_DIRECTION_REQUESTS\n})) if (Number.isFinite(value) && value>=0) metrics[key]=value;\nif (!Object.keys(metrics).length) throw new Error('No available Google Business Profile metrics');\nconst now=$now.setZone('Asia/Kolkata');\nreturn [{json:{source:'gbp',account_label:'Visriva',period_start:now.minus({days:30}).toISODate(),period_end:now.minus({days:3}).toISODate(),metrics}}];"
+      },
+      "id": "a3f6d26a-9a2a-4002-963f-123baac00004",
+      "name": "Normalize only aggregate metrics",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        20,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "insert into public.marketing_channel_reports (source, period_start, period_end, account_label, metrics) values ($1, $2::date, $3::date, $4, $5::jsonb) on conflict (source, report_date) do nothing returning source, report_date;",
+        "options": {
+          "queryReplacement": "={{ [$json.source, $json.period_start, $json.period_end, $json.account_label, JSON.stringify($json.metrics)] }}"
+        }
+      },
+      "id": "a3f6d26a-9a2a-4002-963f-123baac00005",
+      "name": "Save to Visriva Supabase",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        270,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Fetch source report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Daily schedule": {
+      "main": [
+        [
+          {
+            "node": "Fetch source report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch source report": {
+      "main": [
+        [
+          {
+            "node": "Normalize only aggregate metrics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize only aggregate metrics": {
+      "main": [
+        [
+          {
+            "node": "Save to Visriva Supabase",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none"
+  },
+  "active": false,
+  "pinData": {}
+}
