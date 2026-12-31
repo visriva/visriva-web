@@ -1,5 +1,5 @@
 export const DEFAULT_CONFIG = {
-  whatsapp: false, instagram: 'draft',
+  whatsapp: false, instagram: 'draft', instagramModeAt:null,
   quoteNote: 'This is an indicative estimate, not a confirmed booking. Final pricing depends on event duration, guest count, location and requirements.',
   knowledge: [], overrides: {}, services: [], serviceAliases: {}
 };
@@ -38,7 +38,7 @@ export function validateConfig(c) {
   }
   const ownerTerms=new Set([...services.flatMap(r=>[r.name,...aliasList(r.aliases)]),...Object.values(serviceAliases).flatMap(aliasList),...knowledge.flatMap(k=>[k.question,...aliasList(k.aliases)])].map(norm).filter(Boolean));
   if(ownerTerms.size>400)throw Error('Please keep the total number of distinct custom service and knowledge phrases at 400 or fewer.');
-  return {whatsapp:c.whatsapp,instagram:c.instagram,quoteNote:c.quoteNote.trim(),knowledge,overrides,services,serviceAliases};
+  return {whatsapp:c.whatsapp,instagram:c.instagram,instagramModeAt:typeof c.instagramModeAt==='string'&&Number.isFinite(Date.parse(c.instagramModeAt))?c.instagramModeAt:null,quoteNote:c.quoteNote.trim(),knowledge,overrides,services,serviceAliases};
 }
 export const CATALOG_SELECT='id,name,category,summary,price_label,from_price,unit_price,unit_label,duration_minutes';
 export const activeCatalog = rows => Array.isArray(rows) ? rows.filter(r=>r && typeof r.id==='string' && typeof r.name==='string') : [];
@@ -108,7 +108,7 @@ export function recognitionTerms(config,rows){
 const INR = n=>'₹'+Number(n).toLocaleString('en-IN');
 const priceWords=['price','prices','pricing','rate','rates','cost','budget','charges','charge','quote','quotation','estimate','estimations','how much','kitna','kitne','kitni','eshtu','estu','bele','dara','ಎಷ್ಟು','ಬೆಲೆ','कितना','कितने','कीमत','ದರ'];
 const detailWords=['gst','tax','transport','travel','advance','deposit','pay','payment','upi','refund','cancel','cancellation','extra','extras','discount','availability','available','free on','confirm','confirmed','delivery','setup','printing','prints','included','unlimited','customization','customisation','booking date'];
-const greetings=/^(hi|hii+|hello|hey|namaste|namaskara|namaskar|ನಮಸ್ಕಾರ|नमस्ते|good morning|good afternoon|good evening)( there| team)?$/u;
+const greetings=/^(hi|hii+|hello|hey|namaste|namaskara|namaskar|ನಮಸ್ಕಾರ|नमस्ते|good morning|good afternoon|good evening)( there| team| visriva(?: live station)?| visriva team)?$/u;
 function idsFor(t,catalog,c){
   // Explicit mappings are authoritative. Multiple matches are presented as options, not silently guessed.
   const mapped=catalog.filter(r=>serviceAliasesFor(c,r).some(x=>phrase(t,x))||(r.source==='bot'&&phrase(t,r.name))).map(r=>r.id);

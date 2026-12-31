@@ -17,7 +17,7 @@ export function createSalesClient({keyFile=path.join(base,'.lead-key'),request=f
   async function answer(channel,id,text,{record=true,auto=false,remember=true,draft=false}={}){
     const k=channel+':'+id, old=contexts.get(k);
     if(old&&now()-old.when>3600000)contexts.delete(k);
-    const response=await call({channel,text:String(text).slice(0,1500),context:contexts.get(k)?.context||null,record,auto,draft});
+    const response=await call({channel,...(!draft?{contact_id:id}:{}),text:String(text).slice(0,1500),context:contexts.get(k)?.context||null,record,auto,draft});
     if(response.enabled&&remember&&response.context){
       if(contexts.size>=500&&!contexts.has(k))contexts.delete(contexts.keys().next().value);
       contexts.set(k,{when:now(),context:response.context});
@@ -37,7 +37,10 @@ export function createSalesClient({keyFile=path.join(base,'.lead-key'),request=f
     const words=normalWords(text);
     return terms.some(term=>{const parts=normalWords(term);return parts.length&&words.some((_,i)=>parts.every((v,j)=>words[i+j]&&similarWord(words[i+j],v)));});
   }
-  return {status:()=>call(),answer,matchesVocabulary,hasContext:(channel,id)=>{const c=contexts.get(channel+':'+id);return !!c&&now()-c.when<3600000&&(!!c.context?.ids?.length||!!c.context?.special||c.context?.engaged===true);},forget:(channel,id)=>contexts.delete(channel+':'+id)};
+  async function conversation(channel,id,label,holdAt=null){
+    return call({action:'conversation',channel,id,label,hold_at:holdAt===null?null:new Date(holdAt).toISOString()});
+  }
+  return {status:()=>call(),answer,conversation,matchesVocabulary,hasContext:(channel,id)=>{const c=contexts.get(channel+':'+id);return !!c&&now()-c.when<3600000&&(!!c.context?.ids?.length||!!c.context?.special||c.context?.engaged===true);},forget:(channel,id)=>contexts.delete(channel+':'+id)};
 }
 function normalWords(text){return String(text??'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').trim().split(/\s+/).filter(Boolean);}
 function similarWord(a,b){
