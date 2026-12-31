@@ -6,12 +6,6 @@ const FINGERPRINT = Deno.env.get('VISRIVA_SALES_KEY_SHA256') || '__DEPLOYMENT_FI
 const json=(status,body)=>new Response(JSON.stringify(body),{status,headers:{'Content-Type':'application/json','Cache-Control':'no-store'}});
 Deno.serve(async req=>{
   if(!['GET','POST'].includes(req.method))return json(405,{ok:false});
-  const key=req.headers.get('x-visriva-lead-key')||'';
-  if(!/^[0-9a-f]{64}$/.test(key)||!/^[0-9a-f]{64}$/.test(FINGERPRINT))return json(401,{ok:false});
-  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)));
-  const expected=Uint8Array.from(FINGERPRINT.match(/../g), h=>parseInt(h,16));
-  let diff=0;for(let i=0;i<32;i++)diff|=digest[i]^expected[i];
-  if(diff!==0)return json(401,{ok:false});
   const url=Deno.env.get('SUPABASE_URL'), token=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
   if(!url||!token)return json(503,{ok:false});
   const rest=async(path,init={})=>{
@@ -19,10 +13,34 @@ Deno.serve(async req=>{
     if(!r.ok)throw Error('Database request failed');
     return r.status===204||init.headers?.Prefer==='return=minimal'?null:r.json();
   };
+  const readCatalog=()=>rest('services?active=eq.true&publish_status=eq.published&coming_soon=eq.false&select='+CATALOG_SELECT+'&order=name.asc&limit=200');
+  // The authenticated website's server can test unsaved settings against the actual live engine.
+  // This separate path never writes settings, records questions, or sends customer messages.
+  if(req.headers.get('x-visriva-admin-preview')==='1'){
+    const supplied=req.headers.get('authorization')||'';
+    if(req.method!=='POST'||supplied.length>8192||!supplied.startsWith('Bearer '))return json(401,{ok:false});
+    const hashes=await Promise.all([supplied.slice(7),token].map(async v=>new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)))));
+    let mismatch=0;for(let i=0;i<32;i++)mismatch|=hashes[0][i]^hashes[1][i];
+    if(mismatch!==0)return json(401,{ok:false});
+    let b, cfg;
+    try{
+      const raw=await req.text();if(new TextEncoder().encode(raw).length>180000)return json(413,{ok:false});
+      b=JSON.parse(raw);
+      if(b?.action!=='admin_preview'||typeof b.text!=='string'||b.text.length>1500)return json(400,{ok:false});
+      cfg=validateConfig(b.settings);
+    }catch{return json(400,{ok:false});}
+    try{return json(200,{ok:true,...answerMessage(b.text,b.context,cfg,await readCatalog())});}
+    catch{return json(503,{ok:false});}
+  }
+  const key=req.headers.get('x-visriva-lead-key')||'';
+  if(!/^[0-9a-f]{64}$/.test(key)||!/^[0-9a-f]{64}$/.test(FINGERPRINT))return json(401,{ok:false});
+  const digest=new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(key)));
+  const expected=Uint8Array.from(FINGERPRINT.match(/../g), h=>parseInt(h,16));
+  let diff=0;for(let i=0;i<32;i++)diff|=digest[i]^expected[i];
+  if(diff!==0)return json(401,{ok:false});
   try{
     const settings=await rest('sales_assistant_settings?id=eq.default&select=settings,updated_at');
     const cfg=validateConfig(settings[0]?.settings);
-    const readCatalog=()=>rest('services?active=eq.true&publish_status=eq.published&coming_soon=eq.false&select='+CATALOG_SELECT+'&order=name.asc&limit=200');
     if(req.method==='GET'){
       const vocabulary=new URL(req.url).searchParams.get('vocabulary')==='1';
       return json(200,{ok:true,conversation_modes:true,whatsapp:cfg.whatsapp,instagram:cfg.instagram,instagram_mode_at:cfg.instagramModeAt,updated_at:settings[0].updated_at,...(vocabulary?{terms:recognitionTerms(cfg,await readCatalog())}:{})});

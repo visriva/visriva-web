@@ -96,3 +96,32 @@ test('owner keywords and new names exported to both live channels, removal takes
  const terms=recognitionTerms(c,catalog);for(const t of ['party portraits','silk screen station','silkscreen','screen art'])assert.ok(terms.includes(t),t);
  c.services=[];assert.ok(!recognitionTerms(c,catalog).includes('screen art'));
 });
+
+test('casual location enquiries are answered with verified city and keep the active service',()=>{
+ const first=ask('DSLR photo booth price');
+ for(const phrase of ['where you based from ?', 'where are u located?', 'where you guys based', 'your location', 'which city are you based in?', 'office address']){
+  const a=ask(phrase,first.context);
+  assert.equal(a.kind,'knowledge',phrase);assert.equal(a.review,false);assert.match(a.text,/Bengaluru/);assert.deepEqual(a.context.ids,['unlimited-dslr']);
+  assert.equal(a.context.city,null);
+ }
+ const city=ask('where are you based in Bangalore?',first.context);
+ assert.equal(city.context.city,null,'business location must not become the event location');
+});
+test('an explicit follow-up price is concise even after a location question, uses live rates, and contains no link',()=>{
+ const first=ask('DSLR photo booth price');
+ const location=ask('where you based from ?',first.context);
+ const follow=ask('can you tell me ho wmuch it will cost ?',location.context);
+ assert.equal(follow.kind,'quote');assert.equal(follow.review,false);assert.match(follow.text,/30,000/);
+ assert.notEqual(follow.text,first.text);assert.ok(follow.text.length<first.text.length);assert.doesNotMatch(follow.text,/https?:|Published package details|Could you share/);
+ const further=ask('how much?',follow.context,{...cfg,overrides:{'unlimited-dslr':{base:32000,includedHours:4,includedGuests:null,extraHour:null,extraGuest:null,inclusions:''}}});
+ assert.match(further.text,/32,000/);
+});
+test('location phrases available to the server recognizer without reinstall',async()=>{
+ const {recognitionTerms}=await import('../../src/lib/sales-assistant/engine.mjs');
+ const terms=recognitionTerms(cfg,catalog);
+ assert.ok(terms.includes('where you based from'));assert.ok(terms.includes('where you guys based'));
+});
+test('owner-approved location answer takes priority over default city response',()=>{
+ const c={...cfg,knowledge:[{category:'FAQ',question:'Where are you based',aliases:'where you based from',answer:'Our team is based in Bangalore. Travel charges vary by location.'}]};
+ assert.equal(ask('where you based from?',null,c).text,c.knowledge[0].answer);
+});

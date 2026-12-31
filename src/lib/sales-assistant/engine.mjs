@@ -99,10 +99,12 @@ const aliasParts=v=>String(v??'').split(/[\n,|]/).map(x=>x.trim()).filter(Boolea
 function serviceAliasesFor(c,r){
   return [...aliasParts(c.serviceAliases[r.id]),...aliasParts(c.services.find(s=>s.id===r.id&&r.source==='bot')?.aliases)];
 }
+// Business location is a verified company fact, not a guess about the customer's event location.
+const locationTerms=['where are you based','where you based','where are u based','where u based','where are you from','where you from','where r you based','where is visriva','where are you located','where you located','where is your office','where is your company','which city are you based','which city you based','which city are you in','your location','your address','office address','business location','company location','based in which city','where is your base','where you guys based','where are you guys based','location of visriva','where your office','where is ur office','where are you based from','where you based from','location please','where do you operate from','bengaluru based','bangalore based','ನೀವು ಎಲ್ಲಿದ್ದೀರಿ','आप कहाँ से हैं','aap kahan se ho'];
 export function recognitionTerms(config,rows){
   const c=validateConfig(config),catalog=effectiveCatalog(c,rows);
   // Explicit owner phrases come first; the bounded VPS vocabulary can never truncate them.
-  const terms=[...catalog.flatMap(r=>[r.name,...serviceAliasesFor(c,r)]),...c.knowledge.flatMap(k=>[k.question,...aliasParts(k.aliases)]),...groups.flatMap(([names])=>names),...mugTerms,...blockTerms,...unconfirmedTerms,...genericBooths,...catalog.flatMap(serviceTerms)];
+  const terms=[...catalog.flatMap(r=>[r.name,...serviceAliasesFor(c,r)]),...c.knowledge.flatMap(k=>[k.question,...aliasParts(k.aliases)]),...locationTerms,...groups.flatMap(([names])=>names),...mugTerms,...blockTerms,...unconfirmedTerms,...genericBooths,...catalog.flatMap(serviceTerms)];
   return [...new Set(terms.map(norm).filter(t=>t.length>=3&&t.length<=180))].slice(0,800);
 }
 const INR = n=>'₹'+Number(n).toLocaleString('en-IN');
@@ -145,6 +147,7 @@ export function answerMessage(input,context,config,rows){
   const c=validateConfig(config), catalog=effectiveCatalog(c,rows);
   const t=norm(String(input??'').slice(0,1500));
   const last=Array.isArray(context?.ids)?context.ids.filter(id=>catalog.some(r=>r.id===id)).slice(0,6):[];
+  const businessLocation=any(t,locationTerms)||/^(?:where|which city)\s+(?:do |are |r )?(?:you|u|your team|visriva)\s+(?:guys )?(?:based|located|from|operate from)\b/u.test(t);
   const explicit=idsFor(t,catalog,c), ids=(explicit.length?explicit:last).filter(id=>catalog.some(r=>r.id===id)).slice(0,6);
   const hours=numberOf(t,/(\d{1,2})\s*(?:hours?|hrs?|h)\b/u,24)??(explicit.length&&explicit.join()!=last.join()?null:context?.hours??null);
   const guests=numberOf(t,/(\d{1,5})\s*(?:guests?|people|ppl|persons?|pax|attendees?|members?)\b/u,100000)??(explicit.length&&explicit.join()!=last.join()?null:context?.guests??null);
@@ -154,10 +157,12 @@ export function answerMessage(input,context,config,rows){
   const eventTypes=[['corporate',['corporate','company event','conference','office event','team event']],['wedding',['wedding','reception','marriage','sangeet']],['birthday',['birthday','birthday party']],['brand activation',['brand activation','product launch','exhibition','expo']],['private event',['private event','family event','celebration']]];
   const cities=[['Bengaluru',['bengaluru','bangalore']],['Mysuru',['mysuru','mysore']],['Chennai',['chennai']],['Hyderabad',['hyderabad']],['Mumbai',['mumbai']],['Pune',['pune']],['Delhi',['delhi','new delhi']]];
   const event=eventTypes.find(([,v])=>any(t,v))?.[0]||((eventTypes.some(([v])=>v===context?.event))?context.event:null);
-  const city=cities.find(([,v])=>any(t,v))?.[0]||((cities.some(([v])=>v===context?.city))?context.city:null);
+  const previousCity=cities.some(([v])=>v===context?.city)?context.city:null;
+  const city=businessLocation?previousCity:cities.find(([,v])=>any(t,v))?.[0]||previousCity;
   const newEvent=event!==null&&event!==context?.event||city!==null&&city!==context?.city;
-  const ctx={ids:special&&!explicit.length?[]:ids,event,city,hours:positive(hours)&&hours<=24?hours:null,guests:positive(guests)?guests:null,units:positive(units)?units:null,special,engaged:true};
-  const result=(kind,text,review=false)=>({kind,text,review,context:ctx});
+  const quotedIds=Array.isArray(context?.quotedIds)?context.quotedIds.filter(id=>catalog.some(r=>r.id===id)).slice(0,6):[];
+  const ctx={quotedIds,ids:special&&!explicit.length?[]:ids,event,city,hours:positive(hours)&&hours<=24?hours:null,guests:positive(guests)?guests:null,units:positive(units)?units:null,special,engaged:true};
+  const result=(kind,text,review=false)=>({kind,text,review,context:{...ctx,quotedIds:kind==='quote'&&ctx.ids.length?ctx.ids:ctx.quotedIds}});
   if(!t)return result('handoff','Could you tell me a little more about what you need?',false);
   if(greetings.test(t))return result('greeting','Hi! 😊 Welcome to Visriva. What live station or photo booth are you looking for?');
   if(/^(thanks|thank you|thankyou|okay thanks|ok thanks|great thanks|thank u|thx)$/.test(t))return result('thanks','You’re welcome! Happy to help. 😊');
@@ -165,7 +170,12 @@ export function answerMessage(input,context,config,rows){
   const matches=c.knowledge.filter(k=>[k.question,...k.aliases.split(/[\n,|]/)].some(p=>norm(p).length>=4&&phrase(t,p)));
   if(matches.length===1)return result('knowledge',matches[0].answer);
   if(matches.length>1)return result('handoff','I want to make sure I give you the right information. Could you clarify which part you’d like to know about?',true);
-  const wantsPrice=any(t,priceWords), details=any(t,detailWords);
+  const wantsPrice=any(t,priceWords)||/\b(?:ho\s*w\s*much|howmuch|wmuch|how\s+muchh|what(?:s| is)\s+the\s+amount)\b/u.test(t), details=any(t,detailWords);
+  if(businessLocation&&!wantsPrice&&!any(t,['transport','travel','gst','tax','advance','payment','availability','available'])){
+    const exactAddress=any(t,['address','office address','exact location','map','directions']);
+    const answer='We’re based in Bengaluru (Bangalore), Karnataka.'+(exactAddress?' Our team can confirm the exact office address if you need to visit.': '');
+    return result('knowledge',answer+(city?'':' Which city is your event in?'));
+  }
   const newDetails=numberOf(t,/(\d{1,5})\s*(?:mugs?|cups?|pieces?|pcs|bags?|totes?|keychains?|magnets?|tshirts?|prints?|units?)\b/u,100000)!==null||numberOf(t,/(\d{1,2})\s*(?:hours?|hrs?|h)\b/u,24)!==null||numberOf(t,/(\d{1,5})\s*(?:guests?|people|ppl|persons?|pax|attendees?|members?)\b/u,100000)!==null;
   // Let a customer supply ordinary event details without being mistaken for an unsupported question.
   if(!explicit.length&&!wantsPrice&&!newDetails&&newEvent&&!any(t,['availability','available','free on','gst','payment','advance','refund','discount'])){
@@ -208,6 +218,14 @@ export function answerMessage(input,context,config,rows){
     const selected=ids.map(id=>catalog.find(r=>r.id===id));
     const prices=selected.map(r=>{const summary=typeof r.summary==='string'?r.summary.trim().slice(0,r.source==='bot'?600:220):'';return '• '+estimate(r,c.overrides[r.id],ctx)+(summary?(r.source==='bot'?' Service details: ':' Published package details: ')+summary:'');});
     const custom=selected.some(r=>!c.overrides[r.id]&&!r.from_price&&!r.unit_price);
+    // A follow-up price request should be answered directly, not repeat the full earlier sales pitch.
+    // Recompute from the latest approved catalogue; never use a stale number or a URL.
+    const repeatedPrice=wantsPrice&&!newDetails&&!explicit.length&&quotedIds.length===ids.length&&ids.every(id=>quotedIds.includes(id));
+    if(repeatedPrice){
+      const lines=selected.map(r=>estimate(r,c.overrides[r.id],ctx));
+      const answer=(selected.length===1?'For the option we discussed: ':'For the options we discussed: ')+lines.join('\n')+' This is an indicative estimate, with final pricing and coverage subject to confirmation.';
+      return result('quote',answer,custom);
+    }
     const parts=['Absolutely! Here’s '+(selected.length>1?'the current rate card for those options':'an indicative estimate')+':',...prices,c.quoteNote];
     if(custom&&selected.some(r=>r.id==='ai-photo-booth')){const ai=catalog.find(r=>r.id==='ai-station');if(ai)parts.push('For reference, the separate '+estimate(ai,c.overrides[ai.id],{hours:null,guests:null}));}
     const missing=[ctx.hours===null?'event duration':null,ctx.guests===null?'approximate guest count':null].filter(Boolean);
