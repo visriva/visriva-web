@@ -1,0 +1,11 @@
+export type Category = 'Services'|'Payments'|'Extras'|'Policies'|'FAQ';
+export type Knowledge = {category:Category; question:string; aliases:string; answer:string};
+export type Override = {base:number; includedHours:number|null; extraHour:number|null; includedGuests:number|null; extraGuest:number|null; inclusions:string};
+export type Config = {whatsapp:boolean; instagram:'draft'|'auto'; quoteNote:string; knowledge:Knowledge[]; overrides:Record<string,Override>};
+export type Catalog = {id:string; name:string; price_label:string|null; from_price:number|null; unit_price:number|null; unit_label:string|null; duration_minutes:number|null};
+export type Context = {ids:string[]; hours:number|null; guests:number|null};
+export const DEFAULT_CONFIG: Config;
+export const CATALOG_SELECT:string;
+export function validateConfig(value:unknown):Config;
+export function answerMessage(input:string,context:unknown,config:Config,rows:Catalog[]):{kind:string;text:string;review:boolean;context:Context};
+export function reviewText(raw:unknown):string;
