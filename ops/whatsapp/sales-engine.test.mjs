@@ -52,3 +52,47 @@ test('new published catalogue item discovered by name without a hardcoded servic
  const a=answerMessage('wooden token engraving',null,cfg,extended);
  assert.equal(a.kind,'quote');assert.match(a.text,/18,000/);
 });
+
+test('old saved settings gain empty editable catalogue fields without losing knowledge',()=>{
+ const c=structuredClone(cfg);delete c.services;delete c.serviceAliases;c.knowledge=[{category:'Payments',question:'Advance payment',aliases:'advance amount',answer:'Ask our team.'}];
+ const v=validateConfig(c);assert.deepEqual(v.services,[]);assert.deepEqual(v.serviceAliases,{});assert.equal(v.knowledge.length,1);
+});
+test('admin adds and edits website aliases; same engine starts matching them immediately',()=>{
+ const c=structuredClone(cfg);c.serviceAliases['unlimited-dslr']='studio camera, pro snap, ಪ್ರೊ ಕ್ಯಾಮೆರಾ';
+ assert.match(ask('pro snap cost',null,c).text,/30,000/);
+ assert.match(ask('ಪ್ರೊ ಕ್ಯಾಮೆರಾ',null,c).text,/30,000/);
+ c.serviceAliases['unlimited-dslr']='party portrait';
+ assert.equal(ask('pro snap cost',null,c).kind,'clarify');assert.match(ask('party portrait',null,c).text,/30,000/);
+});
+test('new standalone service carries price, approved details, aliases and follows context',()=>{
+ const c=structuredClone(cfg);
+ c.services=[{id:'bot-floral',name:'Floral Resin Station',aliases:'resin craft, flower casting',summary:'Hosted resin activity with flowers.',rate:22000}];
+ const a=ask('flower casting',null,c);
+ assert.deepEqual(a.context.ids,['bot-floral']);assert.match(a.text,/22,000/);assert.match(a.text,/Hosted resin activity/);
+ assert.match(ask('200 guests 5 hours',a.context,c).text,/22,000/);
+ c.services[0].rate=26000;assert.match(ask('what is the price?',a.context,c).text,/26,000/);
+ c.overrides['bot-floral']={base:26000,includedHours:4,extraHour:2000,includedGuests:200,extraGuest:100,inclusions:'Flower selection included'};
+ assert.match(ask('flower casting 5 hours 250 guests',null,c).text,/33,000/);
+ c.services=[];assert.doesNotMatch(ask('flower casting',null,c).text,/26,000|33,000/);
+});
+test('custom quote without rate never invents one, including special service follow-up',()=>{
+ const c=structuredClone(cfg);c.services=[{id:'bot-mug',name:'Mug Printing',aliases:'coffee cups',summary:'Personalised mugs.',rate:null}];
+ let a=ask('mug printing',null,c);assert.equal(a.review,true);assert.match(a.text,/custom estimate required/);assert.doesNotMatch(a.text,/₹/);
+ a=ask('price for 200 mugs',a.context,c);assert.deepEqual(a.context.ids,['bot-mug']);assert.equal(a.review,true);
+});
+test('new service alias has priority over old broad catalogue group',()=>{
+ const c=structuredClone(cfg);c.services=[{id:'bot-keyring',name:'Premium Acrylic Keyring',aliases:'keychain station',summary:'Custom acrylic keyrings.',rate:17000}];
+ const a=answerMessage('keychain station',null,c,extended);assert.deepEqual(a.context.ids,['bot-keyring']);assert.match(a.text,/17,000/);assert.doesNotMatch(a.text,/25,000/);
+});
+test('invalid services and aliases rejected without losing saved configuration',()=>{
+ const c=structuredClone(cfg);c.services=[{id:'bot-invalid',name:'Live Art',aliases:'painting',summary:'',rate:0}];assert.throws(()=>validateConfig(c));
+ c.services[0].rate=null;c.services[0].aliases='x';assert.throws(()=>validateConfig(c));c.services[0].aliases='painting';c.services.push({...c.services[0]});assert.throws(()=>validateConfig(c));
+});
+test('owner keywords and new names exported to both live channels, removal takes effect',async()=>{
+ const {recognitionTerms}=await import('../../src/lib/sales-assistant/engine.mjs');
+ const c=structuredClone(cfg);
+ c.serviceAliases['unlimited-dslr']='party portraits';
+ c.services=[{id:'bot-silk',name:'Silk Screen Station',aliases:'silkscreen, screen art',summary:'',rate:null}];
+ const terms=recognitionTerms(c,catalog);for(const t of ['party portraits','silk screen station','silkscreen','screen art'])assert.ok(terms.includes(t),t);
+ c.services=[];assert.ok(!recognitionTerms(c,catalog).includes('screen art'));
+});
