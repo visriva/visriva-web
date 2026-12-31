@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/require-admin";
 import { createAdminClient } from "@/lib/supabase-admin";
-import { CATALOG_SELECT, validateConfig, answerMessage, type Catalog } from "@/lib/sales-assistant/engine.mjs";
+import { CATALOG_SELECT, validateConfig, type Catalog } from "@/lib/sales-assistant/engine.mjs";
 
 const json = (body: unknown, status = 200) => NextResponse.json(body, {status, headers:{"Cache-Control":"private, no-store, max-age=0"}});
 async function data() {
@@ -38,8 +38,14 @@ export async function POST(request:Request) {
     const b=JSON.parse(raw);
     if(b.action==="preview"){
       if(typeof b.text!=="string"||b.text.length>1500)return json({error:"Enter a message of up to 1500 characters."},400);
-      const d=await data();
-      return json(answerMessage(b.text,b.context,validateConfig(b.settings),d.catalog));
+      const settings=validateConfig(b.settings);
+      const db=createAdminClient();if(!db)return json({error:"Live assistant not configured."},503);
+      const {data:preview,error}=await db.functions.invoke("visriva-sales-assistant",{
+        headers:{"x-visriva-admin-preview":"1"},
+        body:{action:"admin_preview",settings,text:b.text,context:b.context}
+      });
+      if(error||!preview?.ok||typeof preview.text!=="string")return json({error:"Live assistant preview is unavailable. Please retry."},503);
+      return json({kind:preview.kind,text:preview.text,review:preview.review,context:preview.context});
     }
     const db=createAdminClient(); if(!db)return json({error:"Database not configured."},503);
     if(b.action==="channel_mode"){
