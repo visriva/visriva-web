@@ -9,7 +9,7 @@ const phoneOK=v=>/^[1-9]\d{6,14}$/.test(String(v));
 const hashOK=v=>/^[a-f0-9]{64}$/.test(String(v));
 const norm=v=>String(v??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
 export const isHumanRequest=s=>/^(?:human|human please|yes human|agent|person|manual help|human support|wa:menu:human)[.! ]*$/i.test(norm(s))||/\b(?:talk|speak|connect|chat)\s+(?:me\s+)?(?:to|with)\s+(?:(?:a|the|your|real)\s+)?(?:human|person|someone|agent|team(?: member)?|representative)\b|\b(?:need|want)\s+(?:a\s+)?(?:human|real person|human support)\b|\b(?:no bot|not a bot|stop the bot|don't want a bot|dont want a bot)\b/i.test(norm(s))||/ಮಾನವ ಸಹಾಯ|ಮನುಷ್ಯನ ಜೊತೆ|इंसान से बात|किसी इंसान से|human se baat/i.test(norm(s));
-export const isGreeting=s=>/^(?:hi+|hello|hey|namaste|namaskara|namaskar|ನಮಸ್ಕಾರ|नमस्ते|good morning|good afternoon|good evening)(?: there| team)?[!. ]*$/iu.test(norm(s));
+export const isGreeting=s=>/^(?:hi+|hello|hey|namaste|namaskara|namaskar|ನಮಸ್ಕಾರ|नमस्ते|good morning|good afternoon|good evening)(?: there| team| visriva(?: live station)?| visriva team)?[!. ]*$/iu.test(norm(s));
 export const isAcknowledgment=s=>/^(?:yes|y|no|n|ok(?:ay)?|sure|agree|i agree|thanks|thank you|thankyou|thank u|thx|great|fine|noted|done|hmm|cool|no thanks|not interested|👍|👌|🙏|🙂|😊)[.! ]*$/iu.test(norm(s));
 export const isOptOut=s=>/^(?:stop|unsubscribe|opt[ -]?out|stop messages|do not contact me|don't contact me|stop messaging me|block me|block my number)[.! ]*$/i.test(norm(s));
 const business=/\b(?:pric\w*|cost\w*|rate\w*|quotation|quote|estimate|budget|charges?|rental|rent|book\w*|reserv\w*|event\w*|corporate|wedding|birthday|visriva|live station|photo\s*booth|photob\w*|foto\w*booth|phto\w*booth|booths?|dslr|dlsr|ipad|ring light|ai photo|ai booth|vr|virtual reality|magnets?|key\s*chains?|totes?|totebags?|dotback|dot bag|t[ -]?shirts?|d[ -]?shirts?|tees|mugs?|cups?|block(?:print|\s+print(?:ing)?|\s+stamp(?:ing)?)|stamp(?:ing)?|engraving|pottery|charm bar|henna|cap customi[sz]ation|tumbler|ppl|printing|prints?|pvc|guests?|pax|attendees?|payment|pay|upi|gst|tax|deposit|advance|transport|travell?ing|travel|refund|cancellation|availability|available|extras?|customi[sz]\w*|props?|themes?|overlays?|frames?|lighting|backdrops?|staff|discount|venue|gallery|review|feedback|service\w*|location|kitna|kitne|kitni|eshtu|estu|bele)\b|ಎಷ್ಟು|ಬೆಲೆ|ಫೋಟೋ|ಕನ್ನಡ|कितना|कीमत|फोटो|बुकिंग/iu;
@@ -44,7 +44,25 @@ export function createConversationGuard({dir=path.join(base,'.sales-guard'),brid
    return [String(bridge.owner),...(studio?.approvers||[]).map(String)].includes(String(phone));
  }
  function human(channel,id){return fs.existsSync(file(channel,id,'human'));}
- function hold(channel,id){const f=file(channel,id,'human');if(!fs.existsSync(f))atomic(f,{lockedAt:now()});}
+ function holdAt(channel,id){const v=read(file(channel,id,'human'),null);return v?Number(v.lockedAt)||1:null;}
+ function hold(channel,id,at=now()){
+   if(!Number.isFinite(at)||at<=0)at=now();
+   const resumed=read(file(channel,id,'resumed'),null)?.at||0;
+   if(at<=resumed)return;
+   const old=holdAt(channel,id);
+   if(old===null||at>old)atomic(file(channel,id,'human'),{lockedAt:at});
+ }
+ // Only an explicit, newer dashboard AI selection may release a local hold.
+ function applyMode(channel,id,mode,modeAt){
+   const at=Date.parse(modeAt||'');
+   if(mode==='ai'&&Number.isFinite(at)){
+     const old=read(file(channel,id,'resumed'),null)?.at||0;
+     if(at>old)atomic(file(channel,id,'resumed'),{at});
+     const lock=holdAt(channel,id);
+     if(lock!==null&&at>lock)fs.unlinkSync(file(channel,id,'human'));
+   }
+   return mode==='ai'&&!human(channel,id);
+ }
  function last(channel,id){const v=read(file(channel,id,'replies'),{sent:[],links:[]});if(!Array.isArray(v.sent)||!Array.isArray(v.links))throw Error('Invalid reply guard state');const cutoff=now()-86400000;return {sent:v.sent.filter(x=>x.at>cutoff),links:v.links.filter(x=>x.at>cutoff)};}
  function wasAutoSent(channel,id,text){return last(channel,id).sent.some(x=>x.hash===digest(norm(textOf(text))));}
  function recent(channel,id){return last(channel,id).sent.length>0;}
@@ -73,6 +91,6 @@ export function createConversationGuard({dir=path.join(base,'.sales-guard'),brid
    }
    return {kind:'ignore'};
  }
- return {authorized,human,hold,allow,recent,wasAutoSent,ownerInput};
+ return {authorized,human,hold,holdAt,applyMode,allow,recent,wasAutoSent,ownerInput};
 }
 export const guard=createConversationGuard();
