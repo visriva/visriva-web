@@ -11,10 +11,18 @@ The existing WhatsApp Cloud API and OpenBSP Instagram bridge stay in place. The 
 1. Build and deploy the website using the existing Cloudflare deployment workflow. Open /admin/whatsapp. Keep channel switches disabled/draft first.
 2. On the Oracle server, run `bash install-sales-assistant.sh` (from this directory or copy the self-contained installer to the server). It verifies the existing key against the new endpoint and prepares backed-up changes. It does not restart PM2.
 3. Run `pm2 restart wa-bot && pm2 list`. Check both existing services remain online.
-4. Use the dashboard test conversation to approve known answers and enter package rules (especially custom AI Photo Booth). Save, enable WhatsApp, and test using a separate customer account. Enable Instagram automation only after testing owner-only IG DRAFT. New DMs after arming are polled every 20 seconds; unknown questions are left for manual review, not sent automatically.
+4. Use the dashboard test conversation to approve known answers and enter package rules (especially custom AI Photo Booth). Save, enable WhatsApp, and test using a separate customer account. Enable Instagram automation only after testing owner-only IG DRAFT. New DMs after arming are polled every 20 seconds; unknown questions are left for manual review, not sent automatically. The v2 installer is compatible with both the original bridge and the first shared assistant upgrade.
 5. A review entry is redacted for common identifiers and excludes sender IDs; resolving it teaches future answers but does not automatically contact the original customer. Review the channel inbox for customer follow-ups. Do not paste customer personal data in shared knowledge.
 
 ## Test
 `node --test ops/whatsapp/sales-engine.test.mjs`
 
 The installer prints a backup and rollback command. Existing content studio, webhook signature validation, consent, opt-outs, analytics and lead submission are retained. No additional paid inference service is required.
+
+
+## Conversation controls (v2)
+- The private OpenBSP owner and the two existing content approvers never receive customer prompts. Regular text can be held in memory for 10 minutes; it is not sent to the knowledge API until they explicitly ask “What to reply?” or “Draft a reply: …”. Drafts are private and do not send a customer message. Existing CONTENT and IG commands are preserved.
+- Unrelated customer messages, standalone acknowledgments, unknown requests and failed live lookups produce no repetitive fallback or reserve link. The legacy booking intake only starts on explicit BOOK NOW. Relevant unresolved questions go to the review queue; human handoffs permanently pause that contact.
+- Customers requesting HUMAN are put on a persistent human-only hold without an automatic acknowledgment. An authorized reviewer can explicitly use HUMAN WA <country-code-and-number>. The configured OpenBSP owner can use IG HUMAN <ID>; an explicit IG REPLY also enforces takeover. On WhatsApp, external manually sent replies are not necessarily visible to the inbound webhook; use HUMAN WA before handling a customer manually.
+- Holds, even after START, persist across restarts in the private server folder .sales-guard. There is no automatic resume command. Identical automatic replies or previously shared links are suppressed for 24 hours. A human is responsible for any further communication.
+- Existing WhatsApp STOP opt-out and CRM sync remain separate. No phone numbers, customer content or links are persisted by the reply guard (only hashed conversation identifiers, reply/link hashes and timestamps).

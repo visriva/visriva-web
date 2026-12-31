@@ -26,7 +26,8 @@ Deno.serve(async req=>{
     const raw=await req.text();if(raw.length>9000)return json(413,{ok:false});
     const b=JSON.parse(raw);
     if(!b||!['whatsapp','instagram'].includes(b.channel)||typeof b.text!=='string'||b.text.length>1500)return json(400,{ok:false});
-    if((b.channel==='whatsapp'&&!cfg.whatsapp)||(b.channel==='instagram'&&b.auto===true&&cfg.instagram!=='auto'))return json(200,{ok:true,enabled:false});
+    const draft=b.draft===true&&b.record!==true&&b.auto!==true;
+    if(!draft&&((b.channel==='whatsapp'&&!cfg.whatsapp)||(b.channel==='instagram'&&b.auto===true&&cfg.instagram!=='auto')))return json(200,{ok:true,enabled:false});
     const catalog=await rest('services?active=eq.true&publish_status=eq.published&coming_soon=eq.false&select='+CATALOG_SELECT+'&order=name.asc&limit=200');
     const result=answerMessage(b.text,b.context,cfg,catalog);
     if(result.review&&b.record===true) {

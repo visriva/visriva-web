@@ -13,17 +13,17 @@ export function createSalesClient({keyFile=path.join(base,'.lead-key'),request=f
     const data=await r.json();if(!data.ok)throw Error('Invalid response');
     return data;
   }
-  async function answer(channel,id,text,{record=true,auto=false,remember=true}={}){
+  async function answer(channel,id,text,{record=true,auto=false,remember=true,draft=false}={}){
     const k=channel+':'+id, old=contexts.get(k);
     if(old&&now()-old.when>3600000)contexts.delete(k);
-    const response=await call({channel,text:String(text).slice(0,1500),context:contexts.get(k)?.context||null,record,auto});
+    const response=await call({channel,text:String(text).slice(0,1500),context:contexts.get(k)?.context||null,record,auto,draft});
     if(response.enabled&&remember&&response.context){
       if(contexts.size>=500&&!contexts.has(k))contexts.delete(contexts.keys().next().value);
       contexts.set(k,{when:now(),context:response.context});
     }
     return response;
   }
-  return {status:()=>call(),answer,forget:(channel,id)=>contexts.delete(channel+':'+id)};
+  return {status:()=>call(),answer,hasContext:(channel,id)=>{const c=contexts.get(channel+':'+id);return !!c&&now()-c.when<3600000&&!!c.context?.ids?.length;},forget:(channel,id)=>contexts.delete(channel+':'+id)};
 }
 export const salesClient=createSalesClient();
 export const smartQuestion=text=>/[?？]|\b(?:price|pric|cost|rate|quote|estimate|how much|how many|kitna|kitne|eshtu|estu|payment|pay|gst|tax|transport|refund|advance|availability|available|discount|extras?|photoboo?th|photo booth|dslr|ipad|magnet|keychain|tote|vr)\b|ಎಷ್ಟು|ಬೆಲೆ|कितना|कीमत/i.test(text);
