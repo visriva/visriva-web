@@ -1,7 +1,7 @@
 export const DEFAULT_CONFIG = {
   whatsapp: false, instagram: 'draft',
   quoteNote: 'This is an indicative estimate, not a confirmed booking. Final pricing depends on event duration, guest count, location and requirements.',
-  knowledge: [], overrides: {}
+  knowledge: [], overrides: {}, services: [], serviceAliases: {}
 };
 const str = (v,n) => typeof v === 'string' && v.trim().length > 0 && v.length <= n;
 const amount = v => Number.isSafeInteger(v) && v >= 0 && v <= 10000000;
@@ -18,10 +18,35 @@ export function validateConfig(c) {
     overrides[id]={base:o.base,includedHours:o.includedHours,extraHour:o.extraHour,includedGuests:o.includedGuests,extraGuest:o.extraGuest,inclusions:o.inclusions.trim()};
   }
   if(Object.keys(overrides).length>80)throw Error('Too many price overrides.');
-  return {whatsapp:c.whatsapp,instagram:c.instagram,quoteNote:c.quoteNote.trim(),knowledge,overrides};
+  const services=[], serviceAliases={};
+  const rawServices=c.services??[], rawAliases=c.serviceAliases??{};
+  if(!Array.isArray(rawServices)||rawServices.length>40||typeof rawAliases!=='object'||Array.isArray(rawAliases)||Object.keys(rawAliases).length>200)throw Error('Invalid service catalogue settings.');
+  const ids=new Set(), names=new Set();
+  const aliasList=v=>String(v).split(/[\n,|]/).map(x=>x.trim()).filter(Boolean);
+  const validateAliases=v=>{
+    if(typeof v!=='string'||v.length>500||aliasList(v).some(x=>norm(x).length<3||norm(x).length>180))throw Error('Keywords must be 3–180 characters each, separated by commas or new lines.');
+    return v.trim();
+  };
+  for(const r of rawServices){
+    if(!r||typeof r.id!=='string'||!/^bot-[a-z0-9-]{1,70}$/.test(r.id)||ids.has(r.id)||!str(r.name,100)||norm(r.name).length<3||names.has(norm(r.name))||typeof r.summary!=='string'||r.summary.length>600||(r.rate!==null&&(!amount(r.rate)||r.rate===0)))throw Error('Each added service needs a unique name and a positive starting estimate (or leave the price blank).');
+    ids.add(r.id);names.add(norm(r.name));
+    services.push({id:r.id,name:r.name.trim(),aliases:validateAliases(r.aliases),summary:r.summary.trim(),rate:r.rate});
+  }
+  for(const [id,v] of Object.entries(rawAliases)){
+    if(!/^[a-z0-9-]{1,80}$/.test(id))throw Error('Invalid service identifier.');
+    const aliases=validateAliases(v);if(aliases)serviceAliases[id]=aliases;
+  }
+  const ownerTerms=new Set([...services.flatMap(r=>[r.name,...aliasList(r.aliases)]),...Object.values(serviceAliases).flatMap(aliasList),...knowledge.flatMap(k=>[k.question,...aliasList(k.aliases)])].map(norm).filter(Boolean));
+  if(ownerTerms.size>400)throw Error('Please keep the total number of distinct custom service and knowledge phrases at 400 or fewer.');
+  return {whatsapp:c.whatsapp,instagram:c.instagram,quoteNote:c.quoteNote.trim(),knowledge,overrides,services,serviceAliases};
 }
 export const CATALOG_SELECT='id,name,category,summary,price_label,from_price,unit_price,unit_label,duration_minutes';
 export const activeCatalog = rows => Array.isArray(rows) ? rows.filter(r=>r && typeof r.id==='string' && typeof r.name==='string') : [];
+// The customer assistant can carry owner-approved services without publishing them to the website.
+export function effectiveCatalog(config,rows){
+  const live=activeCatalog(rows).map(r=>({...r,source:'website'})),ids=new Set(live.map(r=>r.id));
+  return [...live,...(config.services??[]).filter(r=>!ids.has(r.id)).map(r=>({id:r.id,name:r.name,summary:r.summary,category:'Custom services',source:'bot',price_label:r.rate===null?null:'From ₹'+r.rate.toLocaleString('en-IN'),from_price:r.rate,unit_price:null,unit_label:null,duration_minutes:null}))];
+}
 const norm = s => String(s??'').toLowerCase().normalize('NFKC').replace(/(?<=\d),(?=\d)/g,'').replace(/\b(?:photo|foto)\s*(?:booth|both|boot|buth|boths|booths)\b/g,'photobooth').replace(/\b(?:t|d)[ -]?(?:shirt|shirts|shrt)\b/g,'tshirt').replace(/\b(?:tote|tot|toat|dot)[ -]?(?:bag|bags|back|backs)\b/g,'totebag').replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 function distance(a,b) {
   let row=Array.from({length:b.length+1},(_,i)=>i);
@@ -70,15 +95,24 @@ function serviceTerms(r){
   if(distinctive.length===1&&distinctive[0].length>=4)out.push(distinctive[0]);
   return [...new Set(out.filter(x=>x.length>=4&&!genericWords.has(x)))];
 }
+const aliasParts=v=>String(v??'').split(/[\n,|]/).map(x=>x.trim()).filter(Boolean);
+function serviceAliasesFor(c,r){
+  return [...aliasParts(c.serviceAliases[r.id]),...aliasParts(c.services.find(s=>s.id===r.id&&r.source==='bot')?.aliases)];
+}
 export function recognitionTerms(config,rows){
-  const terms=[...groups.flatMap(([names])=>names),...mugTerms,...blockTerms,...unconfirmedTerms,...genericBooths,...activeCatalog(rows).flatMap(serviceTerms),...validateConfig(config).knowledge.flatMap(k=>[k.question,...k.aliases.split(/[\n,|]/)])];
+  const c=validateConfig(config),catalog=effectiveCatalog(c,rows);
+  // Explicit owner phrases come first; the bounded VPS vocabulary can never truncate them.
+  const terms=[...catalog.flatMap(r=>[r.name,...serviceAliasesFor(c,r)]),...c.knowledge.flatMap(k=>[k.question,...aliasParts(k.aliases)]),...groups.flatMap(([names])=>names),...mugTerms,...blockTerms,...unconfirmedTerms,...genericBooths,...catalog.flatMap(serviceTerms)];
   return [...new Set(terms.map(norm).filter(t=>t.length>=3&&t.length<=180))].slice(0,800);
 }
 const INR = n=>'₹'+Number(n).toLocaleString('en-IN');
 const priceWords=['price','prices','pricing','rate','rates','cost','budget','charges','charge','quote','quotation','estimate','estimations','how much','kitna','kitne','kitni','eshtu','estu','bele','dara','ಎಷ್ಟು','ಬೆಲೆ','कितना','कितने','कीमत','ದರ'];
 const detailWords=['gst','tax','transport','travel','advance','deposit','pay','payment','upi','refund','cancel','cancellation','extra','extras','discount','availability','available','free on','confirm','confirmed','delivery','setup','printing','prints','included','unlimited','customization','customisation','booking date'];
 const greetings=/^(hi|hii+|hello|hey|namaste|namaskara|namaskar|ನಮಸ್ಕಾರ|नमस्ते|good morning|good afternoon|good evening)( there| team)?$/u;
-function idsFor(t,catalog){
+function idsFor(t,catalog,c){
+  // Explicit mappings are authoritative. Multiple matches are presented as options, not silently guessed.
+  const mapped=catalog.filter(r=>serviceAliasesFor(c,r).some(x=>phrase(t,x))||(r.source==='bot'&&phrase(t,r.name))).map(r=>r.id);
+  if(mapped.length)return mapped;
   const active=new Set(catalog.map(r=>r.id)),found=[];
   for(const [names,ids] of groups)if(any(t,names))for(const id of ids)if(active.has(id)&&!found.includes(id))found.push(id);
   // A currently published catalogue service can be discovered without updating the bot.
@@ -104,17 +138,18 @@ function estimate(r,o,ctx){
     return r.name+': '+(complete&&ctx.hours!==null&&ctx.guests!==null?'estimated ':'from ')+INR(total)+(notes.length?' ('+notes.join('; ')+')':'')+(!complete?' — requested coverage needs confirmation.':'.');
   }
   if(r.unit_price!==null&&r.unit_price!==undefined&&Number(r.unit_price)>0)return r.name+': '+(r.price_label||INR(r.unit_price)+' per unit')+'.';
-  if(r.from_price!==null&&r.from_price!==undefined&&Number(r.from_price)>0)return r.name+': published rate '+(r.price_label||INR(r.from_price))+' (coverage to be confirmed).';
+  if(r.from_price!==null&&r.from_price!==undefined&&Number(r.from_price)>0)return r.name+': '+(r.source==='bot'?'approved starting estimate ':'published rate ')+(r.price_label||INR(r.from_price))+' (coverage to be confirmed).';
   return r.name+': custom estimate required.';
 }
 export function answerMessage(input,context,config,rows){
-  const c=validateConfig(config), catalog=activeCatalog(rows);
+  const c=validateConfig(config), catalog=effectiveCatalog(c,rows);
   const t=norm(String(input??'').slice(0,1500));
   const last=Array.isArray(context?.ids)?context.ids.filter(id=>catalog.some(r=>r.id===id)).slice(0,6):[];
-  const explicit=idsFor(t,catalog), ids=(explicit.length?explicit:last).filter(id=>catalog.some(r=>r.id===id)).slice(0,6);
+  const explicit=idsFor(t,catalog,c), ids=(explicit.length?explicit:last).filter(id=>catalog.some(r=>r.id===id)).slice(0,6);
   const hours=numberOf(t,/(\d{1,2})\s*(?:hours?|hrs?|h)\b/u,24)??(explicit.length&&explicit.join()!=last.join()?null:context?.hours??null);
   const guests=numberOf(t,/(\d{1,5})\s*(?:guests?|people|ppl|persons?|pax|attendees?|members?)\b/u,100000)??(explicit.length&&explicit.join()!=last.join()?null:context?.guests??null);
-  const special=any(t,mugTerms)?'mug':(t==='block'||any(t,blockTerms))?'block':context?.special==='block'&&explicit.some(id=>['tote-200','dtf-tees'].includes(id))?'block':explicit.length?null:['mug','block'].includes(context?.special)?context.special:null;
+  const selectedSpecial=ids.some(id=>{const r=catalog.find(x=>x.id===id);return r&&(any(r.name,mugTerms)||any(r.name,blockTerms));});
+  const special=selectedSpecial?null:any(t,mugTerms)?'mug':(t==='block'||any(t,blockTerms))?'block':context?.special==='block'&&explicit.some(id=>['tote-200','dtf-tees'].includes(id))?'block':explicit.length?null:['mug','block'].includes(context?.special)?context.special:null;
   const units=numberOf(t,/(\d{1,5})\s*(?:mugs?|cups?|pieces?|pcs|bags?|totes?|keychains?|magnets?|tshirts?|prints?|units?)\b/u,100000)??((explicit.length&&explicit.join()!=last.join()||special!==context?.special)?null:context?.units??null);
   const eventTypes=[['corporate',['corporate','company event','conference','office event','team event']],['wedding',['wedding','reception','marriage','sangeet']],['birthday',['birthday','birthday party']],['brand activation',['brand activation','product launch','exhibition','expo']],['private event',['private event','family event','celebration']]];
   const cities=[['Bengaluru',['bengaluru','bangalore']],['Mysuru',['mysuru','mysore']],['Chennai',['chennai']],['Hyderabad',['hyderabad']],['Mumbai',['mumbai']],['Pune',['pune']],['Delhi',['delhi','new delhi']]];
@@ -141,7 +176,7 @@ export function answerMessage(input,context,config,rows){
     return result('clarify',intro+' Please share the event date so our team can confirm the final quote and availability.');
   }
   if(!wantsPrice&&ids.length&&any(t,['what is included','what s included','whats included','inclusions','tell me more','more details'])){
-    const details=ids.map(id=>catalog.find(r=>r.id===id)).map(r=>{const o=c.overrides[r.id];const description=o?.inclusions||r.summary;return description?r.name+': '+String(description).slice(0,220):null;}).filter(Boolean);
+    const details=ids.map(id=>catalog.find(r=>r.id===id)).map(r=>{const o=c.overrides[r.id];const description=o?.inclusions||r.summary;return description?r.name+': '+String(description).slice(0,r.source==='bot'?600:220):null;}).filter(Boolean);
     if(details.length)return result('knowledge',details.join('\n')+' Final coverage depends on your event requirements.');
   }
   // These are owner-confirmed service enquiries, but no approved standalone rate exists.
@@ -171,8 +206,8 @@ export function answerMessage(input,context,config,rows){
   if(details&&!wantsPrice&&!explicit.length || details&&any(t,['gst','tax','advance','deposit','refund','discount','availability','available','extra','payment','upi','transport','travel','included','how many prints','unlimited prints']))return result('handoff','I don’t have that detail confirmed yet. I’ll leave this question for our team to review, rather than give you the wrong information.',true);
   if(ids.length&&(explicit.length||wantsPrice||newDetails)){
     const selected=ids.map(id=>catalog.find(r=>r.id===id));
-    const prices=selected.map(r=>{const summary=typeof r.summary==='string'?r.summary.trim().slice(0,220):'';return '• '+estimate(r,c.overrides[r.id],ctx)+(summary?' Published package details: '+summary:'');});
-    const custom=selected.every(r=>!c.overrides[r.id]&&!r.from_price&&!r.unit_price);
+    const prices=selected.map(r=>{const summary=typeof r.summary==='string'?r.summary.trim().slice(0,r.source==='bot'?600:220):'';return '• '+estimate(r,c.overrides[r.id],ctx)+(summary?(r.source==='bot'?' Service details: ':' Published package details: ')+summary:'');});
+    const custom=selected.some(r=>!c.overrides[r.id]&&!r.from_price&&!r.unit_price);
     const parts=['Absolutely! Here’s '+(selected.length>1?'the current rate card for those options':'an indicative estimate')+':',...prices,c.quoteNote];
     if(custom&&selected.some(r=>r.id==='ai-photo-booth')){const ai=catalog.find(r=>r.id==='ai-station');if(ai)parts.push('For reference, the separate '+estimate(ai,c.overrides[ai.id],{hours:null,guests:null}));}
     const missing=[ctx.hours===null?'event duration':null,ctx.guests===null?'approximate guest count':null].filter(Boolean);
@@ -181,7 +216,7 @@ export function answerMessage(input,context,config,rows){
     return result('quote',parts.join('\n\n'),custom);
   }
   if(wantsPrice||newDetails||any(t,['services','live stations','live station','what do you offer','what services','book','booking'])){
-    return result('clarify','Sure! Which experience are you interested in — AI Photo Booth, DSLR or iPad Photo Booth, magnets & keychains, tote printing, VR or another live station? I can share the current rates here.');
+    return result('clarify','Sure! Which experience are you interested in — AI Photo Booth, DSLR or iPad Photo Booth, magnets & keychains, tote printing, VR or another live station?'+(c.services.length?' Other available options: '+c.services.slice(0,8).map(r=>r.name).join(', ')+'.':'')+' I can share the current rates here.');
   }
   return result('handoff','Thanks for sharing that. I’m not certain I have the right answer yet. I’ll leave it for the Visriva team to review. Is there a service or estimate I can help with in the meantime?',true);
 }
