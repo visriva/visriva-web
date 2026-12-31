@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { ADMIN_COOKIE_NAME, adminSessionValid } from "@/lib/admin-session-edge";
+import { isBareRoute } from "@/lib/bare-routes";
 import { updateSession } from "@/utils/supabase/middleware";
 
 /** Paths that must stay reachable without an admin cookie. */
@@ -11,17 +12,31 @@ function withCookies(from: NextResponse, onto: NextResponse) {
   return onto;
 }
 
+function nextWithPath(request: NextRequest, pathname: string) {
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set("x-pathname", pathname);
+  return NextResponse.next({ request: { headers: requestHeaders } });
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   if (!pathname.startsWith("/api/admin")) {
     if (pathname.startsWith("/api/")) {
-      return NextResponse.next();
+      return nextWithPath(request, pathname);
+    }
+    if (isBareRoute(pathname)) {
+      return nextWithPath(request, pathname);
     }
     try {
-      return await updateSession(request);
+      const sessionResponse = await updateSession(request);
+      const requestHeaders = new Headers(request.headers);
+      requestHeaders.set("x-pathname", pathname);
+      const merged = NextResponse.next({ request: { headers: requestHeaders } });
+      sessionResponse.cookies.getAll().forEach((c) => merged.cookies.set(c.name, c.value));
+      return merged;
     } catch {
-      return NextResponse.next();
+      return nextWithPath(request, pathname);
     }
   }
 

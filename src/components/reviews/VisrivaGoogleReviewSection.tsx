@@ -21,14 +21,13 @@ export function VisrivaGoogleReviewSection({ settings, variant = "page" }: Props
   const [activeChip, setActiveChip] = useState(settings.prompt_chips[0] ?? "");
 
   const shell = useMemo(() => {
-    if (variant === "qr") return "rounded-[1.75rem] border-2 border-[#C9A227] bg-[#07291E] p-6 sm:p-7";
     return "rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] p-7 shadow-[8px_8px_0_0_#203F30] sm:p-10";
   }, [variant]);
 
   if (!settings.enabled) return null;
 
   const onQr = variant === "qr";
-  const editorial = variant === "home" || variant === "page";
+  const editorial = variant === "home" || variant === "page" || variant === "qr";
   const textMain = editorial ? "text-[#244936]" : "text-white";
   const textMuted = editorial ? "text-[#617768]" : "text-white/85";
   const kickerClass = editorial ? "text-[#947D34]" : "text-[#E8D48A]";
@@ -101,9 +100,17 @@ export function VisrivaGoogleReviewSection({ settings, variant = "page" }: Props
           <ReviewStudioPanel settings={settings} activeChip={activeChip} onChip={setActiveChip} variant={variant} onLaunch={() => openGoogleReview(settings.review_url)} />
         </div>
 
-        <div id="review-wall" className={`mt-10 border-t-2 pt-10 ${editorial ? "border-[#203F30]/12" : "border-white/10"}`}>
-          <h3 className={`font-display text-2xl sm:text-3xl ${textMain}`}>{settings.wall_title}</h3>
-          <ul className="mt-6 grid list-none grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3">
+        <div id="review-wall" className={`mt-12 border-t-2 pt-12 ${editorial ? "border-[#203F30]/15" : "border-white/10"}`}>
+          <div className="max-w-2xl">
+            <p className={`font-royal text-[0.62rem] uppercase tracking-[0.28em] ${kickerClass}`}>Verified host feedback</p>
+            <h3 className={`mt-2 font-display text-[clamp(1.75rem,3.5vw,2.25rem)] leading-tight ${textMain}`}>
+              {settings.wall_title}
+            </h3>
+            <p className={`mt-2 text-sm leading-relaxed ${textMuted}`}>
+              Real quotes from corporate galas, weddings, and brand activations across India.
+            </p>
+          </div>
+          <ul className="mt-8 grid list-none grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-3">
             {settings.cards.map((card, i) => (
               <motion.li
                 key={card.id}
@@ -114,18 +121,31 @@ export function VisrivaGoogleReviewSection({ settings, variant = "page" }: Props
                 className={`min-w-0 ${editorialShadowGutter}`}
               >
                 <div
-                  className={`h-full rounded-2xl border-2 p-5 ${
-                    editorial ? "border-[#203F30] bg-white shadow-[6px_6px_0_0_#203F30]" : "border-[#C9A227]/30 bg-[#041912]"
+                  className={`relative h-full overflow-hidden rounded-2xl border-2 p-6 ${
+                    editorial ? "border-[#203F30] bg-[#F8F7EF] shadow-[6px_6px_0_0_#203F30]" : "border-[#C9A227]/30 bg-[#041912]"
                   }`}
                 >
-                  <StarRow rating={card.rating} className={editorial ? "text-[#C9A227]" : "text-[#E8D48A]"} />
-                  <p className={`mt-3 break-words text-pretty text-sm leading-relaxed ${textMuted}`}>
+                  <span
+                    className={`absolute inset-y-0 left-0 w-1 ${editorial ? "bg-[#C9A227]" : "bg-[#E8D48A]"}`}
+                    aria-hidden
+                  />
+                  <div className="flex items-center justify-between gap-2 pl-2">
+                    <StarRow rating={card.rating} className={editorial ? "text-[#C9A227]" : "text-[#E8D48A]"} />
+                    {editorial ? (
+                      <span className="rounded-full border border-[#203F30]/20 bg-white px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.14em] text-[#607768]">
+                        Google
+                      </span>
+                    ) : null}
+                  </div>
+                  <blockquote className={`mt-4 break-words text-pretty pl-2 font-display text-[1.05rem] italic leading-relaxed ${editorial ? "text-[#244936]" : textMuted}`}>
                     &ldquo;{card.quote}&rdquo;
-                  </p>
-                  <p className={`mt-4 font-semibold ${textMain}`}>{card.author}</p>
-                  <p className={`text-[10px] uppercase tracking-wider ${kickerClass}`}>
-                    {card.event_label} · {card.date_label}
-                  </p>
+                  </blockquote>
+                  <footer className="mt-5 border-t border-[#203F30]/10 pt-4 pl-2">
+                    <p className={`font-semibold tracking-tight ${textMain}`}>{card.author}</p>
+                    <p className={`mt-0.5 text-[10px] font-bold uppercase tracking-[0.16em] ${kickerClass}`}>
+                      {card.event_label} · {card.date_label}
+                    </p>
+                  </footer>
                 </div>
               </motion.li>
             ))}
@@ -204,10 +224,17 @@ function ReviewStudioPanel({
 }
 
 function StarRow({ rating, small, className = "" }: { rating: number; small?: boolean; className?: string }) {
+  const size = small ? "h-4 w-4" : "h-5 w-5";
+  const filled = Math.max(0, Math.min(5, Math.round(rating)));
   return (
-    <span className={`inline-flex gap-0.5 ${className}`} aria-label={`${rating} out of 5 stars`}>
+    <span className={`inline-flex gap-0.5 ${className}`} aria-label={`${filled} out of 5 stars`}>
       {Array.from({ length: 5 }, (_, i) => (
-        <Star key={i} className={small ? "h-4 w-4 fill-current" : "h-5 w-5 fill-current"} aria-hidden />
+        <Star
+          key={i}
+          className={`${size} ${i < filled ? "fill-current" : "fill-none opacity-35"}`}
+          strokeWidth={1.5}
+          aria-hidden
+        />
       ))}
     </span>
   );
