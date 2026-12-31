@@ -20,3 +20,35 @@ test('approved aliases support Hindi and Kannada',()=>{const c=structuredClone(c
 test('unknown question goes to review, never a fake answer',()=>{assert.equal(ask('Do you have a robot serving coffee?').review,true)});
 test('invalid rate and incomplete rule rejected',()=>{const c=structuredClone(cfg);c.overrides['unlimited-dslr']={base:0,includedHours:null,includedGuests:null,extraHour:3000,extraGuest:null,inclusions:''};assert.throws(()=>validateConfig(c))});
 test('review redacts phone, email, link',()=>{assert.equal(reviewText('email x@y.com call +91 99999 99999 https://example.com'),'email [email] call [number] [link]')});
+
+const extended=[...catalog,
+ {id:'fridge-magnets',name:'Fridge Magnets & Keychains',summary:'300 pieces.',from_price:25000,price_label:'₹25,000'},
+ {id:'tote-200',name:'Canvas Tote Stamp · 200 bags',summary:'200 canvas bags.',from_price:40000,price_label:'₹40,000'},
+ {id:'dtf-tees',name:'Live T-shirt Printing (DTF)',from_price:null,price_label:'Custom quote'},
+ {id:'wood-token',name:'Wooden Token Engraving',summary:'Live engraved tokens.',from_price:18000,price_label:'₹18,000'}
+];
+test('a greeting followed by just a service name receives relevant current catalogue pricing',()=>{
+ const hi=answerMessage('hey',null,cfg,extended);
+ assert.equal(hi.kind,'greeting');assert.match(answerMessage('DSLR',hi.context,cfg,extended).text,/30,000/);
+ assert.match(answerMessage('keychain station',hi.context,cfg,extended).text,/25,000/);
+});
+test('transcription variations such as D shirt and dotback resolve the correct catalogue service',()=>{
+ assert.deepEqual(answerMessage('D shirt printing',null,cfg,extended).context.ids,['dtf-tees']);
+ assert.deepEqual(answerMessage('dotback printing',null,cfg,extended).context.ids,['tote-200']);
+ assert.match(answerMessage('dotback printing',null,cfg,extended).text,/40,000/);
+ assert.match(answerMessage('200 ppl for dlsr',null,cfg,extended).text,/30,000/);
+});
+test('mug enquiries get a useful custom quote path without borrowing a different service rate',()=>{
+ let a=answerMessage('mug printing',null,cfg,extended);
+ assert.equal(a.kind,'quote');assert.equal(a.review,true);assert.match(a.text,/mug printing/i);assert.doesNotMatch(a.text,/₹/);
+ a=answerMessage('200 mugs',a.context,cfg,extended);assert.match(a.text,/200 mugs/);
+});
+test('block printing asks what item then keeps the context, without asserting DTF is hand block printing',()=>{
+ let a=answerMessage('block printing',null,cfg,extended);assert.equal(a.kind,'clarify');assert.match(a.text,/tote bags, T-shirts/);
+ a=answerMessage('tote bags',a.context,cfg,extended);assert.match(a.text,/40,000/);assert.match(a.text,/confirm whether/);
+ assert.equal(answerMessage('block printing on tshirt',null,cfg,extended).kind,'clarify');
+});
+test('new published catalogue item discovered by name without a hardcoded service ID',()=>{
+ const a=answerMessage('wooden token engraving',null,cfg,extended);
+ assert.equal(a.kind,'quote');assert.match(a.text,/18,000/);
+});
