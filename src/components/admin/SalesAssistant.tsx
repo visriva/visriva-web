@@ -1,6 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
-import type {Catalog,Category,Config,Context,Override} from "../../../supabase/functions/visriva-sales-assistant/engine.mjs";
+import type {Catalog,Category,Config,Context,Override} from "@/lib/sales-assistant/engine.mjs";
 
 type Question={id:string;channel:string;question:string;created_at:string};
 type Payload={settings:Config;updated_at:string;catalog:Catalog[];questions:Question[]};

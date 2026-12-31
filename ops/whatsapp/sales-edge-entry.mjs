@@ -1,3 +1,4 @@
+// Deployment template: upload as index.mjs alongside src/lib/sales-assistant/engine.mjs.
 import { CATALOG_SELECT, validateConfig, answerMessage, reviewText } from './engine.mjs';
 // Configure this secret to the SHA-256 fingerprint of the existing server lead key.
 // The deployed function may instead use a deployment-only injected fingerprint.

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {answerMessage,DEFAULT_CONFIG,validateConfig,reviewText} from '../../supabase/functions/visriva-sales-assistant/engine.mjs';
+import {answerMessage,DEFAULT_CONFIG,validateConfig,reviewText} from '../../src/lib/sales-assistant/engine.mjs';
 const catalog=[
   {id:'starter-ipad',name:'Starter Instant iPad',from_price:15000,price_label:'Starting ₹15,000'},
   {id:'unlimited-ipad',name:'Unlimited Instant iPad',from_price:25000,price_label:'₹25,000'},
