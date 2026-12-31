@@ -9,14 +9,15 @@ function digest(value: string) {
 }
 
 export function passwordMatches(input: string) {
-  const expected = process.env.ADMIN_PASSWORD;
-  if (!expected || !input) return false;
-  return timingSafeEqual(digest(input), digest(expected));
+  const expected = process.env.ADMIN_PASSWORD?.trim();
+  const attempt = input.trim();
+  if (!expected || !attempt) return false;
+  return timingSafeEqual(digest(attempt), digest(expected));
 }
 
 export function sessionToken() {
-  const password = process.env.ADMIN_PASSWORD;
-  const secret = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD;
+  const password = process.env.ADMIN_PASSWORD?.trim();
+  const secret = (process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD)?.trim();
   if (!password || !secret) return null;
   return createHmac("sha256", secret).update(`visriva:${password}`).digest("hex");
 }

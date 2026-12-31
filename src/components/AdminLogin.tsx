@@ -1,7 +1,7 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
+import { SITE_ICONS, siteIconHref } from "@/lib/site-icons";
 import { useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
@@ -45,13 +45,14 @@ export function AdminLogin() {
 
       <div className="relative z-10 w-full max-w-[26rem]">
         <div className="mb-8 text-center">
-          <Image
-            src="/brand/apple-touch-icon.png"
+          {/* Plain img: master favicon is transparent; avoid Next image box + apple-touch opaque tile */}
+          <img
+            src={siteIconHref(SITE_ICONS.png32)}
             alt="Visriva"
-            width={120}
-            height={120}
-            className="mx-auto h-24 w-24 rounded-2xl object-contain shadow-[4px_4px_0_0_#203F30]"
-            priority
+            width={64}
+            height={64}
+            className="mx-auto h-16 w-16 object-contain"
+            decoding="async"
           />
           <p className="mt-4 text-[0.62rem] font-semibold uppercase tracking-[0.28em] text-[#D4AF37]">
             Website CMS &amp; studio ops
@@ -110,7 +111,7 @@ export function AdminLogin() {
           Visriva studio admin · internal
         </p>
         <p className="mt-3 text-center text-sm text-[#B8C2B4]">
-          <Link href="/" className="font-semibold text-[#DCE8DF] underline-offset-4 hover:text-[#D4AF37] hover:underline">
+          <Link href="/" className="font-semibold text-[#203F30] underline decoration-[#C9A227] underline-offset-4 hover:text-[#0B5A3D]">
             Back to visriva.com
           </Link>
         </p>

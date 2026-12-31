@@ -15,8 +15,8 @@ async function hmacSha256Hex(secret: string, message: string): Promise<string> {
 }
 
 export async function expectedAdminSessionToken(): Promise<string | null> {
-  const password = process.env.ADMIN_PASSWORD;
-  const secret = process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD;
+  const password = process.env.ADMIN_PASSWORD?.trim();
+  const secret = (process.env.ADMIN_SESSION_SECRET || process.env.ADMIN_PASSWORD)?.trim();
   if (!password || !secret) return null;
   return hmacSha256Hex(secret, `visriva:${password}`);
 }
