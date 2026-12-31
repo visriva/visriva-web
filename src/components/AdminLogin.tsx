@@ -40,17 +40,17 @@ export function AdminLogin() {
   }
 
   return (
-    <div className="relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-[linear-gradient(165deg,#041A13_0%,#0B3D2E_42%,#07261C_100%)] px-4 py-12">
+    <div className="admin-sage-shell relative flex min-h-[100svh] items-center justify-center overflow-hidden bg-[linear-gradient(180deg,#DCE8DF_0%,#E4EFE7_38%,#DCE8DF_100%)] px-4 py-12">
       <div className="admin-auth-hero-grid pointer-events-none absolute inset-0 opacity-[0.35]" aria-hidden />
 
       <div className="relative z-10 w-full max-w-[26rem]">
         <div className="mb-8 text-center">
           <Image
-            src="/brand/visriva-logo.png"
+            src="/brand/apple-touch-icon.png"
             alt="Visriva"
-            width={280}
+            width={120}
             height={120}
-            className="mx-auto h-[7.5rem] w-auto drop-shadow-[0_8px_28px_rgba(0,0,0,0.35)]"
+            className="mx-auto h-24 w-24 rounded-2xl object-contain shadow-[4px_4px_0_0_#203F30]"
             priority
           />
           <p className="mt-4 text-[0.62rem] font-semibold uppercase tracking-[0.28em] text-[#D4AF37]">

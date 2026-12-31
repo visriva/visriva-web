@@ -11,9 +11,9 @@ export async function AdminGate({
 }) {
   if (!process.env.ADMIN_PASSWORD) {
     return (
-      <main className="mx-auto max-w-xl px-4 pb-24 pt-36 text-sm leading-relaxed text-mist">
-        <h1 className="font-display text-5xl italic text-cream">Admin is locked.</h1>
-        <p className="mt-4">Set ADMIN_PASSWORD and ADMIN_SESSION_SECRET, then open this page again.</p>
+      <main className="mx-auto max-w-xl px-4 pb-24 pt-36 text-sm leading-relaxed text-[#4d6358]">
+        <h1 className="font-display text-5xl italic text-[#203F30]">Admin is locked.</h1>
+        <p className="mt-4 text-[#4d6358]">Set ADMIN_PASSWORD and ADMIN_SESSION_SECRET, then open this page again.</p>
       </main>
     );
   }

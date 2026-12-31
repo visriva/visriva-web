@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { adminSageHero, adminSageKicker, adminSageMuted, adminSageTitle } from "@/lib/admin-editorial-ui";
 
 export function AdminModuleShell({
   kicker,
@@ -12,10 +13,10 @@ export function AdminModuleShell({
   links?: { href: string; label: string }[];
 }) {
   return (
-    <div className="soft-card rounded-2xl p-6 sm:p-8">
-      <p className="section-kicker">{kicker}</p>
-      <h1 className="mt-2 font-display text-4xl italic text-cream">{title}</h1>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-mist">{description}</p>
+    <div className={`${adminSageHero} sm:p-8`}>
+      <p className={adminSageKicker}>{kicker}</p>
+      <h1 className={`mt-2 text-4xl ${adminSageTitle}`}>{title}</h1>
+      <p className={`mt-3 max-w-2xl text-sm leading-relaxed ${adminSageMuted}`}>{description}</p>
       {links?.length ? (
         <div className="mt-6 flex flex-wrap gap-3">
           {links.map((link) => (

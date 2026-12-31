@@ -43,6 +43,25 @@ body::before { content:""; pointer-events:none; position:fixed; inset:0; z-index
 .admin-sage-shell .admin-surface { border:2px solid #203F30; border-radius:1.25rem; background:#F8F7EF; box-shadow:8px 8px 0 0 #203F30; }
 .admin-sage-shell .admin-label { color:#6d5710; }
 .admin-sage-shell .admin-muted { color:#4d6358; }
+.admin-sage-shell .soft-card {
+  border:2px solid #203F30;
+  background:#F8F7EF;
+  color:#203F30;
+  box-shadow:8px 8px 0 0 #203F30;
+}
+.admin-sage-shell [class*="bg-[#041"],
+.admin-sage-shell [class*="bg-[#0A1F"],
+.admin-sage-shell [class*="bg-[#071f"],
+.admin-sage-shell [class*="bg-[#0A1A"] {
+  background-color:#F8F7EF !important;
+  color:#203F30;
+}
+.admin-sage-shell h1.text-white,
+.admin-sage-shell h2.text-white,
+.admin-sage-shell h3.text-white {
+  color:#203F30 !important;
+}
+.admin-sage-shell .liquid-button { color:#06140F; }
 .admin-auth-hero-grid {
   background-image:
     linear-gradient(rgb(201 162 39 / 6%) 1px, transparent 1px),

@@ -4,12 +4,11 @@ import { Cinzel, Cormorant_Garamond, DM_Sans, Outfit, Playfair_Display } from "n
 import "./globals.css";
 import { AdminLeanShell } from "@/components/layouts/AdminLeanShell";
 import { SitePublicShell } from "@/components/layouts/SitePublicShell";
-import { FAVICON_VERSION } from "@/lib/favicon-version";
+import { SiteFaviconLinks } from "@/components/SiteFaviconLinks";
 import { isBareRoute } from "@/lib/bare-routes";
+import { siteIconsMetadata } from "@/lib/site-icons";
 import { siteUrl } from "@/lib/site";
 import { getSiteGlobals } from "@/lib/site-globals";
-
-const faviconQs = `?v=${FAVICON_VERSION}`;
 
 const outfit = Outfit({ subsets: ["latin"], weight: ["300", "400", "500", "600"], variable: "--font-outfit", display: "swap" });
 const cormorant = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "600", "700"], style: ["normal", "italic"], variable: "--font-cormorant", display: "swap" });
@@ -30,14 +29,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images: ["/brand/visriva-logo.png"] },
   alternates: { canonical: "/" },
   robots: { index: true, follow: true },
-  icons: {
-    icon: [
-      { url: `/brand/favicon-32.png${faviconQs}`, type: "image/png", sizes: "32x32" },
-      { url: `/favicon.ico${faviconQs}`, sizes: "any" },
-    ],
-    apple: [{ url: `/brand/apple-touch-icon.png${faviconQs}`, type: "image/png", sizes: "180x180" }],
-    shortcut: `/favicon.ico${faviconQs}`,
-  },
+  icons: siteIconsMetadata,
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
@@ -51,11 +43,9 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
     return (
       <html lang="en-IN" className={adminFontClass}>
         <head>
-          <link rel="icon" href={`/brand/favicon-32.png${faviconQs}`} type="image/png" sizes="32x32" />
-          <link rel="shortcut icon" href={`/favicon.ico${faviconQs}`} />
-          <link rel="apple-touch-icon" href={`/brand/apple-touch-icon.png${faviconQs}`} sizes="180x180" />
+          <SiteFaviconLinks />
         </head>
-        <body className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#DCE8DF] text-[#203F30] antialiased">
+        <body className="admin-sage-shell flex min-h-screen w-full flex-col overflow-x-clip bg-[#DCE8DF] text-[#203F30] antialiased">
           <AdminLeanShell>{children}</AdminLeanShell>
         </body>
       </html>
@@ -68,9 +58,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en-IN" className={publicFontClass}>
       <head>
-        <link rel="icon" href={`/brand/favicon-32.png${faviconQs}`} type="image/png" sizes="32x32" />
-        <link rel="shortcut icon" href={`/favicon.ico${faviconQs}`} />
-        <link rel="apple-touch-icon" href={`/brand/apple-touch-icon.png${faviconQs}`} sizes="180x180" />
+        <SiteFaviconLinks />
       </head>
       <body className="flex min-h-screen w-full flex-col overflow-x-clip bg-[#041A13] text-white antialiased">
         <SitePublicShell homeIntro={homeIntro} siteTheme={siteTheme}>
