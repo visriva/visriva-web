@@ -17,9 +17,9 @@ export default async function ReviewsPage() {
   const settings = await getGoogleReviewSettings();
 
   return (
-    <main className="bg-[#E8EDE4] text-[#203F30]">
+    <main className="bg-[linear-gradient(180deg,#DCE8DF_0%,#E8EDE4_42%,#E4EFE7_100%)] text-[#203F30]">
       <ReviewsPageChrome>
-        <div className="mx-auto max-w-[1100px] border-b border-[#203F30]/10 px-4 pb-8 pt-28 text-center sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-[1100px] px-4 pb-10 pt-28 text-center sm:px-6 lg:px-10">
           <p className="section-kicker">Visriva · Client feedback</p>
           <h1 className="display-heading mt-4 text-[clamp(2.5rem,6vw,4rem)] leading-[.92] text-[#244936]">
             Share your experience
@@ -30,9 +30,9 @@ export default async function ReviewsPage() {
             Quick, secure review window — no app install. Your feedback helps future hosts plan with confidence.
           </p>
         </div>
-        <div className="mx-auto max-w-[1100px] px-4 pb-20 pt-8 sm:px-6 lg:px-10">
+        <div className="mx-auto max-w-[1100px] px-4 pb-24 pt-6 sm:px-6 lg:px-10">
           <VisrivaGoogleReviewSection settings={{ ...settings, enabled: true }} variant="page" />
-          <p className="mt-10 text-center text-sm text-[#617768]">
+          <p className="mx-auto mt-12 max-w-lg rounded-2xl border-2 border-[#203F30]/15 bg-[#F8F7EF]/90 px-6 py-4 text-center text-sm leading-relaxed text-[#617768] shadow-[4px_4px_0_0_#203F30]/15">
             Prefer email?{" "}
             <Link href="/quote" className="font-semibold text-[#947D34] underline underline-offset-4 hover:text-[#5C4A1F]">
               Tell us about your event

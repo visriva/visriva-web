@@ -31,36 +31,43 @@ export function Footer({ globals }: { globals: SiteGlobals }) {
 
   const primaryLinks = navigation.map((item) => ({ href: item.href, label: item.label }));
 
+  const footerLinkClass =
+    "inline-flex min-h-11 max-w-full items-center text-sm text-[#C9D6CB] transition hover:text-[#F4F0DF] focus-visible:rounded-md focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C9A227]";
+
   return (
-    <footer className="border-t border-[#C9A227]/20 bg-[#041A13] text-[#D7D8C9]">
-      <div className="mx-auto max-w-6xl px-6 py-14 sm:px-8">
-        <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-3 lg:gap-12">
-          <div>
-            <Link href="/" className="inline-block">
-              <Image src="/brand/visriva-logo.png" alt="Visriva" width={120} height={48} className="h-10 w-auto" />
+    <footer className="relative border-t-2 border-[#C9A227]/30 bg-[linear-gradient(165deg,#041A13_0%,#06140F_50%,#041A13_100%)] text-[#D7D8C9]">
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#D4AF37] to-transparent opacity-80"
+        aria-hidden
+      />
+      <div className="mx-auto max-w-[1100px] px-6 py-16 sm:px-8 lg:px-10">
+        <div className="grid gap-12 md:grid-cols-2 lg:grid-cols-12 lg:gap-10">
+          <div className="lg:col-span-5">
+            <Link href="/" className="inline-block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#C9A227]">
+              <Image src="/brand/visriva-logo.png" alt="Visriva" width={132} height={52} className="h-11 w-auto" priority={false} />
             </Link>
-            <p className="mt-4 max-w-sm text-sm leading-7 text-[#9DA995]">{globals.footer_blurb}</p>
+            <p className="mt-5 max-w-md text-sm leading-7 text-[#9DA995]">{globals.footer_blurb}</p>
             <Link
               href="/quote"
-              className="mt-6 inline-block text-sm font-semibold text-[#E5C158] underline underline-offset-4 transition hover:text-[#F4E29A]"
+              className="liquid-button mt-7 inline-flex min-h-11 items-center justify-center rounded-full px-6 py-2.5 text-[11px] font-bold uppercase tracking-[0.14em]"
             >
               Plan your event
             </Link>
           </div>
 
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#C9A227]">Site</p>
-            <ul className="mt-4 columns-1 gap-x-6 space-y-2.5 text-sm sm:columns-2">
+          <div className="lg:col-span-3">
+            <p className="font-royal text-[0.62rem] font-semibold uppercase tracking-[0.28em] text-[#D4AF37]">Site</p>
+            <ul className="mt-5 columns-1 gap-x-8 sm:columns-2">
               {primaryLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="transition hover:text-[#F4F0DF]">
+                <li key={link.href} className="break-inside-avoid">
+                  <Link href={link.href} className={footerLinkClass}>
                     {link.label}
                   </Link>
                 </li>
               ))}
               {utilityLinks.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href} className="transition hover:text-[#F4F0DF]">
+                <li key={link.href} className="break-inside-avoid">
+                  <Link href={link.href} className={footerLinkClass}>
                     {link.label}
                   </Link>
                 </li>
@@ -68,24 +75,26 @@ export function Footer({ globals }: { globals: SiteGlobals }) {
             </ul>
           </div>
 
-          <div>
-            <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#C9A227]">Studio</p>
-            <ul className="mt-4 space-y-3 text-sm">
+          <div className="lg:col-span-4">
+            <p className="font-royal text-[0.62rem] font-semibold uppercase tracking-[0.28em] text-[#D4AF37]">Studio</p>
+            <ul className="mt-5 space-y-1 text-sm">
               <li>
-                <a href={`tel:${telHref.replace(/\s/g, "")}`} className="text-[#F4F0DF] transition hover:text-[#E5C158]">
+                <a href={`tel:${telHref.replace(/\s/g, "")}`} className={`${footerLinkClass} font-medium text-[#F4F0DF]`}>
                   {phone}
                 </a>
               </li>
               <li>
-                <a href={`mailto:${email}`} className="transition hover:text-[#E5C158]">
+                <a href={`mailto:${email}`} className={footerLinkClass}>
                   {email}
                 </a>
               </li>
-              {globals.footer_location ? <li className="text-[#9DA995]">{globals.footer_location}</li> : null}
+              {globals.footer_location ? (
+                <li className="pt-2 text-sm leading-relaxed text-[#9DA995]">{globals.footer_location}</li>
+              ) : null}
             </ul>
-            <div className="mt-8">
-              <p className="text-[10px] font-bold uppercase tracking-[.2em] text-[#C9A227]">Social</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2.5">
+            <div className="mt-10 rounded-2xl border border-[#806B2D]/35 bg-[#0A1A14]/80 p-5">
+              <p className="font-royal text-[0.62rem] font-semibold uppercase tracking-[0.28em] text-[#D4AF37]">Social</p>
+              <div className="mt-4 flex flex-wrap items-center gap-3">
                 <a
                   href={instagram}
                   target="_blank"
@@ -136,16 +145,16 @@ export function Footer({ globals }: { globals: SiteGlobals }) {
                   </a>
                 ) : null}
               </div>
-              <p className="mt-3 text-xs leading-5 text-[#9DA995]">
+              <p className="mt-4 text-[11px] leading-5 tracking-wide text-[#8F9B89]">
                 {globals.instagram_handle || socialHandles.instagram} · {socialHandles.twitter} · {socialHandles.facebook}
               </p>
             </div>
           </div>
         </div>
 
-        <div className="mt-12 flex flex-col gap-2 border-t border-[#806B2D]/25 pt-6 text-xs text-[#8F9B89] sm:flex-row sm:items-center sm:justify-between">
-          <p>{globals.footer_copyright}</p>
-          <p className="sm:text-right">
+        <div className="mt-14 flex flex-col gap-3 rounded-2xl border border-[#806B2D]/30 bg-[#06140F]/55 px-5 py-5 text-[11px] leading-relaxed text-[#8F9B89] sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p className="text-[#9DA995]">{globals.footer_copyright}</p>
+          <p className="font-royal text-[0.55rem] uppercase tracking-[0.2em] text-[#7A8A74] sm:max-w-md sm:text-right">
             {gstin ? `GSTIN ${gstin}` : globals.footer_gst_note}
           </p>
         </div>

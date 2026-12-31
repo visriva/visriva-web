@@ -20,11 +20,12 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "That password does not match." }, { status: 401 });
   }
 
+  const secure = new URL(request.url).protocol === "https:";
   const jar = await cookies();
   jar.set(ADMIN_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
+    secure,
     path: "/",
     maxAge: 60 * 60 * 24 * 12,
   });

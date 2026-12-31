@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import fs from "node:fs";
 import path from "node:path";
 import Link from "next/link";
+import { editorialPrimaryCta, editorialSecondaryCta } from "@/lib/collection-ui";
 import { GalleryView } from "@/components/GalleryView";
 import { GalleryMotionStrip } from "@/components/gallery/GalleryMotionStrip";
 import { InstagramReelsSection } from "@/components/testimonials/InstagramReelsSection";
@@ -61,16 +62,13 @@ export default async function GalleryPage() {
             <p className="mt-2 max-w-md text-sm leading-7 text-[#617768]">Tell us your venue and guest count — we&apos;ll match stations to the mood.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <Link
-              href="/quote"
-              className="inline-flex rounded-full border-2 border-[#203F30] bg-[#294937] px-7 py-3.5 text-[10px] font-bold uppercase tracking-[.14em] text-[#F8F7EF] transition hover:bg-[#163D2C]"
-            >
+            <Link href="/quote" className={editorialPrimaryCta}>
               Plan event
             </Link>
-            <Link
-              href="/rate-card"
-              className="inline-flex rounded-full border-2 border-[#203F30] bg-[#E7EFE3] px-7 py-3.5 text-[10px] font-bold uppercase tracking-[.14em] text-[#203F30] transition hover:bg-[#DCE9D8]"
-            >
+            <Link href="/reserve" className={editorialSecondaryCta}>
+              Reserve live station
+            </Link>
+            <Link href="/rate-card" className={editorialSecondaryCta}>
               View rate card
             </Link>
           </div>

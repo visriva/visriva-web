@@ -1,13 +1,17 @@
 import Image from "next/image";
 import { CmsImage } from "@/components/CmsImage";
 import Link from "next/link";
+import { CircleEnquireLink } from "@/components/ui/CircleEnquireLink";
 import { LiquidButton } from "@/components/ui/LiquidButton";
+import { collectionGhostCta, editorialSecondaryCta } from "@/lib/collection-ui";
 import type { Service } from "@/lib/services";
 
 type Highlight = { number: string; title: string; body: string };
 type EditablePage = { eyebrow?: string; hero_title?: string; hero_accent?: string; hero_description?: string; hero_image?: string; hero_alt?: string; intro_title?: string; intro_copy?: string; closing_title?: string; closing_copy?: string };
 
 type InventoryPageProps = {
+  /** Editorial shell: 8pt grid, 4 type sizes, glass + ambient (photo-booths). */
+  experienceShell?: "default" | "editorial";
   eyebrow: string;
   title: string;
   accent: string;
@@ -24,6 +28,7 @@ type InventoryPageProps = {
 };
 
 export function InventoryPage({
+  experienceShell = "default",
   eyebrow,
   title,
   accent,
@@ -49,26 +54,40 @@ export function InventoryPage({
   const pageIntroCopy = pageContent?.intro_copy || intro;
   const pageClosingTitle = pageContent?.closing_title || closingTitle;
   const pageClosingCopy = pageContent?.closing_copy || closingCopy;
+  const editorial = experienceShell === "editorial";
+  const mainClass = editorial ? "visriva-editorial-flow overflow-hidden bg-[#E7EFE3]" : "overflow-hidden bg-[#E7EFE3] text-[#203F30]";
   return (
-    <main className="overflow-hidden bg-[#E7EFE3] text-[#203F30]">
+    <main className={mainClass}>
       <section className="relative isolate min-h-[680px] overflow-hidden bg-[#163D2C] pt-28 text-[#F8F7EF]">
         <CmsImage src={pageHeroImage} alt={pageHeroAlt} fill priority sizes="100vw" className="absolute inset-0 -z-20 object-cover" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(13,42,29,.94)_0%,rgba(13,42,29,.76)_42%,rgba(13,42,29,.18)_100%)]" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-t from-[#102F22]/75 via-transparent to-[#102F22]/10" />
-        <div className="relative mx-auto flex min-h-[550px] max-w-[1500px] flex-col justify-center px-5 pb-20 pt-16 sm:px-8 lg:px-12">
-          <div className="max-w-4xl">
-            <p className="inline-flex items-center gap-3 text-[10px] font-bold uppercase tracking-[.28em] text-[#E6D69C]">
+        {editorial ? (
+          <>
+            <div className="vr-ambient-orb -left-12 top-16 -z-[5] h-48 w-48" aria-hidden />
+            <div className="vr-ambient-orb right-0 top-1/3 -z-[5] h-64 w-64" aria-hidden />
+            <div className="pointer-events-none absolute inset-0 -z-[5] opacity-30 hero-grid-8" aria-hidden />
+          </>
+        ) : null}
+        <div className={`relative mx-auto flex min-h-[550px] max-w-[1500px] flex-col justify-center px-5 pb-20 pt-16 sm:px-8 lg:px-12 ${editorial ? "gap-4" : ""}`}>
+          <div className={`max-w-4xl ${editorial ? "editorial-glass-hero rounded-3xl p-8 sm:p-10" : ""}`}>
+            <p className={`inline-flex items-center gap-3 text-[#E6D69C] ${editorial ? "vr-type-label" : "text-[10px] font-bold uppercase tracking-[.28em]"}`}>
               <span className="h-px w-9 bg-[#C8AE5C]" /> {pageEyebrow}
             </p>
-            <h1 className="mt-7 max-w-4xl font-display text-[clamp(3.8rem,8vw,8rem)] leading-[.83] tracking-[-.045em] text-white">
+            <h1 className={`mt-7 max-w-4xl font-display tracking-[-.045em] text-white ${editorial ? "" : "text-[clamp(3.8rem,8vw,8rem)] leading-[.83]"}`}>
               {pageTitle}<br /><em className="font-normal text-[#DCC77D]">{pageAccent}</em>
             </h1>
             <p className="mt-8 max-w-2xl text-base leading-8 text-white/80 sm:text-lg">{pageDescription}</p>
             <div className="mt-9 flex flex-wrap gap-3">
-              <LiquidButton href="/quote" variant="gradient" className="px-7 py-4 text-[10px] font-bold tracking-[.16em]">
-                Plan your experience ↗
+              <LiquidButton href="/quote" variant="gradient" showArrow className="text-[10px] font-bold tracking-[.16em]">
+                Plan your experience
               </LiquidButton>
-              <Link href="/rate-card" className="inline-flex items-center rounded-full border border-white/40 bg-white/10 px-7 py-4 text-[10px] font-bold uppercase tracking-[.16em] text-white backdrop-blur transition hover:bg-white/20">Explore starting prices</Link>
+              <Link href="/reserve" className={collectionGhostCta}>
+                Reserve live station
+              </Link>
+              <Link href="/rate-card" className={collectionGhostCta}>
+                Explore starting prices
+              </Link>
             </div>
           </div>
           <div className="mt-auto flex flex-wrap items-center gap-x-8 gap-y-3 border-t border-white/25 pt-6 text-[9px] font-semibold uppercase tracking-[.2em] text-white/70">
@@ -83,17 +102,17 @@ export function InventoryPage({
         <div className="pointer-events-none absolute bottom-[5.5rem] right-[10%] hidden h-32 w-32 rounded-full border border-[#DCC77D]/50 lg:block" />
       </section>
 
-      <section className="relative px-5 py-20 sm:px-8 lg:px-12 lg:py-28">
-        <div className="mx-auto grid max-w-[1500px] gap-12 lg:grid-cols-[.9fr_1.1fr] lg:gap-20">
+      <section className={`relative px-5 sm:px-8 lg:px-12 ${editorial ? "py-16 lg:py-24" : "py-20 lg:py-28"}`}>
+        <div className={`mx-auto grid max-w-[1500px] lg:grid-cols-[.9fr_1.1fr] ${editorial ? "gap-8 lg:gap-16" : "gap-12 lg:gap-20"}`}>
           <div>
             <p className="section-kicker">The Visriva approach</p>
-            <h2 className="mt-5 max-w-xl font-display text-5xl leading-[.92] tracking-tight text-[#244936] sm:text-7xl">{pageIntroTitle}</h2>
+            <h2 className={`mt-5 max-w-xl font-display tracking-tight text-[#244936] ${editorial ? "sm:text-[length:var(--vr-title)]" : "text-5xl leading-[.92] sm:text-7xl"}`}>{pageIntroTitle}</h2>
           </div>
           <div className="flex flex-col justify-between">
             <p className="max-w-3xl text-base leading-8 text-[#617768] sm:text-lg">{pageIntroCopy}</p>
-            <div className="mt-10 grid gap-4 sm:grid-cols-3">
+            <div className={`mt-10 grid sm:grid-cols-3 ${editorial ? "gap-4" : "gap-4"}`}>
               {highlights.map((item) => (
-                <article key={item.number} className="border-t border-[#B9CDB5] pt-4">
+                <article key={item.number} className={`border-t border-[#B9CDB5] pt-4 ${editorial ? "editorial-glass rounded-2xl p-4" : ""}`}>
                   <p className="text-[10px] font-bold tracking-[.2em] text-[#A88F3E]">{item.number}</p>
                   <h3 className="mt-3 font-display text-2xl text-[#294937]">{item.title}</h3>
                   <p className="mt-2 text-xs leading-6 text-[#718574]">{item.body}</p>
@@ -116,7 +135,7 @@ export function InventoryPage({
 
           <div className="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             {services.map((service, index) => (
-              <article key={service.id} className="group overflow-hidden rounded-[1.65rem] border border-[#D8E2D4] bg-white shadow-[0_14px_45px_rgba(31,57,43,.06)] transition duration-500 hover:-translate-y-1.5 hover:shadow-[0_25px_65px_rgba(31,57,43,.13)]">
+              <article key={service.id} className={`group overflow-hidden rounded-[1.65rem] transition duration-500 hover:-translate-y-1.5 ${editorial ? "editorial-glass hover:shadow-[0_24px_48px_rgba(31,57,43,.12)]" : "border border-[#D8E2D4] bg-white shadow-[0_14px_45px_rgba(31,57,43,.06)] hover:shadow-[0_25px_65px_rgba(31,57,43,.13)]"}`}>
                 <div className="relative h-[290px] overflow-hidden bg-[#DCE9D8]">
                   <CmsImage src={service.image} alt={service.name} fill sizes="(min-width:1280px) 33vw,(min-width:768px) 50vw,100vw" className="object-cover transition duration-700 group-hover:scale-105" />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#102F22]/80 via-[#102F22]/5 to-transparent" />
@@ -137,7 +156,10 @@ export function InventoryPage({
                       <p className="text-[9px] font-bold uppercase tracking-[.17em] text-[#92A091]">Starting investment</p>
                       <p className="mt-1 font-display text-3xl text-[#294937]">{service.priceLabel}</p>
                     </div>
-                    <Link href={service.bookable === false ? "/quote" : `/quote?services=${service.id}`} className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-[#C8D8C3] text-xl text-[#355642] transition group-hover:border-[#A88F3E] group-hover:bg-[#294937] group-hover:text-white" aria-label={`Enquire about ${service.name}`}>↗</Link>
+                    <CircleEnquireLink
+                      href={service.bookable === false ? "/quote" : `/quote?services=${service.id}`}
+                      label={`Enquire about ${service.name}`}
+                    />
                   </div>
                   <p className="mt-4 text-xs italic leading-6 text-[#8A998A]">“{service.guestMoment}”</p>
                 </div>
@@ -155,9 +177,14 @@ export function InventoryPage({
             <h2 className="mt-4 font-display text-5xl leading-[.9] text-[#244936] sm:text-7xl">{pageClosingTitle}</h2>
             <p className="mt-6 max-w-2xl text-sm leading-7 text-[#718574] sm:text-base">{pageClosingCopy}</p>
           </div>
-          <LiquidButton href="/quote" variant="gradient" className="shrink-0 px-8 py-4 text-[10px] font-bold tracking-[.16em]">
-            Build your event brief ↗
-          </LiquidButton>
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row sm:items-center">
+            <LiquidButton href="/quote" variant="gradient" showArrow className="px-8 text-[10px] font-bold tracking-[.16em]">
+              Build your event brief
+            </LiquidButton>
+            <Link href="/reserve" className={editorialSecondaryCta}>
+              Instant package estimate
+            </Link>
+          </div>
         </div>
       </section>
     </main>

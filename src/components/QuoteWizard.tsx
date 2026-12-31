@@ -167,8 +167,8 @@ export function QuoteWizard({ catalog, bookable }: QuoteWizardProps) {
           <p className="mt-6 text-base leading-8 text-[#617768]">{done.saved ? "Your request has been saved for the Visriva team. WhatsApp should also open with a copy of your brief." : "Your brief is ready in WhatsApp. Send that message so the studio receives the details directly."}</p>
           <div className="mt-8 grid gap-3 rounded-2xl bg-[#eaf1e6] p-5 text-sm text-[#4b6652]"><p><strong className="text-[#244936]">What happens next?</strong></p><p>01 · Our team checks the date and the selected stations.</p><p>02 · We share a tailored quote and event plan.</p><p>03 · Your date is confirmed once the advance is received.</p></div>
           {done.href ? (
-            <LiquidButton href={done.href} external variant="gradient" className="mt-8 px-7 py-4 text-xs font-semibold tracking-[.15em]">
-              Open WhatsApp brief ↗
+            <LiquidButton href={done.href} external variant="gradient" showArrow className="mt-8 text-xs font-semibold tracking-[.15em]">
+              Open WhatsApp brief
             </LiquidButton>
           ) : null}
           <div className="mt-8 flex flex-wrap gap-4"><Link href="/" className="text-sm font-semibold text-[#607768] underline underline-offset-4">Return home</Link><Link href="/gallery" className="text-sm font-semibold text-[#607768] underline underline-offset-4">Explore the gallery</Link></div>
@@ -229,7 +229,10 @@ export function QuoteWizard({ catalog, bookable }: QuoteWizardProps) {
                   {categories.map((item,index)=>{
                     const active=filter===item.id;
                     return <button key={item.id} type="button" onClick={()=>setFilter(item.id)} aria-pressed={active} className={"rounded-xl border px-4 py-3 text-left transition-all duration-200 " + (active ? "border-[#D8C47B] bg-[#F8F7EF] text-[#203F30] shadow-[0_8px_22px_rgba(0,0,0,.12)]" : "border-white/15 bg-white/[.06] text-white/85 hover:border-white/40 hover:bg-white/10")}>
-                      <span className="flex items-center justify-between"><span className="text-[9px] font-bold uppercase tracking-[.18em]">{item.label}</span><span className="text-sm text-[#D8C47B]">{["✧","◎","✳","↗"][index]}</span></span>
+                      <span className="flex items-center justify-between gap-2">
+                        <span className="text-[9px] font-bold uppercase tracking-[.18em]">{item.label}</span>
+                        {index === 3 ? <ArrowUpRightIcon className="h-3.5 w-3.5 text-[#D8C47B]" /> : <span className="text-sm text-[#D8C47B]">{["✧", "◎", "✳"][index]}</span>}
+                      </span>
                       <span className={"mt-1 block text-[10px] leading-4 " + (active ? "text-[#657768]" : "text-white/55")}>{item.description}</span>
                     </button>;
                   })}
@@ -241,7 +244,7 @@ export function QuoteWizard({ catalog, bookable }: QuoteWizardProps) {
                 <label className="relative block w-full md:max-w-[300px]">
                   <span className="sr-only">Search experiences</span>
                   <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#8C9B8C]">⌕</span>
-                  <input className="field !rounded-full !bg-white !py-3 !pl-10 text-sm" value={search} onChange={(event)=>setSearch(event.target.value)} placeholder="Search booths, AI, VR…"/>
+                  <input className="editorial-field !rounded-full !py-3 !pl-10 text-sm" value={search} onChange={(event)=>setSearch(event.target.value)} placeholder="Search booths, AI, VR…"/>
                 </label>
               </div>
 
@@ -334,7 +337,10 @@ export function QuoteWizard({ catalog, bookable }: QuoteWizardProps) {
                 <ReviewCard title="Contact details" rows={[["Name",draft.name],["Company",draft.company],["Phone",draft.phone],["Email",draft.email]]} onEdit={()=>setStep(2)}/>
               </div>
               {draft.notes.trim()?<div className="mt-4 rounded-xl bg-[#edf3e9] p-4"><p className="text-[10px] font-semibold uppercase tracking-wider text-[#8c7838]">Additional notes</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#526a58]">{draft.notes}</p></div>:null}
-              <div className="mt-5 rounded-2xl border border-[#d4e0d0] bg-[#edf3e9] p-5"><p className="font-semibold text-[#244936]">A few booking details</p><ul className="mt-3 space-y-2 text-xs leading-6 text-[#687d6c]">{requirements.slice(0,3).map((item)=><li key={item.title}>• {item.title}</li>)}</ul><Link href="/client-requirements" className="mt-3 inline-block text-xs font-semibold text-[#947d34] underline underline-offset-4">View complete venue checklist ↗</Link></div>
+              <div className="mt-5 rounded-2xl border border-[#d4e0d0] bg-[#edf3e9] p-5"><p className="font-semibold text-[#244936]">A few booking details</p><ul className="mt-3 space-y-2 text-xs leading-6 text-[#687d6c]">{requirements.slice(0,3).map((item)=><li key={item.title}>• {item.title}</li>)}</ul><Link href="/client-requirements" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#947d34] underline underline-offset-4">
+                View complete venue checklist
+                <ArrowUpRightIcon className="h-3 w-3" />
+              </Link></div>
               <label className="mt-5 flex items-start gap-3 rounded-xl border border-[#d8e3d4] bg-white p-4 text-xs leading-6 text-[#637768]"><input type="checkbox" className="mt-1 h-4 w-4 accent-[#a88f3e]" checked={draft.acceptedTerms} onChange={(event)=>setField("acceptedTerms",event.target.checked)}/><span>I understand the 50% non-refundable advance, 18% GST on B2B invoices, and Bengaluru transit charge of ₹2,000–₹4,000. The final quote will confirm applicable charges.</span></label>
             </div>:null}
 
@@ -359,7 +365,10 @@ export function QuoteWizard({ catalog, bookable }: QuoteWizardProps) {
             <div className="mt-5"><div className="flex items-center justify-between"><p className="text-xs font-semibold text-[#415f49]">Selected stations</p><span className="text-[10px] text-[#839284]">{selectedCount} items</span></div>
               {priced.lines.length?<ul className="mt-3 space-y-3">{priced.lines.map((line)=><li key={line.id} className="flex justify-between gap-3 text-xs"><span className="leading-5 text-[#657b69]">{line.name}<span className="block text-[10px] text-[#91a091]">Qty {line.quantity}</span></span><span className="whitespace-nowrap font-semibold text-[#355642]">{line.amount==null?"Custom":inr(line.amount)}</span></li>)}</ul>:<p className="mt-3 rounded-xl border border-dashed border-[#c8d9c3] px-4 py-5 text-center text-xs leading-5 text-[#849485]">Your selected stations will appear here.</p>}
             </div>
-            <div className="mt-6 border-t border-[#cadbc5] pt-5"><p className="text-xs font-semibold text-[#415f49]">Need a hand?</p><p className="mt-2 text-xs leading-5 text-[#718574]">Not sure what suits your event? Send a partial brief and our team can help shape it.</p><Link href="/client-requirements" className="mt-3 inline-block text-xs font-semibold text-[#947d34] underline underline-offset-4">Check venue requirements ↗</Link></div>
+            <div className="mt-6 border-t border-[#cadbc5] pt-5"><p className="text-xs font-semibold text-[#415f49]">Need a hand?</p><p className="mt-2 text-xs leading-5 text-[#718574]">Not sure what suits your event? Send a partial brief and our team can help shape it.</p><Link href="/client-requirements" className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-[#947d34] underline underline-offset-4">
+                Check venue requirements
+                <ArrowUpRightIcon className="h-3 w-3" />
+              </Link></div>
           </aside>
         </div>
       </div>

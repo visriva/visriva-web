@@ -86,7 +86,7 @@ export function QrGiveawayForm({ copy, stations }: { copy: QrFormCopy; stations:
         <div className="mx-auto grid h-16 w-16 place-items-center rounded-full border border-[#10B981]/50 bg-[#10B981]/15 text-3xl text-[#10B981]">
           ✓
         </div>
-        <h3 className="mt-5 font-display text-3xl text-cream">{copy.success_title}</h3>
+        <h3 className="mt-5 font-display text-3xl text-[#203F30]">{copy.success_title}</h3>
         <p className="mt-2 text-sm leading-relaxed qr-body-muted">{copy.success_body}</p>
         <button
           type="button"
@@ -103,16 +103,20 @@ export function QrGiveawayForm({ copy, stations }: { copy: QrFormCopy; stations:
     <form onSubmit={submit} className="space-y-4" id="qr-entry">
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
 
-      <label className="block text-sm qr-body-muted">
-        {copy.full_name_label} <span className="text-gold-2">*</span>
-        <input required className="field mt-2 min-h-11" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
+      <label className="block">
+        <span className="editorial-label">
+          {copy.full_name_label} <span className="text-[#947D34]">*</span>
+        </span>
+        <input required className="editorial-field" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="name" />
       </label>
 
-      <label className="block text-sm qr-body-muted">
-        {copy.instagram_label} <span className="text-gold-2">*</span>
+      <label className="block">
+        <span className="editorial-label">
+          {copy.instagram_label} <span className="text-[#947D34]">*</span>
+        </span>
         <input
           required
-          className="field mt-2 min-h-11"
+          className="editorial-field"
           placeholder={copy.instagram_placeholder}
           value={instagram}
           onChange={(e) => setInstagram(e.target.value)}
@@ -120,12 +124,14 @@ export function QrGiveawayForm({ copy, stations }: { copy: QrFormCopy; stations:
         />
       </label>
 
-      <label className="block text-sm qr-body-muted">
-        {copy.phone_label} <span className="text-gold-2">*</span>
+      <label className="block">
+        <span className="editorial-label">
+          {copy.phone_label} <span className="text-[#947D34]">*</span>
+        </span>
         <input
           required
           type="tel"
-          className="field mt-2 min-h-11"
+          className="editorial-field"
           placeholder={copy.phone_placeholder}
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
@@ -134,8 +140,8 @@ export function QrGiveawayForm({ copy, stations }: { copy: QrFormCopy; stations:
       </label>
 
       <fieldset>
-        <legend className="text-sm qr-body-muted">
-          {copy.station_legend} <span className="text-gold-2">*</span>
+        <legend className="editorial-label mb-2">
+          {copy.station_legend} <span className="text-[#947D34]">*</span>
         </legend>
         <div className="mt-3 flex flex-wrap gap-2">
           {stations.map((item) => (
@@ -144,7 +150,7 @@ export function QrGiveawayForm({ copy, stations }: { copy: QrFormCopy; stations:
               type="button"
               onClick={() => setStation(item)}
               className={`min-h-11 rounded-full border px-4 py-2.5 text-xs font-medium transition ${
-                station === item ? "border-gold-2 bg-gold/20 text-cream" : "border-gold/25 bg-white/5 text-champagne hover:border-gold/50"
+                station === item ? "border-[#203F30] bg-[#DCE8DF] text-[#203F30] shadow-[3px_3px_0_0_#203F30]" : "border-[#CBDCC7] bg-white text-[#617768] hover:border-[#203F30]/40"
               }`}
             >
               {item}
@@ -163,7 +169,7 @@ export function QrGiveawayForm({ copy, stations }: { copy: QrFormCopy; stations:
       />
 
       {error ? (
-        <p role="alert" className="text-sm text-red-300">
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-[#b42318]">
           {error}
         </p>
       ) : null}
@@ -199,13 +205,13 @@ function ScreenshotField({
 
   return (
     <div className="text-sm qr-body-muted">
-      {copy.screenshot_label} <span className="text-gold-2">*</span>
-      <p className="mt-1 rounded-full border border-gold/25 bg-gold/5 px-2.5 py-1 text-[10px] text-gold-2">
+      {copy.screenshot_label} <span className="text-[#947D34]">*</span>
+      <p className="mt-1 rounded-full border border-[#C9A227]/40 bg-[#F4F0DF] px-2.5 py-1 text-[10px] text-[#6d5710]">
         Recommended: story screenshot · any format (JPG, PNG, HEIC…)
       </p>
       <div
         className={`mt-2 rounded-2xl border border-dashed p-4 text-center transition ${
-          dragging ? "border-gold-2 bg-gold/10" : "border-gold/35 bg-ink/60"
+          dragging ? "border-[#C9A227] bg-[#F4F0DF]" : "border-[#203F30]/25 bg-[#E7EFE3]"
         }`}
         onDragOver={(e) => {
           e.preventDefault();
@@ -231,7 +237,7 @@ function ScreenshotField({
           // eslint-disable-next-line @next/next/no-img-element
           <img src={preview} alt="Instagram screenshot preview" className="mx-auto max-h-48 rounded-xl object-contain" />
         ) : (
-          <Upload className="mx-auto h-8 w-8 text-gold" aria-hidden />
+          <Upload className="mx-auto h-8 w-8 text-[#947D34]" aria-hidden />
         )}
         {meta ? (
           <div className="mt-3 flex flex-wrap justify-center gap-2 text-[10px] uppercase tracking-wider qr-body-muted">
@@ -239,14 +245,14 @@ function ScreenshotField({
               {meta.width} × {meta.height} px
             </span>
             <span className="rounded border border-gold/25 px-2 py-1">{meta.sizeLabel}</span>
-            <span className="rounded border border-gold/25 px-2 py-1 text-gold">{meta.format}</span>
+            <span className="rounded border border-[#203F30]/20 px-2 py-1 text-[#947D34]">{meta.format}</span>
           </div>
         ) : null}
         <p className="mt-3 text-xs leading-relaxed qr-body-muted">{copy.screenshot_hint}</p>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="mt-4 min-h-11 rounded-full border border-gold/40 px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-champagne"
+          className="mt-4 min-h-11 rounded-full border-2 border-[#203F30] bg-white px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-[#203F30] hover:bg-[#DCE8DF]"
         >
           {hasFile ? copy.upload_change : copy.upload_button}
         </button>

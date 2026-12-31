@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRightIcon } from "@/components/ArrowUpRightIcon";
 import { SERVICE_PAIR_LINKS, type ServiceStationKey } from "@/lib/service-pair-links";
 import { LiquidButton } from "@/components/ui/LiquidButton";
+import { collectionGhostCta } from "@/lib/collection-ui";
 
 type PairWithLiveStationProps = {
   station: ServiceStationKey;
@@ -40,13 +41,13 @@ export function PairWithLiveStation({ station }: PairWithLiveStationProps) {
           ))}
         </ul>
         <div className="mt-10 flex flex-wrap gap-3">
-          <LiquidButton href="/quote" variant="gradient" className="px-7 py-4 text-[10px] font-bold tracking-[.16em]">
-            Plan multi-station quote ↗
+          <LiquidButton href="/quote" variant="gradient" showArrow className="text-[10px] font-bold tracking-[.16em]">
+            Plan multi-station quote
           </LiquidButton>
-          <Link
-            href="/rate-card"
-            className="inline-flex items-center rounded-full border border-white/35 bg-white/10 px-7 py-4 text-[10px] font-bold uppercase tracking-[.16em] text-white backdrop-blur transition hover:bg-white/20"
-          >
+          <Link href="/reserve" className={collectionGhostCta}>
+            Reserve with estimate
+          </Link>
+          <Link href="/rate-card" className={collectionGhostCta}>
             Compare starting prices
           </Link>
         </div>

@@ -50,9 +50,8 @@ export function AdminOpsMetrics() {
   const runProbes = useCallback(async () => {
     setRefreshing(true);
     const nav = readNavigationTiming();
-    const [health, home, opsRes] = await Promise.all([
+    const [health, opsRes] = await Promise.all([
       probeUrl("/api/health"),
-      probeUrl("/"),
       fetch("/api/admin/ops-metrics", { cache: "no-store" }),
     ]);
     let payload: OpsPayload | null = null;
@@ -60,7 +59,7 @@ export function AdminOpsMetrics() {
     setOps(payload);
     setProbe({
       healthMs: health.ms,
-      homeMs: home.ms,
+      homeMs: null,
       ttfbMs: nav.ttfbMs,
       domMs: nav.domMs,
     });
@@ -68,15 +67,28 @@ export function AdminOpsMetrics() {
   }, []);
 
   useEffect(() => {
-    void runProbes();
+    const schedule = () => void runProbes();
+    let timeoutId: ReturnType<typeof setTimeout> | null = null;
+    let idleId: number | null = null;
+
+    if (typeof requestIdleCallback === "function") {
+      idleId = requestIdleCallback(schedule, { timeout: 2500 });
+    } else {
+      timeoutId = setTimeout(schedule, 400);
+    }
+
+    return () => {
+      if (idleId !== null && typeof cancelIdleCallback === "function") cancelIdleCallback(idleId);
+      if (timeoutId !== null) clearTimeout(timeoutId);
+    };
   }, [runProbes]);
 
   const analyticsOn = ops?.analytics.some((a) => a.connected) ?? false;
 
   const metrics = [
     { label: "API health", value: probe.healthMs, icon: Radio, hint: "Worker /api/health" },
-    { label: "Homepage", value: probe.homeMs, icon: Gauge, hint: "Public / HTML" },
-    { label: "DB read", value: ops?.dbLatencyMs ?? null, icon: Activity, hint: "Supabase leads count" },
+    { label: "Supabase", value: ops?.dbLatencyMs ?? null, icon: Gauge, hint: "Leads count query (server)" },
+    { label: "DOM ready", value: probe.domMs, icon: Activity, hint: "This admin navigation" },
     { label: "This page TTFB", value: probe.ttfbMs, icon: Gauge, hint: "Admin navigation" },
   ];
 

@@ -68,7 +68,7 @@ export default function PricingEstimator({ defaultStation = "photo-booth", embed
 
   return (
     <div
-      className={`mx-auto max-w-3xl rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] shadow-[10px_10px_0_0_#203F30] ${embedded ? "mt-10" : "my-14"}`}
+      className={`mx-auto max-w-3xl rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] shadow-[10px_10px_0_0_#203F30] ${embedded ? "mt-10" : ""}`}
     >
       <div className="rounded-t-[14px] border-b-2 border-[#203F30] bg-[#E7EFE3] px-6 py-7 sm:px-8">
         <p className="section-kicker !text-[#9A843A]">Booking engine</p>

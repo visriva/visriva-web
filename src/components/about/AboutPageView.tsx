@@ -87,7 +87,7 @@ export function AboutPageView({
             <p className="section-kicker">Plan with us</p>
             <h2 className="display-heading mt-2 text-3xl text-[#244936] sm:text-4xl">Bring the floor standard to your date.</h2>
           </div>
-          <LiquidButton href="/quote" variant="solid" className="px-7 py-4 text-[10px] font-bold tracking-[.14em]">
+          <LiquidButton href="/quote" variant="solid" showArrow className="text-[10px] font-bold tracking-[.14em]">
             Start event brief
           </LiquidButton>
         </div>

@@ -64,6 +64,7 @@ export default async function PhotoBoothsPage() {
         ]}
       />
       <InventoryPage
+        experienceShell="editorial"
         pageContent={pageContent}
         eyebrow="Photo booths · AI photo experiences"
         title="Premium photo booth rental in"

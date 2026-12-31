@@ -27,8 +27,9 @@ export function ReserveConsultationScheduler() {
   return (
     <div className="mx-auto max-w-3xl">
       <BookingDateTimePicker
-        title="Book a planning call"
-        subtitle="Short on time? Send event details below instead"
+        tone="editorial"
+        title="Pick a call slot"
+        subtitle="Prefer text only? Jump to quick message"
         subtitleHref="#reserve-quick-message"
         value={value}
         onChange={setValue}
@@ -36,11 +37,11 @@ export function ReserveConsultationScheduler() {
           <>
             By continuing, you agree to Visriva booking terms (50% advance holds your event date; GST and transit confirmed in
             quote). See{" "}
-            <Link href="/client-requirements" className="text-[#C4CBB8] underline underline-offset-2 hover:text-[#E5C158]">
+            <Link href="/client-requirements" className="font-semibold text-[#947D34] underline underline-offset-2 hover:text-[#203F30]">
               venue checklist
             </Link>{" "}
             and{" "}
-            <Link href="/quote" className="text-[#C4CBB8] underline underline-offset-2 hover:text-[#E5C158]">
+            <Link href="/quote" className="font-semibold text-[#947D34] underline underline-offset-2 hover:text-[#203F30]">
               full event brief
             </Link>
             .

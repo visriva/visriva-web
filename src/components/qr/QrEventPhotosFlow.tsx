@@ -198,11 +198,11 @@ export function QrEventPhotosFlow({ initialSettings }: { initialSettings: EventP
   return (
     <>
       <section className="mb-10">
-        <div className="relative overflow-hidden rounded-[1.75rem] border-2 border-[#C9A227] bg-[#07291E] p-7 shadow-[0_20px_60px_rgba(0,0,0,.45)] sm:p-8">
-          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#C9A227]/20" aria-hidden />
-          <p className="font-royal text-[0.65rem] uppercase tracking-[0.3em] text-[#E8D48A]">Your event memories</p>
-          <h2 className="mt-3 font-display text-3xl leading-tight text-white sm:text-4xl">Event photo vault</h2>
-          <p className="mt-4 text-base leading-relaxed text-white/88">
+        <div className="relative overflow-hidden rounded-2xl border-2 border-[#203F30] bg-[#F8F7EF] p-7 shadow-[8px_8px_0_0_#203F30] sm:p-8">
+          <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-[#C9A227]/15" aria-hidden />
+          <p className="font-royal text-[0.65rem] uppercase tracking-[0.3em] text-[#947D34]">Your event memories</p>
+          <h2 className="mt-3 font-display text-3xl leading-tight text-[#244936] sm:text-4xl">Event photo vault</h2>
+          <p className="mt-4 text-base leading-relaxed text-[#617768]">
             View and download photos from your Visriva station — without leaving this page. For your privacy, you’ll verify on this device each time you open the vault.
           </p>
           <button
@@ -333,7 +333,7 @@ function VaultForm({
         <label className="block text-xs font-bold uppercase tracking-[0.14em] text-[#E8D48A]">
           Select your event
           <select
-            className="qr-field-light mt-2 w-full"
+            className="qr-field-modal mt-2 w-full"
             value={selectedId}
             onChange={(e) => onSelect(e.target.value)}
             required
@@ -352,7 +352,7 @@ function VaultForm({
           Event password
           <div className="relative mt-2">
             <input
-              className="qr-field-light w-full pr-12"
+              className="qr-field-modal w-full pr-12"
               type={showPassword ? "text" : "password"}
               inputMode="numeric"
               autoComplete="off"

@@ -39,6 +39,8 @@ yarn-error.log*
 
 # env files
 .env*
+visriva managemant env.local
+*managemant env.local
 !.env.example
 
 # vercel
