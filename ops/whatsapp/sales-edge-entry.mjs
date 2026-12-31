@@ -1,5 +1,5 @@
 // Deployment template: upload as index.mjs alongside src/lib/sales-assistant/engine.mjs.
-import { CATALOG_SELECT, validateConfig, answerMessage, reviewText } from './engine.mjs';
+import { CATALOG_SELECT, validateConfig, answerMessage, reviewText, recognitionTerms } from './engine.mjs';
 // Configure this secret to the SHA-256 fingerprint of the existing server lead key.
 // The deployed function may instead use a deployment-only injected fingerprint.
 const FINGERPRINT = Deno.env.get('VISRIVA_SALES_KEY_SHA256') || '__DEPLOYMENT_FINGERPRINT__';
@@ -22,13 +22,17 @@ Deno.serve(async req=>{
   try{
     const settings=await rest('sales_assistant_settings?id=eq.default&select=settings,updated_at');
     const cfg=validateConfig(settings[0]?.settings);
-    if(req.method==='GET')return json(200,{ok:true,whatsapp:cfg.whatsapp,instagram:cfg.instagram,updated_at:settings[0].updated_at});
+    const readCatalog=()=>rest('services?active=eq.true&publish_status=eq.published&coming_soon=eq.false&select='+CATALOG_SELECT+'&order=name.asc&limit=200');
+    if(req.method==='GET'){
+      const vocabulary=new URL(req.url).searchParams.get('vocabulary')==='1';
+      return json(200,{ok:true,whatsapp:cfg.whatsapp,instagram:cfg.instagram,updated_at:settings[0].updated_at,...(vocabulary?{terms:recognitionTerms(cfg,await readCatalog())}:{})});
+    }
     const raw=await req.text();if(raw.length>9000)return json(413,{ok:false});
     const b=JSON.parse(raw);
     if(!b||!['whatsapp','instagram'].includes(b.channel)||typeof b.text!=='string'||b.text.length>1500)return json(400,{ok:false});
     const draft=b.draft===true&&b.record!==true&&b.auto!==true;
     if(!draft&&((b.channel==='whatsapp'&&!cfg.whatsapp)||(b.channel==='instagram'&&b.auto===true&&cfg.instagram!=='auto')))return json(200,{ok:true,enabled:false});
-    const catalog=await rest('services?active=eq.true&publish_status=eq.published&coming_soon=eq.false&select='+CATALOG_SELECT+'&order=name.asc&limit=200');
+    const catalog=await readCatalog();
     const result=answerMessage(b.text,b.context,cfg,catalog);
     if(result.review&&b.record===true) {
       const question=reviewText(b.text);

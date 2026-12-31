@@ -10,7 +10,7 @@ for marker in VISRIVA_WHATSAPP_STUDIO_V3 VISRIVA_ROLLING_LIMIT_V1 VISRIVA_OPENBS
   grep -Fq "$marker" index.mjs || { echo "Existing signed bot integration not verified; unchanged."; exit 1; }
 done
 if grep -q VISRIVA_CONVERSATION_GUARD_V2 lead-assistant.mjs && grep -q VISRIVA_CONVERSATION_GUARD_V2 instagram-bridge.mjs && test -f conversation-guard.mjs; then
-  echo "Conversation guard already prepared. No files changed."; exit 0
+  echo "Conversation guard already installed. For live vocabulary, use upgrade-service-recognition.sh. No files changed."; exit 0
 fi
 mkdir -p "$BACKUPS"; chmod 700 "$BACKUPS"
 WORK=$(mktemp -d "$BOT/.sales-guard-install.XXXXXX")
@@ -42,10 +42,11 @@ const base=path.dirname(fileURLToPath(import.meta.url));
 const url='https://xrscmgmfqzknjktxwqqb.supabase.co/functions/v1/visriva-sales-assistant';
 export function createSalesClient({keyFile=path.join(base,'.lead-key'),request=fetch,now=()=>Date.now()}={}){
   const contexts=new Map();
-  async function call(body){
+  let terms=[],termsAt=0,pendingTerms=null;
+  async function call(body,vocabulary=false){
     const key=fs.readFileSync(keyFile,'utf8').trim();
     if(!/^[a-f0-9]{64}$/.test(key))throw Error('Invalid server key');
-    const r=await request(url,{method:body?'POST':'GET',headers:{'x-visriva-lead-key':key,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(6000)});
+    const r=await request(url+(vocabulary?'?vocabulary=1':''),{method:body?'POST':'GET',headers:{'x-visriva-lead-key':key,...(body?{'Content-Type':'application/json'}:{})},...(body?{body:JSON.stringify(body)}:{}),signal:AbortSignal.timeout(6000)});
     if(!r.ok)throw Error('Assistant service unavailable');
     const data=await r.json();if(!data.ok)throw Error('Invalid response');
     return data;
@@ -60,7 +61,30 @@ export function createSalesClient({keyFile=path.join(base,'.lead-key'),request=f
     }
     return response;
   }
-  return {status:()=>call(),answer,hasContext:(channel,id)=>{const c=contexts.get(channel+':'+id);return !!c&&now()-c.when<3600000&&!!c.context?.ids?.length;},forget:(channel,id)=>contexts.delete(channel+':'+id)};
+  async function matchesVocabulary(text){
+    // Fetch the vocabulary, never the unknown customer text. Compare it locally.
+    if(typeof text!=='string'||!text.trim()||text.length>500)return false;
+    if(now()-termsAt>60000||termsAt===0){
+      if(!pendingTerms)pendingTerms=call(null,true).then(data=>{
+        terms=Array.isArray(data.terms)?data.terms.filter(x=>typeof x==='string'&&x.length>=3&&x.length<=180).slice(0,800):[];
+        termsAt=now();
+      }).catch(()=>{termsAt=now();}).finally(()=>{pendingTerms=null;});
+      await pendingTerms;
+    }
+    const words=normalWords(text);
+    return terms.some(term=>{const parts=normalWords(term);return parts.length&&words.some((_,i)=>parts.every((v,j)=>words[i+j]&&similarWord(words[i+j],v)));});
+  }
+  return {status:()=>call(),answer,matchesVocabulary,hasContext:(channel,id)=>{const c=contexts.get(channel+':'+id);return !!c&&now()-c.when<3600000&&(!!c.context?.ids?.length||!!c.context?.special||c.context?.engaged===true);},forget:(channel,id)=>contexts.delete(channel+':'+id)};
+}
+function normalWords(text){return String(text??'').toLowerCase().normalize('NFKC').replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').trim().split(/\s+/).filter(Boolean);}
+function similarWord(a,b){
+ if(a===b)return true;
+ if(a.length===b.length&&a.length>=4){const d=[...a].map((v,i)=>v===b[i]?-1:i).filter(i=>i>=0);if(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])return true;}
+ const max=a.length>=8&&b.length>=8?2:1;
+ if(a.length<5||b.length<5||Math.abs(a.length-b.length)>max)return false;
+ let row=Array.from({length:b.length+1},(_,i)=>i);
+ for(let i=1;i<=a.length;i++){const next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]!==b[j-1]));row=next;}
+ return row[b.length]<=max;
 }
 export const salesClient=createSalesClient();
 export const smartQuestion=text=>/[?？]|\b(?:price|pric|cost|rate|quote|estimate|how much|how many|kitna|kitne|eshtu|estu|payment|pay|gst|tax|transport|refund|advance|availability|available|discount|extras?|photoboo?th|photo booth|dslr|ipad|magnet|keychain|tote|vr)\b|ಎಷ್ಟು|ಬೆಲೆ|कितना|कीमत/i.test(text);
@@ -79,14 +103,20 @@ const hashOK=v=>/^[a-f0-9]{64}$/.test(String(v));
 const norm=v=>String(v??'').normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
 export const isHumanRequest=s=>/^(?:human|human please|yes human|agent|person|manual help|human support|wa:menu:human)[.! ]*$/i.test(norm(s))||/\b(?:talk|speak|connect|chat)\s+(?:me\s+)?(?:to|with)\s+(?:(?:a|the|your|real)\s+)?(?:human|person|someone|agent|team(?: member)?|representative)\b|\b(?:need|want)\s+(?:a\s+)?(?:human|real person|human support)\b|\b(?:no bot|not a bot|stop the bot|don't want a bot|dont want a bot)\b/i.test(norm(s))||/ಮಾನವ ಸಹಾಯ|ಮನುಷ್ಯನ ಜೊತೆ|इंसान से बात|किसी इंसान से|human se baat/i.test(norm(s));
 export const isGreeting=s=>/^(?:hi+|hello|hey|namaste|namaskara|namaskar|ನಮಸ್ಕಾರ|नमस्ते|good morning|good afternoon|good evening)(?: there| team)?[!. ]*$/iu.test(norm(s));
-export const isAcknowledgment=s=>/^(?:yes|y|no|n|ok(?:ay)?|sure|agree|i agree|thanks|thank you|thankyou|thank u|thx|great|fine|noted|done|hmm|cool|👍|👌|🙏|🙂|😊)[.! ]*$/iu.test(norm(s));
-export const isOptOut=s=>/^(?:stop|unsubscribe|opt[ -]?out|stop messages|do not contact me|don't contact me|stop messaging me)[.! ]*$/i.test(norm(s));
-const business=/\b(?:pric\w*|cost\w*|rate\w*|quotation|quote|estimate|budget|charges?|rental|rent|book\w*|reserv\w*|event\w*|corporate|wedding|birthday|visriva|live station|photo\s*booth|photob\w*|foto\w*booth|phto\w*booth|booths?|dslr|dlsr|ipad|ring light|ai photo|ai booth|vr|virtual reality|magnets?|key\s*chains?|tote|t[ -]?shirts?|mug|printing|prints?|pvc|guests?|pax|attendees?|payment|pay|upi|gst|tax|deposit|advance|transport|travell?ing|travel|refund|cancellation|availability|available|extras?|customi[sz]\w*|props?|themes?|overlays?|frames?|lighting|backdrops?|staff|discount|venue|gallery|review|feedback|service\w*|location|kitna|kitne|kitni|eshtu|estu|bele)\b|ಎಷ್ಟು|ಬೆಲೆ|ಫೋಟೋ|ಕನ್ನಡ|कितना|कीमत|फोटो|बुकिंग/iu;
-const followup=/\b(?:\d{1,5}\s*(?:people|persons?|ppl|guests?|pax|attendees?|hours?|hrs?|h)\b|bangalore|bengaluru|tomorrow|today|next week)\b/i;
+export const isAcknowledgment=s=>/^(?:yes|y|no|n|ok(?:ay)?|sure|agree|i agree|thanks|thank you|thankyou|thank u|thx|great|fine|noted|done|hmm|cool|no thanks|not interested|👍|👌|🙏|🙂|😊)[.! ]*$/iu.test(norm(s));
+export const isOptOut=s=>/^(?:stop|unsubscribe|opt[ -]?out|stop messages|do not contact me|don't contact me|stop messaging me|block me|block my number)[.! ]*$/i.test(norm(s));
+const business=/\b(?:pric\w*|cost\w*|rate\w*|quotation|quote|estimate|budget|charges?|rental|rent|book\w*|reserv\w*|event\w*|corporate|wedding|birthday|visriva|live station|photo\s*booth|photob\w*|foto\w*booth|phto\w*booth|booths?|dslr|dlsr|ipad|ring light|ai photo|ai booth|vr|virtual reality|magnets?|key\s*chains?|totes?|totebags?|dotback|dot bag|t[ -]?shirts?|d[ -]?shirts?|tees|mugs?|cups?|block(?:print|\s+print(?:ing)?|\s+stamp(?:ing)?)|stamp(?:ing)?|engraving|pottery|charm bar|henna|cap customi[sz]ation|tumbler|ppl|printing|prints?|pvc|guests?|pax|attendees?|payment|pay|upi|gst|tax|deposit|advance|transport|travell?ing|travel|refund|cancellation|availability|available|extras?|customi[sz]\w*|props?|themes?|overlays?|frames?|lighting|backdrops?|staff|discount|venue|gallery|review|feedback|service\w*|location|kitna|kitne|kitni|eshtu|estu|bele)\b|ಎಷ್ಟು|ಬೆಲೆ|ಫೋಟೋ|ಕನ್ನಡ|कितना|कीमत|फोटो|बुकिंग/iu;
+const followup=/\b(?:\d{1,5}\s*(?:people|persons?|ppl|guests?|pax|attendees?|hours?|hrs?|h|mugs?|cups?|pieces?|pcs|bags?|totes?|keychains?|magnets?|prints?|units?)\b|bangalore|bengaluru|tomorrow|today|next week)\b/i;
 export function isCustomerInquiry(text,{context=false}={}){
  const t=norm(text);
  if(!t||isAcknowledgment(t))return false;
- return isGreeting(t)||business.test(t)||(context&&(followup.test(t)||/[?？]|\b(?:what|when|where|how|can|could|do|does|is|are)\b/i.test(t)))||/^(?:how much|where are you based|where are you located|what do you offer|can i get a quote)\b/i.test(t);
+ return isGreeting(t)||t==='block'||business.test(t)||(context&&(followup.test(t)||/^(?:more details|tell me more|what is included|what s included|which options)[.!? ]*$/i.test(t)))||/^(?:how much|where are you based|where are you located|what do you offer|can i get a quote)\b/i.test(t);
+}
+export async function recognizedInquiry(text,{context=false,client}={}){
+  if(isCustomerInquiry(text,{context}))return true;
+  if(!text||isAcknowledgment(text)||isHumanRequest(text)||String(text).length>500||!client?.matchesVocabulary)return false;
+  // No unknown message is sent to the backend while checking whether it is an enquiry.
+  return client.matchesVocabulary(String(text)).catch(()=>false);
 }
 export const shouldUseAnswer=a=>!!a?.enabled&&typeof a.text==='string'&&a.text.trim()!==''&&a.kind!=='thanks'&&a.kind!=='handoff'&&(!a.review||a.kind==='quote');
 const textOf=v=>typeof v==='string'?v:v?.interactive?.body?.text||'';
@@ -410,6 +440,30 @@ bridge.write_text(b)
 
 SALESPATCHTWO
 
+cat > "$WORK/patch-v3.py" <<'SALESPATCHTHREE'
+#!/usr/bin/env python3
+"""Update the v2 adapter gate to use the live approved vocabulary, without changing owner/human safety."""
+import sys
+from pathlib import Path
+base=Path(sys.argv[1])
+lead,bridge=base/'lead-assistant.mjs',base/'instagram-bridge.mjs'
+s,b=lead.read_text(),bridge.read_text()
+def once(src,old,new):
+    if src.count(old)!=1:raise SystemExit('Unexpected conversation guard version; no files installed: '+old[:85])
+    return src.replace(old,new,1)
+for content in (s,b):
+    if 'VISRIVA_CONVERSATION_GUARD_V2' not in content:raise SystemExit('Conversation guard v2 must be installed first.')
+    if 'VISRIVA_LIVE_VOCABULARY_V3' in content:raise SystemExit('Live vocabulary already installed.')
+s=once(s,"// VISRIVA_CONVERSATION_GUARD_V2","// VISRIVA_LIVE_VOCABULARY_V3\n// VISRIVA_CONVERSATION_GUARD_V2")
+s=once(s,"isAcknowledgment, isCustomerInquiry, shouldUseAnswer","isAcknowledgment, recognizedInquiry, shouldUseAnswer")
+s=once(s,"isCustomerInquiry(raw,{context})","(await recognizedInquiry(raw,{context,client:salesClient}))")
+s=once(s,"!isCustomerInquiry(raw,{context:salesClient.hasContext('whatsapp',hash)})","!(await recognizedInquiry(raw,{context:salesClient.hasContext('whatsapp',hash),client:salesClient}))")
+b=once(b,"// VISRIVA_CONVERSATION_GUARD_V2","// VISRIVA_LIVE_VOCABULARY_V3\n// VISRIVA_CONVERSATION_GUARD_V2")
+b=once(b,"isGreeting, isCustomerInquiry, shouldUseAnswer","isGreeting, recognizedInquiry, shouldUseAnswer")
+b=once(b,"!isCustomerInquiry(t,{context:salesClient.hasContext('instagram',k)})","!(await recognizedInquiry(t,{context:salesClient.hasContext('instagram',k),client:salesClient}))")
+lead.write_text(s);bridge.write_text(b)
+
+SALESPATCHTHREE
 if grep -q "sales-client.mjs" "$WORK/lead-assistant.mjs" && grep -q "sales-client.mjs" "$WORK/instagram-bridge.mjs"; then
   echo "Existing shared assistant detected; upgrading its conversation controls."
 elif ! grep -q "sales-client.mjs" "$WORK/lead-assistant.mjs" && ! grep -q "sales-client.mjs" "$WORK/instagram-bridge.mjs"; then
@@ -418,6 +472,7 @@ else
   echo "Mixed bot versions detected; unchanged."; exit 1
 fi
 python3 "$WORK/patch-v2.py" "$WORK"
+python3 "$WORK/patch-v3.py" "$WORK"
 for f in sales-client.mjs conversation-guard.mjs lead-assistant.mjs instagram-bridge.mjs; do node --check "$WORK/$f"; done
 node --input-type=module - "$WORK" "$BOT" <<'CHECK'
 import fs from 'node:fs';

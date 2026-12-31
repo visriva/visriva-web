@@ -20,15 +20,21 @@ export function validateConfig(c) {
   if(Object.keys(overrides).length>80)throw Error('Too many price overrides.');
   return {whatsapp:c.whatsapp,instagram:c.instagram,quoteNote:c.quoteNote.trim(),knowledge,overrides};
 }
-export const CATALOG_SELECT='id,name,price_label,from_price,unit_price,unit_label,duration_minutes';
+export const CATALOG_SELECT='id,name,category,summary,price_label,from_price,unit_price,unit_label,duration_minutes';
 export const activeCatalog = rows => Array.isArray(rows) ? rows.filter(r=>r && typeof r.id==='string' && typeof r.name==='string') : [];
-const norm = s => String(s??'').toLowerCase().normalize('NFKC').replace(/photo\s*booth/g,'photobooth').replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
+const norm = s => String(s??'').toLowerCase().normalize('NFKC').replace(/(?<=\d),(?=\d)/g,'').replace(/\b(?:photo|foto)\s*(?:booth|both|boot|buth|boths|booths)\b/g,'photobooth').replace(/\b(?:t|d)[ -]?(?:shirt|shirts|shrt)\b/g,'tshirt').replace(/\b(?:tote|tot|toat|dot)[ -]?(?:bag|bags|back|backs)\b/g,'totebag').replace(/[^\p{L}\p{M}\p{N}\s]/gu,' ').replace(/\s+/g,' ').trim();
 function distance(a,b) {
   let row=Array.from({length:b.length+1},(_,i)=>i);
   for(let i=1;i<=a.length;i++){const next=[i];for(let j=1;j<=b.length;j++)next[j]=Math.min(next[j-1]+1,row[j]+1,row[j-1]+(a[i-1]!==b[j-1]));row=next;}
   return row[b.length];
 }
-function wordMatch(a,b){return a===b||(a.length>=5&&b.length>=5&&Math.abs(a.length-b.length)<=1&&distance(a,b)<=1);}
+function wordMatch(a,b){
+  if(a===b)return true;
+  // Allow adjacent swapped letters (dlsr, for example) and small spelling errors.
+  if(a.length===b.length&&a.length>=4){const d=[...a].map((v,i)=>v===b[i]?-1:i).filter(i=>i>=0);if(d.length===2&&d[1]===d[0]+1&&a[d[0]]===b[d[1]]&&a[d[1]]===b[d[0]])return true;}
+  const max=a.length>=8&&b.length>=8?2:1;
+  return a.length>=5&&b.length>=5&&Math.abs(a.length-b.length)<=max&&distance(a,b)<=max;
+}
 function phrase(t,p) {
   const a=norm(t).split(' '), b=norm(p).split(' ');
   if(!b[0])return false;
@@ -36,35 +42,52 @@ function phrase(t,p) {
 }
 const any=(t,ps)=>ps.some(p=>phrase(t,p));
 const groups=[
-  [['ai photobooth','ai photo','ai booth','ai photoboth','ai photobooth rental'],['ai-photo-booth']],
-  [['ai experience station','ai station'],['ai-station']],
-  [['dslr','dslr photobooth','camera photobooth'],['unlimited-dslr']],
-  [['ipad','ring light','ringlight','tablet photobooth'],['starter-ipad','unlimited-ipad']],
-  [['magnet','magnets','fridge magnet','keychain','keychains','key chain'],['fridge-magnets']],
-  [['tote','tote bag','canvas bag','tote printing'],['tote-200']],
-  [['t shirt','tshirt','tee printing','dtf'],['dtf-tees']],
+  [['ai photobooth','ai photo','ai booth','ai photoboth','ai photobooth rental','ai photo booth'],['ai-photo-booth']],
+  [['ai experience station','ai station','ai experience'],['ai-station']],
+  [['dslr','dlsr','dslr photobooth','camera photobooth','professional photo booth'],['unlimited-dslr']],
+  [['ipad','i pad','ring light','ringlight','tablet photobooth','ipad booth'],['starter-ipad','unlimited-ipad']],
+  [['magnet','magnets','fridge magnet','fridge magnets','magnet station','keychain','keychains','key chain','key chains','keychain station','key ring','keyring'],['fridge-magnets']],
+  [['tote','totebag','tote bag','canvas bag','canvas tote','tote printing','totebag printing','dotback','dot bag','tot back','bag printing','bag stamping'],['tote-200']],
+  [['tshirt','t shirt','d shirt','tee printing','tees','dtf','tshirt printing','t shirt printing'],['dtf-tees']],
   [['vr engagement','virtual reality engagement'],['vr-engagement']],
-  [['vr','virtual reality','vr games'],['vr-station']],
-  [['pvc','id card','id cards'],['pvc-cards']],
-  [['mobile capture','mobile phone capture'],['mobile-capture']],
-  [['catch the baton','catch baton'],['catch-baton']],
-  [['buzz wire','buzz the wire'],['buzz-wire']],
+  [['vr','virtual reality','vr games','vr station','vr gaming'],['vr-station']],
+  [['pvc','id card','id cards','pvc card','badge printing'],['pvc-cards']],
+  [['mobile capture','mobile phone capture','mobile photography'],['mobile-capture']],
+  [['catch the baton','catch baton','baton game'],['catch-baton']],
+  [['buzz wire','buzz the wire','wire game'],['buzz-wire']],
 ];
+const mugTerms=['mug','mugs','mug printing','mug station','cup printing','photo mug','coffee mug','vip mug','mug print','cup print'];
+const blockTerms=['block printing','block print','block prints','block stamp','block stamping','hand block printing','woodblock printing','blockprint','block printing station'];
+const unconfirmedTerms=['pottery','pottery station','charm bar','cap customisation','cap customization','cap printing','acrylic magnets','tumbler stickers','tumbler printing','phone leashes','phone wallets','henna','kundan henna','wooden stamping','live engraving','engraving station'];
+const genericBooths=['photobooth','photo booth','photoboth','photo buth','booth','photo stand','photo counter'];
+// Derived names are deliberately conservative: don't turn generic "printing" into a specific service.
+const genericWords=new Set(['live','instant','unlimited','starter','station','experience','printing','print','prints','custom','customisation','corporate','event','services','service','package','pieces','bags','photo','booth','photobooth','station','dtf']);
+function serviceTerms(r){
+  const clean=norm(r.name).replace(/\b\d+\b/g,'').trim();
+  const slug=norm(String(r.id||'').replace(/-/g,' ')).replace(/\b\d+\b/g,'').trim();
+  const distinctive=clean.split(' ').filter(w=>!genericWords.has(w)&&w.length>=3);
+  const out=[clean,slug,distinctive.join(' ')];
+  if(distinctive.length===1&&distinctive[0].length>=4)out.push(distinctive[0]);
+  return [...new Set(out.filter(x=>x.length>=4&&!genericWords.has(x)))];
+}
+export function recognitionTerms(config,rows){
+  const terms=[...groups.flatMap(([names])=>names),...mugTerms,...blockTerms,...unconfirmedTerms,...genericBooths,...activeCatalog(rows).flatMap(serviceTerms),...validateConfig(config).knowledge.flatMap(k=>[k.question,...k.aliases.split(/[\n,|]/)])];
+  return [...new Set(terms.map(norm).filter(t=>t.length>=3&&t.length<=180))].slice(0,800);
+}
 const INR = n=>'₹'+Number(n).toLocaleString('en-IN');
 const priceWords=['price','prices','pricing','rate','rates','cost','budget','charges','charge','quote','quotation','estimate','estimations','how much','kitna','kitne','kitni','eshtu','estu','bele','dara','ಎಷ್ಟು','ಬೆಲೆ','कितना','कितने','कीमत','ದರ'];
 const detailWords=['gst','tax','transport','travel','advance','deposit','pay','payment','upi','refund','cancel','cancellation','extra','extras','discount','availability','available','free on','confirm','confirmed','delivery','setup','printing','prints','included','unlimited','customization','customisation','booking date'];
 const greetings=/^(hi|hii+|hello|hey|namaste|namaskara|namaskar|ನಮಸ್ಕಾರ|नमस्ते|good morning|good afternoon|good evening)( there| team)?$/u;
-function idsFor(t, catalog) {
-  const found=[];
-  for(const [names,ids] of groups) if(any(t,names)) {
-    for(const id of ids) if(!found.includes(id))found.push(id);
-  }
-  // A specific VR engagement request must not silently become the different VR station.
+function idsFor(t,catalog){
+  const active=new Set(catalog.map(r=>r.id)),found=[];
+  for(const [names,ids] of groups)if(any(t,names))for(const id of ids)if(active.has(id)&&!found.includes(id))found.push(id);
+  // A currently published catalogue service can be discovered without updating the bot.
+  for(const r of catalog)if((serviceTerms(r).some(v=>phrase(t,v))||(any(t,mugTerms)&&any(r.name,mugTerms))||(any(t,blockTerms)&&any(r.name,blockTerms)))&&!found.includes(r.id))found.push(r.id);
+  // Distinct experiences must never silently borrow a differently named package.
   if(found.includes('vr-engagement'))return found.filter(id=>id!=='vr-station');
+  if(found.includes('ai-photo-booth')&&!any(t,['ai experience station','ai station','ai experience']))return found.filter(id=>id!=='ai-station');
   if(found.length)return found;
-  const named=catalog.filter(r=>phrase(t,r.name)).map(r=>r.id);
-  if(named.length)return named;
-  if(any(t,['photobooth','photo booth','photoboth','photo buth']))return ['starter-ipad','unlimited-ipad','unlimited-dslr'];
+  if(any(t,genericBooths))return ['starter-ipad','unlimited-ipad','unlimited-dslr'].filter(id=>active.has(id));
   return [];
 }
 function numberOf(t,pattern,max){const m=t.match(pattern);if(!m)return null;const n=Number(m[1]);return Number.isSafeInteger(n)&&n>0&&n<=max?n:null;}
@@ -90,23 +113,65 @@ export function answerMessage(input,context,config,rows){
   const last=Array.isArray(context?.ids)?context.ids.filter(id=>catalog.some(r=>r.id===id)).slice(0,6):[];
   const explicit=idsFor(t,catalog), ids=(explicit.length?explicit:last).filter(id=>catalog.some(r=>r.id===id)).slice(0,6);
   const hours=numberOf(t,/(\d{1,2})\s*(?:hours?|hrs?|h)\b/u,24)??(explicit.length&&explicit.join()!=last.join()?null:context?.hours??null);
-  const guests=numberOf(t,/(\d{1,5})\s*(?:guests?|people|persons?|pax|attendees?|members?)\b/u,100000)??(explicit.length&&explicit.join()!=last.join()?null:context?.guests??null);
-  const ctx={ids,hours:positive(hours)&&hours<=24?hours:null,guests:positive(guests)?guests:null};
+  const guests=numberOf(t,/(\d{1,5})\s*(?:guests?|people|ppl|persons?|pax|attendees?|members?)\b/u,100000)??(explicit.length&&explicit.join()!=last.join()?null:context?.guests??null);
+  const special=any(t,mugTerms)?'mug':(t==='block'||any(t,blockTerms))?'block':context?.special==='block'&&explicit.some(id=>['tote-200','dtf-tees'].includes(id))?'block':explicit.length?null:['mug','block'].includes(context?.special)?context.special:null;
+  const units=numberOf(t,/(\d{1,5})\s*(?:mugs?|cups?|pieces?|pcs|bags?|totes?|keychains?|magnets?|tshirts?|prints?|units?)\b/u,100000)??((explicit.length&&explicit.join()!=last.join()||special!==context?.special)?null:context?.units??null);
+  const eventTypes=[['corporate',['corporate','company event','conference','office event','team event']],['wedding',['wedding','reception','marriage','sangeet']],['birthday',['birthday','birthday party']],['brand activation',['brand activation','product launch','exhibition','expo']],['private event',['private event','family event','celebration']]];
+  const cities=[['Bengaluru',['bengaluru','bangalore']],['Mysuru',['mysuru','mysore']],['Chennai',['chennai']],['Hyderabad',['hyderabad']],['Mumbai',['mumbai']],['Pune',['pune']],['Delhi',['delhi','new delhi']]];
+  const event=eventTypes.find(([,v])=>any(t,v))?.[0]||((eventTypes.some(([v])=>v===context?.event))?context.event:null);
+  const city=cities.find(([,v])=>any(t,v))?.[0]||((cities.some(([v])=>v===context?.city))?context.city:null);
+  const newEvent=event!==null&&event!==context?.event||city!==null&&city!==context?.city;
+  const ctx={ids:special&&!explicit.length?[]:ids,event,city,hours:positive(hours)&&hours<=24?hours:null,guests:positive(guests)?guests:null,units:positive(units)?units:null,special,engaged:true};
   const result=(kind,text,review=false)=>({kind,text,review,context:ctx});
   if(!t)return result('handoff','Could you tell me a little more about what you need?',false);
-  if(greetings.test(t))return result('greeting','Hi! Thanks for reaching out to Visriva. 😊 What are you planning? I can help with photo booths, live stations and an indicative estimate.');
+  if(greetings.test(t))return result('greeting','Hi! 😊 Welcome to Visriva. What live station or photo booth are you looking for?');
   if(/^(thanks|thank you|thankyou|okay thanks|ok thanks|great thanks|thank u|thx)$/.test(t))return result('thanks','You’re welcome! Happy to help. 😊');
   if(any(t,['human','agent','talk to someone','speak to someone','call me']))return result('handoff','Of course. Our team can help you directly at visriva.work@gmail.com.',true);
   const matches=c.knowledge.filter(k=>[k.question,...k.aliases.split(/[\n,|]/)].some(p=>norm(p).length>=4&&phrase(t,p)));
   if(matches.length===1)return result('knowledge',matches[0].answer);
   if(matches.length>1)return result('handoff','I want to make sure I give you the right information. Could you clarify which part you’d like to know about?',true);
   const wantsPrice=any(t,priceWords), details=any(t,detailWords);
-  const newDetails=numberOf(t,/(\d{1,2})\s*(?:hours?|hrs?|h)\b/u,24)!==null||numberOf(t,/(\d{1,5})\s*(?:guests?|people|persons?|pax|attendees?|members?)\b/u,100000)!==null;
+  const newDetails=numberOf(t,/(\d{1,5})\s*(?:mugs?|cups?|pieces?|pcs|bags?|totes?|keychains?|magnets?|tshirts?|prints?|units?)\b/u,100000)!==null||numberOf(t,/(\d{1,2})\s*(?:hours?|hrs?|h)\b/u,24)!==null||numberOf(t,/(\d{1,5})\s*(?:guests?|people|ppl|persons?|pax|attendees?|members?)\b/u,100000)!==null;
+  // Let a customer supply ordinary event details without being mistaken for an unsupported question.
+  if(!explicit.length&&!wantsPrice&&!newDetails&&newEvent&&!any(t,['availability','available','free on','gst','payment','advance','refund','discount'])){
+    const intro='Got it'+(event?' — '+event:'')+(city?' in '+city:'')+'.';
+    if(!ids.length&&!special)return result('clarify',intro+' Which live station or photo booth would you like?');
+    const missing=[ctx.hours===null?'event duration':null,ctx.guests===null?'approximate guest count':null].filter(Boolean);
+    if(missing.length)return result('clarify',intro+' Could you share your '+missing.join(' and ')+'?');
+    return result('clarify',intro+' Please share the event date so our team can confirm the final quote and availability.');
+  }
+  if(!wantsPrice&&ids.length&&any(t,['what is included','what s included','whats included','inclusions','tell me more','more details'])){
+    const details=ids.map(id=>catalog.find(r=>r.id===id)).map(r=>{const o=c.overrides[r.id];const description=o?.inclusions||r.summary;return description?r.name+': '+String(description).slice(0,220):null;}).filter(Boolean);
+    if(details.length)return result('knowledge',details.join('\n')+' Final coverage depends on your event requirements.');
+  }
+  // These are owner-confirmed service enquiries, but no approved standalone rate exists.
+  // Preserve the intent across the next turn, without borrowing an unrelated catalogue price.
+  const mugPublished=explicit.some(id=>{const r=catalog.find(x=>x.id===id);return r&&any(r.name,mugTerms);});
+  const blockPublished=explicit.some(id=>{const r=catalog.find(x=>x.id===id);return r&&any(r.name,blockTerms);});
+  const toteRequested=explicit.includes('tote-200');
+  if(special==='mug'&&!mugPublished&&(any(t,mugTerms)||(!explicit.length&&(newDetails||wantsPrice)))){
+    const p=['Sure! We offer live mug printing. A custom estimate is needed for this experience.'];
+    if(ctx.units!==null)p.push('For '+ctx.units+' mugs, we’ll need to confirm the custom estimate.');
+    else if(ctx.guests!==null)p.push('For '+ctx.guests+' guests, do you need one mug per guest or a different quantity?');
+    else p.push('Approximately how many mugs would you like?');
+    if(ctx.hours===null)p.push('Please also share the event duration and location so our team can confirm the quote.');
+    else p.push('Please share your event location so our team can confirm the quote.');
+    return result('quote',p.join(' '),true);
+  }
+  if(special==='block'&&!blockPublished&&(t==='block'||any(t,blockTerms)||toteRequested||explicit.includes('dtf-tees')||(!explicit.length&&(newDetails||wantsPrice)))){
+    if(toteRequested){
+      const tote=catalog.find(r=>r.id==='tote-200');
+      return result('quote','Sure! For tote bag stamping, our published package is '+estimate(tote,c.overrides[tote.id],ctx)+' Please confirm whether you want traditional hand block printing specifically or another stamping method. '+c.quoteNote,true);
+    }
+    if(explicit.includes('dtf-tees'))return result('clarify','Are you looking for traditional hand block printing on T-shirts, or our live DTF T-shirt printing? The methods and prices are different. Which would you prefer?');
+    return result('clarify','Sure! I can help with block printing. Would you like it on tote bags, T-shirts, or another item? That will help us share the right estimate.');
+  }
+  if(!explicit.length&&any(t,unconfirmedTerms))return result('quote','I can check that live-station request with our team. I don’t have a confirmed rate or availability for it yet. Could you share your event date, location and approximate guest count?',true);
   // Don't infer payment, availability, inclusions or discounts from a base rate.
   if(details&&!wantsPrice&&!explicit.length || details&&any(t,['gst','tax','advance','deposit','refund','discount','availability','available','extra','payment','upi','transport','travel','included','how many prints','unlimited prints']))return result('handoff','I don’t have that detail confirmed yet. I’ll leave this question for our team to review, rather than give you the wrong information.',true);
   if(ids.length&&(explicit.length||wantsPrice||newDetails)){
     const selected=ids.map(id=>catalog.find(r=>r.id===id));
-    const prices=selected.map(r=>'• '+estimate(r,c.overrides[r.id],ctx));
+    const prices=selected.map(r=>{const summary=typeof r.summary==='string'?r.summary.trim().slice(0,220):'';return '• '+estimate(r,c.overrides[r.id],ctx)+(summary?' Published package details: '+summary:'');});
     const custom=selected.every(r=>!c.overrides[r.id]&&!r.from_price&&!r.unit_price);
     const parts=['Absolutely! Here’s '+(selected.length>1?'the current rate card for those options':'an indicative estimate')+':',...prices,c.quoteNote];
     if(custom&&selected.some(r=>r.id==='ai-photo-booth')){const ai=catalog.find(r=>r.id==='ai-station');if(ai)parts.push('For reference, the separate '+estimate(ai,c.overrides[ai.id],{hours:null,guests:null}));}
@@ -115,7 +180,7 @@ export function answerMessage(input,context,config,rows){
     else parts.push('Which city is the event in, and what’s the event date?');
     return result('quote',parts.join('\n\n'),custom);
   }
-  if(wantsPrice||any(t,['services','live stations','what do you offer','what services','book','booking'])){
+  if(wantsPrice||newDetails||any(t,['services','live stations','live station','what do you offer','what services','book','booking'])){
     return result('clarify','Sure! Which experience are you interested in — AI Photo Booth, DSLR or iPad Photo Booth, magnets & keychains, tote printing, VR or another live station? I can share the current rates here.');
   }
   return result('handoff','Thanks for sharing that. I’m not certain I have the right answer yet. I’ll leave it for the Visriva team to review. Is there a service or estimate I can help with in the meantime?',true);
